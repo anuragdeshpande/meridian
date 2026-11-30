@@ -16,7 +16,10 @@ vi.mock('../../services/extension/preferencesPromptStore.svelte', () => ({
 
 vi.mock('../../services/extension/extensionPreferencesService.svelte', () => ({
   extensionPreferencesService: {
-    getDeclarations: () => ({ extension: [{ name: 'targetLang' }], commands: {} }),
+    getDeclarations: () => ({
+      extension: [{ name: 'targetLang' }, { name: 'version' }],
+      commands: {},
+    }),
     set: (...args: unknown[]) => mockSet(...args),
   },
 }));
@@ -244,5 +247,39 @@ describe('RequiredPreferencesView', () => {
       expect(mockExecute).toHaveBeenCalledWith('cmd_org.asyar.sdk-playground_required-prefs-demo');
     });
     actionService.setContext(ActionContext.CORE);
+  });
+
+  it('seeds first dropdown option when manifest default is null and allows Continue', async () => {
+    render(RequiredPreferencesView, {
+      props: {
+        extensionId: 'raycast.khasbilegt.1password',
+        commandId: 'generate-password',
+        commandObjectId: 'cmd_raycast.khasbilegt.1password_generate-password',
+        missing: [
+          {
+            name: 'version',
+            title: '1Password App Version',
+            type: 'dropdown',
+            required: true,
+            default: null as any,
+            data: [
+              { title: '1Password 8', value: 'v8' },
+              { title: '1Password 7', value: 'v7' },
+            ],
+          },
+        ],
+      },
+    });
+
+    const action = actionService
+      .getAllActions()
+      .find((a) => a.id === 'preferences-prompt:continue');
+    expect(action).toBeTruthy();
+    expect(action?.disabled).toBe(false);
+
+    await action!.execute();
+    expect(mockSet).toHaveBeenCalledWith('raycast.khasbilegt.1password', null, 'version', 'v8');
+    expect(mockClose).toHaveBeenCalled();
+    expect(mockExecute).toHaveBeenCalledWith('cmd_raycast.khasbilegt.1password_generate-password');
   });
 });

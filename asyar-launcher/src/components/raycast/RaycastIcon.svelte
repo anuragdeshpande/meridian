@@ -86,6 +86,11 @@
     if (src.startsWith('asyar-extension://')) {
       return normalizeHostImageUrl(src);
     }
+    // Extensions running from Raycast's source dirs sometimes pass external absolute OS paths;
+    // avoid rewriting them into nonexistent extension asset URLs.
+    if (src.startsWith('/') || /^[A-Za-z]:[\\/]/.test(src)) {
+      return null;
+    }
     if (/\.(png|svg|jpe?g|webp|gif|ico)$/i.test(src)) {
       const clean = src.replace(/^\/+/, '');
       const rel = clean.startsWith('assets/') ? clean : `assets/${clean}`;
@@ -122,10 +127,16 @@
     }
     return { kind: 'glyph' as const, name: 'sparkles' };
   });
+
+  let imgFailed = $state(false);
+  $effect(() => {
+    void (resolved?.kind === 'img' ? resolved.url : null);
+    imgFailed = false;
+  });
 </script>
 
 {#if resolved}
-  {#if resolved.kind === 'img'}
+  {#if resolved.kind === 'img' && !imgFailed}
     <img
       src={resolved.url}
       alt=""
@@ -133,7 +144,12 @@
       class:rc-icon-circle={resolved.circle}
       style:width="{size}px"
       style:height="{size}px"
+      onerror={() => {
+        imgFailed = true;
+      }}
     />
+  {:else if resolved.kind === 'img'}
+    <Icon name="sparkles" {size} />
   {:else if resolved.kind === 'emoji'}
     <span class="rc-icon-emoji" style:font-size="{Math.max(12, size - 2)}px">{resolved.value}</span>
   {:else}

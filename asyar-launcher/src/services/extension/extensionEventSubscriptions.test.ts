@@ -63,26 +63,33 @@ describe('ExtensionEventSubscriptions', () => {
 
       await subs.subscribe(deps);
 
-      expect(listen).toHaveBeenCalledTimes(3);
+      expect(listen).toHaveBeenCalledTimes(4);
       expect(listen).toHaveBeenCalledWith('asyar:scheduler:tick', expect.any(Function));
       expect(listen).toHaveBeenCalledWith('asyar:preferences-changed', expect.any(Function));
       expect(listen).toHaveBeenCalledWith('asyar:extension-enabled-changed', expect.any(Function));
+      expect(listen).toHaveBeenCalledWith('extensions_updated', expect.any(Function));
     });
   });
 
   describe('unsubscribe', () => {
-    it('calls both unlisten functions', async () => {
+    it('calls all unlisten functions', async () => {
       const unlistenScheduler = vi.fn();
       const unlistenPreferences = vi.fn();
+      const unlistenEnabled = vi.fn();
+      const unlistenUpdated = vi.fn();
       vi.mocked(listen)
         .mockResolvedValueOnce(unlistenScheduler)
-        .mockResolvedValueOnce(unlistenPreferences);
+        .mockResolvedValueOnce(unlistenPreferences)
+        .mockResolvedValueOnce(unlistenEnabled)
+        .mockResolvedValueOnce(unlistenUpdated);
 
       await subs.subscribe(deps);
       subs.unsubscribe();
 
       expect(unlistenScheduler).toHaveBeenCalledOnce();
       expect(unlistenPreferences).toHaveBeenCalledOnce();
+      expect(unlistenEnabled).toHaveBeenCalledOnce();
+      expect(unlistenUpdated).toHaveBeenCalledOnce();
     });
 
     it('is safe to call when not subscribed', () => {
@@ -240,6 +247,19 @@ describe('ExtensionEventSubscriptions', () => {
 
       await capturedHandler!({ payload: { extensionId: 'x', enabled: false } });
       expect(deps.reloadExtensions).toHaveBeenCalledTimes(2);
+    });
+
+    it('reloads extensions when an extensions_updated event arrives', async () => {
+      let capturedHandler: (() => void) | undefined;
+      vi.mocked(listen).mockImplementation(async (eventName: string, handler: any) => {
+        if (eventName === 'extensions_updated') capturedHandler = handler;
+        return vi.fn<() => void>();
+      });
+
+      await subs.subscribe(deps);
+      await capturedHandler!();
+
+      expect(deps.reloadExtensions).toHaveBeenCalledTimes(1);
     });
 
     it('ignores events for unknown extensions (no manifest)', async () => {

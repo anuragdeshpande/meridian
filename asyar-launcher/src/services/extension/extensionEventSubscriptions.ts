@@ -15,8 +15,32 @@ export class ExtensionEventSubscriptions {
   private unlistenScheduler: (() => void) | null = null;
   private unlistenPreferencesChanged: (() => void) | null = null;
   private unlistenEnabledChanged: (() => void) | null = null;
-  private enabledChangeReloadInFlight = false;
-  private enabledChangeReloadQueued = false;
+  private unlistenExtensionsUpdated: (() => void) | null = null;
+  private reloadInFlight = false;
+  private reloadQueued = false;
+
+  private async triggerCoalescedReload(
+    reloadExtensions: () => Promise<void>,
+    sourceLabel: string,
+  ): Promise<void> {
+    if (this.reloadInFlight) {
+      this.reloadQueued = true;
+      return;
+    }
+    this.reloadInFlight = true;
+    try {
+      do {
+        this.reloadQueued = false;
+        try {
+          await reloadExtensions();
+        } catch (err) {
+          logService.error(`Failed to reload extensions after ${sourceLabel}: ${err}`);
+        }
+      } while (this.reloadQueued);
+    } finally {
+      this.reloadInFlight = false;
+    }
+  }
 
   async subscribe(deps: EventSubscriptionDeps): Promise<void> {
     this.unlistenScheduler = await appListen<{ extensionId: string; commandId: string }>(
@@ -61,25 +85,13 @@ export class ExtensionEventSubscriptions {
     // most one trailing reload.
     this.unlistenEnabledChanged = await appListen<{ extensionId: string; enabled: boolean }>(
       'asyar:extension-enabled-changed',
-      async () => {
-        if (this.enabledChangeReloadInFlight) {
-          this.enabledChangeReloadQueued = true;
-          return;
-        }
-        this.enabledChangeReloadInFlight = true;
-        try {
-          do {
-            this.enabledChangeReloadQueued = false;
-            try {
-              await deps.reloadExtensions();
-            } catch (err) {
-              logService.error(`Failed to reload extensions after enabled-change: ${err}`);
-            }
-          } while (this.enabledChangeReloadQueued);
-        } finally {
-          this.enabledChangeReloadInFlight = false;
-        }
-      },
+      () => this.triggerCoalescedReload(deps.reloadExtensions, 'enabled-change'),
+    );
+
+    // Extensions installed, imported (e.g. Raycast), updated, or removed
+    // from another window (such as Settings) emit `extensions_updated`.
+    this.unlistenExtensionsUpdated = await appListen('extensions_updated', () =>
+      this.triggerCoalescedReload(deps.reloadExtensions, 'extensions_updated'),
     );
   }
 
@@ -90,6 +102,8 @@ export class ExtensionEventSubscriptions {
     this.unlistenPreferencesChanged = null;
     this.unlistenEnabledChanged?.();
     this.unlistenEnabledChanged = null;
+    this.unlistenExtensionsUpdated?.();
+    this.unlistenExtensionsUpdated = null;
   }
 
   private async handleScheduledTick(

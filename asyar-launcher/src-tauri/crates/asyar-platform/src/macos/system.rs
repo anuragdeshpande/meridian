@@ -82,16 +82,21 @@ pub fn get_frontmost_application_metadata() -> Option<(String, String, String, S
                     .to_string()
             });
 
-        let title = get_focused_window_title().unwrap_or_default();
+        let pid: i32 = msg_send![app, processIdentifier];
+        let title = if pid > 0 && pid != std::process::id() as i32 {
+            get_focused_window_title(pid).unwrap_or_default()
+        } else {
+            String::new()
+        };
         Some((name, bid, path, title))
     }
 }
 
-fn get_focused_window_title() -> Option<String> {
+fn get_focused_window_title(pid: i32) -> Option<String> {
     use std::ffi::{c_void, CStr};
     #[link(name = "ApplicationServices", kind = "framework")]
     extern "C" {
-        fn AXUIElementCreateSystemWide() -> *mut c_void;
+        fn AXUIElementCreateApplication(pid: i32) -> *mut c_void;
         fn AXUIElementCopyAttributeValue(
             element: *mut c_void,
             attribute: *mut c_void,
@@ -105,18 +110,18 @@ fn get_focused_window_title() -> Option<String> {
     }
     const K_CF_STRING_ENCODING_UTF8: u32 = 0x08000100;
     unsafe {
-        let system_wide = AXUIElementCreateSystemWide();
-        if system_wide.is_null() {
+        let app_el = AXUIElementCreateApplication(pid);
+        if app_el.is_null() {
             return None;
         }
-        let focused_attr_ns = NSString::from_str("AXFocusedUIElement");
+        let focused_attr_ns = NSString::from_str("AXFocusedWindow");
         let mut focused: *mut c_void = std::ptr::null_mut();
         let err = AXUIElementCopyAttributeValue(
-            system_wide,
+            app_el,
             Retained::as_ptr(&focused_attr_ns) as *mut _,
             &mut focused,
         );
-        CFRelease(system_wide);
+        CFRelease(app_el);
         if err != 0 || focused.is_null() {
             return None;
         }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { ActionContext } from 'asyar-sdk/contracts';
   import EmptyState from '../feedback/EmptyState.svelte';
   import LoadingState from '../feedback/LoadingState.svelte';
@@ -86,22 +87,27 @@
   $effect(() => {
     const accNode = getSlotNode(node, 'searchBarAccessory');
     const dd = extractDropdownOptions(accNode);
-    if (!dd) {
-      if (searchBarAccessoryService.active?.extensionId === extensionId) {
-        searchBarAccessoryService.clear();
+    return untrack(() => {
+      if (!dd) {
+        if (searchBarAccessoryService.active?.extensionId === extensionId) {
+          searchBarAccessoryService.clear();
+        }
+        return;
       }
-      return;
-    }
-    const currentVal = dd.value ?? dd.defaultValue ?? dd.options[0]?.value ?? '';
-    searchBarAccessoryService.syncViewState({
-      extensionId,
-      commandId: commandName,
-      options: dd.options,
-      value: currentVal,
-      buttonTitle: dd.tooltip,
-    });
-    return searchBarAccessoryService.subscribe(extensionId, commandName, (nextVal) => {
-      if (dd.onChangeCb) void raycastExtensionService.dispatchEvent(dd.onChangeCb, [nextVal]);
+      const currentVal = dd.value ?? dd.defaultValue ?? dd.options[0]?.value ?? '';
+      let lastSyncedVal = currentVal;
+      searchBarAccessoryService.syncViewState({
+        extensionId,
+        commandId: commandName,
+        options: dd.options,
+        value: currentVal,
+        buttonTitle: dd.tooltip,
+      });
+      return searchBarAccessoryService.subscribe(extensionId, commandName, (nextVal) => {
+        if (nextVal === lastSyncedVal) return;
+        lastSyncedVal = nextVal;
+        if (dd.onChangeCb) void raycastExtensionService.dispatchEvent(dd.onChangeCb, [nextVal]);
+      });
     });
   });
 
@@ -116,24 +122,28 @@
 
   $effect(() => {
     const actions = activeActions;
-    actionService.setContext(ActionContext.EXTENSION_VIEW, extensionId);
-    actionService.clearActionsForExtension(extensionId);
-    actions.forEach((act, idx) => {
-      actionService.registerAction({
-        id: `act_${extensionId}_${act.id}`,
-        title: act.title,
-        extensionId,
-        category: act.section,
-        context: ActionContext.EXTENSION_VIEW,
-        primary: idx === 0,
-        destructive: act.style === 'destructive',
-        confirm: act.style === 'destructive' ? true : undefined,
-        shortcut: act.shortcut,
-        execute: () => executeRaycastAction(extensionId, act),
+    untrack(() => {
+      actionService.setContext(ActionContext.EXTENSION_VIEW, extensionId);
+      actionService.clearActionsForExtension(extensionId);
+      actions.forEach((act, idx) => {
+        actionService.registerAction({
+          id: `act_${extensionId}_${act.id}`,
+          title: act.title,
+          extensionId,
+          category: act.section,
+          context: ActionContext.EXTENSION_VIEW,
+          primary: idx === 0,
+          destructive: act.style === 'destructive',
+          confirm: act.style === 'destructive' ? true : undefined,
+          shortcut: act.shortcut,
+          execute: () => executeRaycastAction(extensionId, act),
+        });
       });
     });
     return () => {
-      actionService.clearActionsForExtension(extensionId);
+      untrack(() => {
+        actionService.clearActionsForExtension(extensionId);
+      });
     };
   });
 

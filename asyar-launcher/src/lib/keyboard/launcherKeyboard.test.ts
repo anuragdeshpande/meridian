@@ -11,6 +11,7 @@ const mockExtensionManager = vi.hoisted(() => ({
   goBack: vi.fn(),
   forwardKeyToActiveView: vi.fn(),
   handleViewSubmit: vi.fn(),
+  isRaycastExtension: vi.fn((id: string) => id.startsWith('raycast.')),
 }));
 
 vi.mock('../../services/extension/extensionManager.svelte', () => {
@@ -2223,6 +2224,26 @@ describe('launcherKeyboard characterization tests', () => {
       expect(setLocalSearchValue).toHaveBeenCalledWith('hell');
       expect(back.preventDefault).toHaveBeenCalled();
       (document as any)._activeElement = null;
+    });
+
+    it('does not swallow ArrowDown or Enter for Raycast host views and navigates back on Escape', () => {
+      viewManager.activeView = 'raycast.pernielsentikaer.installed-extensions/index';
+      const deps = createMockDeps();
+      const { handleGlobalKeydown } = createKeyboardHandlers(deps);
+
+      const arrowDown = createKeyEvent('ArrowDown');
+      handleGlobalKeydown(arrowDown);
+      expect(mockExtensionManager.forwardKeyToActiveView).not.toHaveBeenCalled();
+      expect(arrowDown.preventDefault).not.toHaveBeenCalled();
+
+      const enter = createKeyEvent('Enter');
+      handleGlobalKeydown(enter);
+      expect(mockExtensionManager.forwardKeyToActiveView).not.toHaveBeenCalled();
+      expect(enter.preventDefault).not.toHaveBeenCalled();
+
+      const esc = createKeyEvent('Escape');
+      handleGlobalKeydown(esc);
+      expect(mockExtensionManager.goBack).toHaveBeenCalled();
     });
   });
 });

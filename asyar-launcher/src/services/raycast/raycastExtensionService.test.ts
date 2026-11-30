@@ -47,4 +47,94 @@ describe('raycastExtensionService', () => {
     expect(raycastExtensionService.activeSessionId).toBeNull();
     expect(mockInvoke).toHaveBeenCalledWith('raycast_stop_session', { sessionId: 'rc_123' });
   });
+
+  it('captures early render events emitted before raycast_launch_command resolves', async () => {
+    let renderListener: ((ev: { payload: any }) => void) | undefined;
+    mockAppListen.mockImplementation(async (eventName: string, handler: any) => {
+      if (eventName === 'asyar:raycast:render') renderListener = handler;
+      return () => {};
+    });
+
+    vi.resetModules();
+    const { raycastExtensionService } = await import('./raycastExtensionService.svelte');
+
+    let resolveLaunch!: (val: { sessionId: string; mode: string }) => void;
+    mockInvoke.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLaunch = resolve;
+        }),
+    );
+
+    const launchPromise = raycastExtensionService.startViewSession('raycast.me.demo', 'index');
+    await vi.waitFor(() => {
+      expect(mockInvoke).toHaveBeenCalledWith(
+        'raycast_launch_command',
+        expect.objectContaining({
+          request: expect.objectContaining({
+            sessionId: expect.stringMatching(/^rc_/),
+          }),
+        }),
+      );
+    });
+
+    const sentSessionId = mockInvoke.mock.calls[0][1].request.sessionId;
+    expect(renderListener).toBeDefined();
+    renderListener!({
+      payload: {
+        sessionId: sentSessionId,
+        stackDepth: 1,
+        tree: [{ id: 1, type: 'List', props: {}, children: [] }],
+      },
+    });
+
+    expect(raycastExtensionService.tree).toHaveLength(1);
+    expect(raycastExtensionService.isLoading).toBe(false);
+
+    resolveLaunch({ sessionId: sentSessionId, mode: 'view' });
+    await launchPromise;
+
+    mockInvoke.mockResolvedValueOnce(null);
+    await raycastExtensionService.stopActiveSession();
+  });
+
+  it('honors popToRootType=suspended vs default on window.close host action', async () => {
+    let hostActionListener: ((ev: { payload: any }) => void) | undefined;
+    mockAppListen.mockImplementation(async (eventName: string, handler: any) => {
+      if (eventName === 'asyar:raycast:host-action') hostActionListener = handler;
+      return () => {};
+    });
+    const mockReset = vi.fn();
+    vi.doMock('../../lib/launcher/launcherReset', () => ({
+      resetLauncherState: mockReset,
+    }));
+
+    vi.resetModules();
+    const { raycastExtensionService } = await import('./raycastExtensionService.svelte');
+    await raycastExtensionService.ensureListeners();
+    expect(hostActionListener).toBeDefined();
+
+    mockInvoke.mockResolvedValue(null);
+    hostActionListener!({
+      payload: {
+        method: 'window.close',
+        extensionId: 'raycast.khasbilegt.1password',
+        params: { popToRootType: 'suspended' },
+      },
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(mockInvoke).toHaveBeenCalledWith('hide', undefined);
+    expect(mockReset).not.toHaveBeenCalled();
+
+    hostActionListener!({
+      payload: {
+        method: 'window.close',
+        extensionId: 'raycast.khasbilegt.1password',
+        params: {},
+      },
+    });
+    await vi.waitFor(() => {
+      expect(mockReset).toHaveBeenCalledTimes(1);
+    });
+  });
 });

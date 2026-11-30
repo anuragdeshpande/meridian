@@ -35,7 +35,7 @@
   $effect(() => {
     const seeded: Record<string, unknown> = {};
     for (const pref of missing) {
-      if (pref.default !== undefined) {
+      if (pref.default !== undefined && pref.default !== null) {
         seeded[pref.name] = pref.default;
       } else if (pref.type === 'dropdown' && pref.data?.length) {
         seeded[pref.name] = pref.data[0].value;

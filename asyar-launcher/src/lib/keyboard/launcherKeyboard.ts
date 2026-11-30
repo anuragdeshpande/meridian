@@ -410,7 +410,7 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
     const forwardKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Tab'];
     if (forwardKeys.includes(event.key)) {
       const extensionId = viewManager.activeView!.split('/')[0];
-      if (!isBuiltInFeature(extensionId)) {
+      if (!isBuiltInFeature(extensionId) && !extensionManager.isRaycastExtension(extensionId)) {
         extensionManager.forwardKeyToActiveView({
           key: event.key,
           shiftKey: event.shiftKey,

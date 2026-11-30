@@ -122,10 +122,12 @@ function scheduleFlush(container: ReconcilerContainer): void {
   queueMicrotask(() => {
     container.flushScheduled = false;
     if (container.session.stopped) return;
-    // Rebuild active callback map per snapshot so stale callbacks are GC'd
-    container.session.callbacks.clear();
-    const tree = serializeChildren(container.children, container.session);
-    container.onCommit(tree);
+    runWithSession(container.session, () => {
+      // Rebuild active callback map per snapshot so stale callbacks are GC'd
+      container.session.callbacks.clear();
+      const tree = serializeChildren(container.children, container.session);
+      container.onCommit(tree);
+    });
   });
 }
 

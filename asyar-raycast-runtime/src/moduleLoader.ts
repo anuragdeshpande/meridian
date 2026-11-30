@@ -3,9 +3,12 @@ import React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import * as jsxDevRuntime from 'react/jsx-dev-runtime';
 import * as raycastApi from './api/index';
+import { createRaycastApiForSession } from './api/index';
 import * as raycastUtils from './api/utils';
+import type { SessionState } from './context';
 
 let installed = false;
+let loadingRaycastApi: ReturnType<typeof createRaycastApiForSession> | null = null;
 
 const reactDomShim = {
   createPortal: (children: unknown) => children,
@@ -64,6 +67,9 @@ export function installModuleHooks(): void {
   };
 
   M._load = function patchedLoad(request: string, parent: unknown, isMain: boolean) {
+    if (request === '@raycast/api' && loadingRaycastApi) {
+      return loadingRaycastApi;
+    }
     if (request in BUILTIN_OVERRIDES) {
       return BUILTIN_OVERRIDES[request];
     }
@@ -78,10 +84,21 @@ export function installModuleHooks(): void {
   };
 }
 
-export function loadExtensionModule(entryPath: string): Record<string, unknown> {
+export function loadExtensionModule(
+  entryPath: string,
+  session?: SessionState,
+): Record<string, unknown> {
   installModuleHooks();
   const req = Module.createRequire(entryPath);
   const resolved = req.resolve(entryPath);
   delete req.cache[resolved];
-  return req(resolved) as Record<string, unknown>;
+  const prevApi = loadingRaycastApi;
+  if (session) {
+    loadingRaycastApi = createRaycastApiForSession(session);
+  }
+  try {
+    return req(resolved) as Record<string, unknown>;
+  } finally {
+    loadingRaycastApi = prevApi;
+  }
 }

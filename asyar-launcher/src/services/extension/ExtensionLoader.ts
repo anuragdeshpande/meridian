@@ -21,6 +21,15 @@ import { searchStores } from '../search/stores/search.svelte';
  */
 type LoadedExtensionModule = Extension | { default: Extension };
 
+function unwrapRaycastArgs(args?: Record<string, any>): Record<string, unknown> | undefined {
+  if (!args) return undefined;
+  const nested = args.arguments;
+  if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+    return nested as Record<string, unknown>;
+  }
+  return args;
+}
+
 /**
  * Run `show` once the launcher window has the user's attention. Extensions
  * load at startup while the launcher window is still hidden — a toast fired
@@ -290,7 +299,7 @@ export class ExtensionLoader {
                     await raycastExtensionService.runBackgroundCommand(
                       manifest.id,
                       cmd.id,
-                      args,
+                      unwrapRaycastArgs(args),
                       cmd.schedule ? 'menu-bar' : 'no-view',
                     );
                     return { type: 'no-view' };
@@ -304,9 +313,12 @@ export class ExtensionLoader {
                     const { raycastExtensionService } =
                       await import('../raycast/raycastExtensionService.svelte');
                     const targetCmd = cmd.component ?? cmd.id;
-                    raycastExtensionService.prepareLaunch(manifest.id, targetCmd, args);
+                    raycastExtensionService.prepareLaunch(
+                      manifest.id,
+                      targetCmd,
+                      unwrapRaycastArgs(args),
+                    );
                     navigateToView(`${manifest.id}/${targetCmd}`);
-                    return { type: 'view', viewPath: `${manifest.id}/${targetCmd}` };
                   },
                 };
                 commandService.registerCommand(fullObjectId, handler, manifest.id);

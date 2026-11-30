@@ -28,6 +28,8 @@ pub struct RaycastRuntimeStatus {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RaycastLaunchRequest {
+    #[serde(default)]
+    pub session_id: Option<String>,
     pub extension_id: String,
     pub command_name: String,
     #[serde(default)]
@@ -144,6 +146,9 @@ impl RaycastRuntimeState {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
+        if let Some(child_path) = augmented_child_path(&runtime_bin) {
+            cmd.env("PATH", child_path);
+        }
         // Ensure child Node process doesn't inherit VITEST env if run under tests
         cmd.env_remove("VITEST");
         cmd.env_remove("VITEST_WORKER_ID");
@@ -191,7 +196,8 @@ impl RaycastRuntimeState {
                     }
                 }
             }
-            warn!("[raycast-runtime] host process exited; clearing stdin handle");
+            let status = child.wait().await.ok();
+            warn!("[raycast-runtime] host process exited ({status:?}); clearing stdin handle");
             let mut stdin_guard = state_for_read.stdin.lock().await;
             *stdin_guard = None;
             // Fail any awaiting no-view commands
@@ -399,7 +405,12 @@ impl RaycastRuntimeState {
         let session_id = if mode == "menu-bar" {
             format!("rc_mb_{}_{}", req.extension_id, req.command_name)
         } else {
-            format!("rc_{}", uuid::Uuid::new_v4())
+            req.session_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToString::to_string)
+                .unwrap_or_else(|| format!("rc_{}", uuid::Uuid::new_v4()))
         };
 
         let (done_tx, done_rx) = if mode == "no-view" {
@@ -888,4 +899,59 @@ pub fn resolve_host_script(app: &AppHandle) -> Option<PathBuf> {
     candidates
         .into_iter()
         .find(|p| p.is_file() && p.metadata().map(|m| m.len() > 0).unwrap_or(false))
+}
+
+/// Build an augmented `PATH` for the spawned Raycast Node/Bun host so GUI-launched
+/// macOS builds (whose inherited `PATH` lacks Homebrew and user bin directories)
+/// can still locate tools such as `op`, `brew`, `gh`, or `jq`.
+fn augmented_child_path(runtime_bin: &Path) -> Option<std::ffi::OsString> {
+    let mut entries: Vec<PathBuf> = Vec::new();
+    let mut push_unique = |dir: PathBuf| {
+        if dir.is_dir() && !entries.contains(&dir) {
+            entries.push(dir);
+        }
+    };
+
+    if let Some(parent) = runtime_bin.parent() {
+        if !parent.as_os_str().is_empty() {
+            push_unique(parent.to_path_buf());
+        }
+    }
+
+    #[cfg(unix)]
+    {
+        for fixed in ["/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin"] {
+            push_unique(PathBuf::from(fixed));
+        }
+        if let Some(home) = dirs::home_dir() {
+            push_unique(home.join(".local/bin"));
+        }
+    }
+
+    if let Some(existing) = std::env::var_os("PATH") {
+        for dir in std::env::split_paths(&existing) {
+            if !entries.contains(&dir) {
+                entries.push(dir);
+            }
+        }
+    }
+
+    std::env::join_paths(entries).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn augmented_child_path_prepends_runtime_parent_directory() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let bin_dir = tmp.path().join("custom-node-bin");
+        std::fs::create_dir_all(&bin_dir).unwrap();
+        let fake_node = bin_dir.join("node");
+
+        let joined = augmented_child_path(&fake_node).expect("joined PATH");
+        let parts: Vec<PathBuf> = std::env::split_paths(&joined).collect();
+        assert_eq!(parts.first(), Some(&bin_dir));
+    }
 }

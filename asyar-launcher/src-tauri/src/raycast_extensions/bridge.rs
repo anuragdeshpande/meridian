@@ -263,7 +263,15 @@ pub async fn handle_rpc(
         // ── HUD, Toast, Confirm, Window, Preferences, Command ─────────────────
         "hud.show" => {
             let title = req_str(&params, "title")?;
-            crate::hud_window::service::show(app, title, 1800, false, None)?;
+            let (tx, rx) = tokio::sync::oneshot::channel();
+            let app_clone = app.clone();
+            app.run_on_main_thread(move || {
+                let res = crate::hud_window::service::show(&app_clone, title, 1800, false, None);
+                let _ = tx.send(res);
+            })
+            .map_err(|e| AppError::Platform(format!("HUD main-thread dispatch failed: {e}")))?;
+            rx.await
+                .map_err(|_| AppError::Platform("HUD main-thread reply dropped".into()))??;
             Ok(json!({}))
         }
         "toast.show" | "toast.hide" => {

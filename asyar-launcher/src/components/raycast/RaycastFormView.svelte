@@ -65,24 +65,28 @@
 
   $effect(() => {
     const list = actions;
-    actionService.setContext(ActionContext.EXTENSION_VIEW, extensionId);
-    actionService.clearActionsForExtension(extensionId);
-    list.forEach((act, idx) => {
-      actionService.registerAction({
-        id: `act_${extensionId}_${act.id}`,
-        title: act.title,
-        extensionId,
-        category: act.section,
-        context: ActionContext.EXTENSION_VIEW,
-        primary: idx === 0,
-        destructive: act.style === 'destructive',
-        confirm: act.style === 'destructive' ? true : undefined,
-        shortcut: act.shortcut,
-        execute: () => executeRaycastAction(extensionId, act, values),
+    untrack(() => {
+      actionService.setContext(ActionContext.EXTENSION_VIEW, extensionId);
+      actionService.clearActionsForExtension(extensionId);
+      list.forEach((act, idx) => {
+        actionService.registerAction({
+          id: `act_${extensionId}_${act.id}`,
+          title: act.title,
+          extensionId,
+          category: act.section,
+          context: ActionContext.EXTENSION_VIEW,
+          primary: idx === 0,
+          destructive: act.style === 'destructive',
+          confirm: act.style === 'destructive' ? true : undefined,
+          shortcut: act.shortcut,
+          execute: () => executeRaycastAction(extensionId, act, values),
+        });
       });
     });
     return () => {
-      actionService.clearActionsForExtension(extensionId);
+      untrack(() => {
+        actionService.clearActionsForExtension(extensionId);
+      });
     };
   });
 </script>

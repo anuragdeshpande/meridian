@@ -1,104 +1,86 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { getActiveSession } from '../context';
+import { getActiveSession, type SessionState } from '../context';
 import { rpcClient } from '../rpcClient';
 import { AI, Alert, LaunchType, PopToRootType, Toast as ToastNs } from './enums';
 
 // ── environment ───────────────────────────────────────────────────────────────
 
-function getSessionOrThrow() {
-  const session = getActiveSession();
+function requireSession(
+  resolveSession: () => SessionState | null = getActiveSession,
+): SessionState {
+  const session = resolveSession();
   if (!session) {
     throw new Error('No active Raycast extension session');
   }
   return session;
 }
 
-export const environment: Record<string, unknown> = new Proxy(
-  {},
-  {
-    get(_target, prop) {
-      const session = getActiveSession();
-      const l = session?.launch;
-      switch (prop) {
-        case 'extensionName':
-          return l?.extensionName ?? '';
-        case 'commandName':
-          return l?.commandName ?? '';
-        case 'commandMode':
-          return l?.commandMode ?? 'view';
-        case 'assetsPath':
-          return l?.assetsPath ?? '';
-        case 'supportPath':
-          return l?.supportPath ?? '';
-        case 'isDevelopment':
-          return l?.isDevelopment ?? false;
-        case 'appearance':
-          return l?.appearance ?? 'dark';
-        case 'theme':
-          return l?.appearance ?? 'dark';
-        case 'textSize':
-          return l?.textSize ?? 'medium';
-        case 'launchType':
-          return l?.launchType ?? LaunchType.UserInitiated;
-        case 'raycastVersion':
-          return '1.84.0';
-        case 'ownerOrAuthorName':
-          return l?.ownerOrAuthorName ?? '';
-        case 'canAccess':
-          return (api: unknown) => api !== AI;
-        default:
-          return undefined;
-      }
+function makeEnvironmentProxy(resolveSession: () => SessionState | null): Record<string, unknown> {
+  return new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        const session = resolveSession();
+        const l = session?.launch;
+        switch (prop) {
+          case 'extensionName':
+            return l?.extensionName ?? '';
+          case 'commandName':
+            return l?.commandName ?? '';
+          case 'commandMode':
+            return l?.commandMode ?? 'view';
+          case 'assetsPath':
+            return l?.assetsPath ?? '';
+          case 'supportPath':
+            return l?.supportPath ?? '';
+          case 'isDevelopment':
+            return l?.isDevelopment ?? false;
+          case 'appearance':
+            return l?.appearance ?? 'dark';
+          case 'theme':
+            return l?.appearance ?? 'dark';
+          case 'textSize':
+            return l?.textSize ?? 'medium';
+          case 'launchType':
+            return l?.launchType ?? LaunchType.UserInitiated;
+          case 'raycastVersion':
+            return '1.84.0';
+          case 'ownerOrAuthorName':
+            return l?.ownerOrAuthorName ?? '';
+          case 'canAccess':
+            return (api: unknown) => api !== AI;
+          default:
+            return undefined;
+        }
+      },
+      ownKeys() {
+        return [
+          'extensionName',
+          'commandName',
+          'commandMode',
+          'assetsPath',
+          'supportPath',
+          'isDevelopment',
+          'appearance',
+          'theme',
+          'textSize',
+          'launchType',
+          'raycastVersion',
+          'ownerOrAuthorName',
+          'canAccess',
+        ];
+      },
+      getOwnPropertyDescriptor(target, prop): PropertyDescriptor {
+        return {
+          enumerable: true,
+          configurable: true,
+          value: Reflect.get(target, prop),
+        };
+      },
     },
-    ownKeys() {
-      return [
-        'extensionName',
-        'commandName',
-        'commandMode',
-        'assetsPath',
-        'supportPath',
-        'isDevelopment',
-        'appearance',
-        'theme',
-        'textSize',
-        'launchType',
-        'raycastVersion',
-        'ownerOrAuthorName',
-        'canAccess',
-      ];
-    },
-    getOwnPropertyDescriptor(target, prop): PropertyDescriptor {
-      return {
-        enumerable: true,
-        configurable: true,
-        value: Reflect.get(target, prop),
-      };
-    },
-  },
-);
-
-// ── Preferences ───────────────────────────────────────────────────────────────
-
-export function getPreferenceValues<T = Record<string, unknown>>(): T {
-  const session = getActiveSession();
-  return { ...(session?.preferences ?? {}) } as T;
-}
-
-export async function openExtensionPreferences(): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'preferences.open', {
-    extensionId: session.launch.extensionId,
-  });
-}
-
-export async function openCommandPreferences(): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'preferences.open', {
-    extensionId: session.launch.extensionId,
-    commandName: session.launch.commandName,
-  });
+  );
 }
 
 // ── Cache (synchronous file-backed LRU) ───────────────────────────────────────
@@ -124,10 +106,10 @@ export class Cache {
   private totalSize = 0;
   private subscribers = new Set<Cache.Subscriber>();
 
-  constructor(options?: Cache.Options) {
+  constructor(options?: Cache.Options, supportPathOverride?: string) {
     this.capacity = options?.capacity ?? Cache.DEFAULT_CAPACITY;
     const ns = (options?.namespace ?? 'default').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const supportPath = getActiveSession()?.launch.supportPath;
+    const supportPath = supportPathOverride ?? getActiveSession()?.launch.supportPath;
     if (supportPath) {
       const cacheDir = path.join(supportPath, '.cache');
       fs.mkdirSync(cacheDir, { recursive: true });
@@ -261,88 +243,7 @@ export class Cache {
   }
 }
 
-// ── LocalStorage ──────────────────────────────────────────────────────────────
-
-export const LocalStorage = {
-  async getItem<T extends string | number | boolean = string>(key: string): Promise<T | undefined> {
-    const session = getSessionOrThrow();
-    const res = await rpcClient.call<{ value: T | null }>(
-      session.launch.sessionId,
-      'storage.getItem',
-      { key },
-    );
-    return res.value === null || res.value === undefined ? undefined : res.value;
-  },
-  async setItem(key: string, value: string | number | boolean): Promise<void> {
-    const session = getSessionOrThrow();
-    await rpcClient.call(session.launch.sessionId, 'storage.setItem', { key, value });
-  },
-  async removeItem(key: string): Promise<void> {
-    const session = getSessionOrThrow();
-    await rpcClient.call(session.launch.sessionId, 'storage.removeItem', { key });
-  },
-  async allItems<T = Record<string, unknown>>(): Promise<T> {
-    const session = getSessionOrThrow();
-    const res = await rpcClient.call<{ items: T }>(
-      session.launch.sessionId,
-      'storage.allItems',
-      {},
-    );
-    return (res.items ?? {}) as T;
-  },
-  async clear(): Promise<void> {
-    const session = getSessionOrThrow();
-    await rpcClient.call(session.launch.sessionId, 'storage.clear', {});
-  },
-};
-
-// ── Clipboard ─────────────────────────────────────────────────────────────────
-
-export const Clipboard = {
-  async copy(
-    content: string | number | { text?: string; html?: string; file?: string },
-    options?: { concealed?: boolean },
-  ): Promise<void> {
-    const session = getSessionOrThrow();
-    const payload =
-      typeof content === 'object' && content !== null ? content : { text: String(content) };
-    await rpcClient.call(session.launch.sessionId, 'clipboard.copy', {
-      ...payload,
-      concealed: options?.concealed ?? false,
-    });
-  },
-  async paste(
-    content: string | number | { text?: string; html?: string; file?: string },
-  ): Promise<void> {
-    const session = getSessionOrThrow();
-    const payload =
-      typeof content === 'object' && content !== null ? content : { text: String(content) };
-    await rpcClient.call(session.launch.sessionId, 'clipboard.paste', payload);
-  },
-  async read(options?: { offset?: number }): Promise<{ text: string; file?: string }> {
-    const session = getSessionOrThrow();
-    return rpcClient.call<{ text: string; file?: string }>(
-      session.launch.sessionId,
-      'clipboard.read',
-      { offset: options?.offset ?? 0 },
-    );
-  },
-  async readText(options?: { offset?: number }): Promise<string | undefined> {
-    const session = getSessionOrThrow();
-    const res = await rpcClient.call<{ text?: string | null }>(
-      session.launch.sessionId,
-      'clipboard.readText',
-      { offset: options?.offset ?? 0 },
-    );
-    return res.text ?? undefined;
-  },
-  async clear(): Promise<void> {
-    const session = getSessionOrThrow();
-    await rpcClient.call(session.launch.sessionId, 'clipboard.clear', {});
-  },
-};
-
-// ── Toast & HUD ───────────────────────────────────────────────────────────────
+// ── Shared Types & Classes ────────────────────────────────────────────────────
 
 export interface ToastOptions {
   style?: ToastNs.Style | string;
@@ -424,39 +325,6 @@ export class Toast {
   }
 }
 
-export async function showToast(
-  styleOrOptions: ToastOptions | ToastNs.Style | string,
-  title?: string,
-  message?: string,
-): Promise<Toast> {
-  const session = getSessionOrThrow();
-  const options: ToastOptions =
-    typeof styleOrOptions === 'object'
-      ? styleOrOptions
-      : {
-          style: styleOrOptions,
-          title: title ?? '',
-          message,
-        };
-  const toast = new Toast(options, session.launch.sessionId);
-  await toast.show();
-  return toast;
-}
-
-export async function showHUD(
-  title: string,
-  options?: { clearRootSearch?: boolean; popToRootType?: PopToRootType },
-): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'hud.show', {
-    title,
-    clearRootSearch: options?.clearRootSearch,
-    popToRootType: options?.popToRootType,
-  });
-}
-
-// ── Alert ─────────────────────────────────────────────────────────────────────
-
 export interface ConfirmAlertOptions {
   title: string;
   message?: string;
@@ -466,153 +334,11 @@ export interface ConfirmAlertOptions {
   rememberUserChoice?: boolean;
 }
 
-export async function confirmAlert(options: ConfirmAlertOptions): Promise<boolean> {
-  const session = getSessionOrThrow();
-  const res = await rpcClient.call<{ confirmed: boolean }>(
-    session.launch.sessionId,
-    'alert.confirm',
-    {
-      title: options.title,
-      message: options.message,
-      primaryActionTitle: options.primaryAction?.title ?? 'Confirm',
-      primaryActionStyle: options.primaryAction?.style ?? Alert.ActionStyle.Default,
-      dismissActionTitle: options.dismissAction?.title ?? 'Cancel',
-    },
-    120_000,
-  );
-  if (res.confirmed) {
-    options.primaryAction?.onAction?.();
-  } else {
-    options.dismissAction?.onAction?.();
-  }
-  return Boolean(res.confirmed);
-}
-
-// ── Opener, Files, Applications, Selection, Window ───────────────────────────
-
-export async function open(
-  target: string,
-  application?: string | { path?: string; name?: string },
-): Promise<void> {
-  const session = getSessionOrThrow();
-  const appArg =
-    typeof application === 'string' ? application : (application?.path ?? application?.name);
-  await rpcClient.call(session.launch.sessionId, 'opener.open', {
-    target,
-    application: appArg,
-  });
-}
-
-export async function showInFinder(filePath: string): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'opener.showInFinder', { path: filePath });
-}
-
-export async function trash(paths: string | string[]): Promise<void> {
-  const session = getSessionOrThrow();
-  const list = Array.isArray(paths) ? paths : [paths];
-  await rpcClient.call(session.launch.sessionId, 'opener.trash', { paths: list });
-}
-
 export interface ApplicationInfo {
   name: string;
   path: string;
   bundleId?: string;
   localizedName?: string;
-}
-
-export async function getApplications(filePath?: string): Promise<ApplicationInfo[]> {
-  const session = getSessionOrThrow();
-  const res = await rpcClient.call<{ applications: ApplicationInfo[] }>(
-    session.launch.sessionId,
-    'applications.list',
-    { path: filePath },
-  );
-  return res.applications ?? [];
-}
-
-export async function getDefaultApplication(filePath: string): Promise<ApplicationInfo> {
-  const session = getSessionOrThrow();
-  return rpcClient.call<ApplicationInfo>(session.launch.sessionId, 'applications.default', {
-    path: filePath,
-  });
-}
-
-export async function getFrontmostApplication(): Promise<ApplicationInfo> {
-  const session = getSessionOrThrow();
-  return rpcClient.call<ApplicationInfo>(session.launch.sessionId, 'applications.frontmost', {});
-}
-
-export async function getSelectedText(): Promise<string> {
-  const session = getSessionOrThrow();
-  const res = await rpcClient.call<{ text: string }>(
-    session.launch.sessionId,
-    'selection.text',
-    {},
-  );
-  return res.text ?? '';
-}
-
-export async function getSelectedFinderItems(): Promise<Array<{ path: string }>> {
-  const session = getSessionOrThrow();
-  const res = await rpcClient.call<{ items: Array<{ path: string }> }>(
-    session.launch.sessionId,
-    'selection.finderItems',
-    {},
-  );
-  return res.items ?? [];
-}
-
-export async function closeMainWindow(options?: {
-  clearRootSearch?: boolean;
-  popToRootType?: PopToRootType;
-}): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'window.close', {
-    clearRootSearch: options?.clearRootSearch,
-    popToRootType: options?.popToRootType,
-  });
-}
-
-export async function popToRoot(options?: { clearSearchBar?: boolean }): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'window.popToRoot', {
-    clearSearchBar: options?.clearSearchBar,
-  });
-}
-
-export async function clearSearchBar(): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'window.clearSearchBar', {});
-}
-
-export async function launchCommand(options: {
-  name: string;
-  type?: LaunchType | string;
-  arguments?: Record<string, unknown>;
-  context?: Record<string, unknown>;
-  extensionName?: string;
-  ownerOrAuthorName?: string;
-}): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'command.launch', {
-    extensionId: session.launch.extensionId,
-    name: options.name,
-    launchType: options.type ?? LaunchType.UserInitiated,
-    arguments: options.arguments ?? {},
-    context: options.context,
-    extensionName: options.extensionName,
-    ownerOrAuthorName: options.ownerOrAuthorName,
-  });
-}
-
-export async function updateCommandMetadata(metadata: { subtitle?: string | null }): Promise<void> {
-  const session = getSessionOrThrow();
-  await rpcClient.call(session.launch.sessionId, 'command.updateMetadata', {
-    extensionId: session.launch.extensionId,
-    commandName: session.launch.commandName,
-    subtitle: metadata.subtitle ?? null,
-  });
 }
 
 // ── OAuth ─────────────────────────────────────────────────────────────────────
@@ -663,20 +389,25 @@ export namespace OAuth {
     readonly providerIcon?: unknown;
     readonly description?: string;
     readonly providerId?: string;
+    private readonly resolveSession: () => SessionState | null;
 
-    constructor(options: {
-      redirectMethod: RedirectMethod;
-      providerName: string;
-      providerIcon?: unknown;
-      description?: string;
-      providerId?: string;
-    }) {
+    constructor(
+      options: {
+        redirectMethod: RedirectMethod;
+        providerName: string;
+        providerIcon?: unknown;
+        description?: string;
+        providerId?: string;
+      },
+      resolveSession: () => SessionState | null = getActiveSession,
+    ) {
       this.redirectMethod = options.redirectMethod;
       this.providerName = options.providerName;
       this.providerIcon = options.providerIcon;
       this.description = options.description;
       this.providerId =
         options.providerId ?? options.providerName.toLowerCase().replace(/\s+/g, '-');
+      this.resolveSession = resolveSession;
     }
 
     async authorizationRequest(options: AuthorizationOptions): Promise<AuthorizationRequest> {
@@ -709,7 +440,7 @@ export namespace OAuth {
     async authorize(
       request: AuthorizationRequest | AuthorizationOptions,
     ): Promise<{ authorizationCode: string }> {
-      const session = getSessionOrThrow();
+      const session = requireSession(this.resolveSession);
       const req = 'codeVerifier' in request ? request : await this.authorizationRequest(request);
       return rpcClient.call<{ authorizationCode: string }>(
         session.launch.sessionId,
@@ -725,7 +456,7 @@ export namespace OAuth {
     }
 
     async setTokens(tokens: TokenResponse | TokenSet): Promise<void> {
-      const session = getSessionOrThrow();
+      const session = requireSession(this.resolveSession);
       const raw =
         'access_token' in tokens
           ? tokens
@@ -743,7 +474,7 @@ export namespace OAuth {
     }
 
     async getTokens(): Promise<TokenSet | undefined> {
-      const session = getSessionOrThrow();
+      const session = requireSession(this.resolveSession);
       const res = await rpcClient.call<{
         tokens: (TokenResponse & { updatedAt?: number }) | null;
       }>(session.launch.sessionId, 'oauth.getTokens', {
@@ -767,7 +498,7 @@ export namespace OAuth {
     }
 
     async removeTokens(): Promise<void> {
-      const session = getSessionOrThrow();
+      const session = requireSession(this.resolveSession);
       await rpcClient.call(session.launch.sessionId, 'oauth.removeTokens', {
         providerId: this.providerId,
       });
@@ -776,24 +507,6 @@ export namespace OAuth {
 }
 
 // ── AI, Diagnostics & Misc ────────────────────────────────────────────────────
-
-export const AIWithAsk = Object.assign(
-  {
-    async ask(
-      prompt: string,
-      options?: { model?: string; creativity?: string | number; signal?: AbortSignal },
-    ): Promise<string> {
-      const session = getSessionOrThrow();
-      const res = await rpcClient.call<{ text: string }>(session.launch.sessionId, 'ai.ask', {
-        prompt,
-        model: options?.model,
-        creativity: options?.creativity,
-      });
-      return res.text ?? '';
-    },
-  },
-  AI,
-);
 
 export function captureException(exception: unknown): void {
   const msg =
@@ -818,3 +531,371 @@ export const WindowManagement = {
     return [];
   },
 };
+
+export function createSessionRuntimeApi(resolveSession: () => SessionState | null) {
+  const getSessionOrThrow = () => requireSession(resolveSession);
+  const sessionEnvironment = makeEnvironmentProxy(resolveSession);
+
+  function sessionGetPreferenceValues<T = Record<string, unknown>>(): T {
+    const session = resolveSession();
+    return { ...(session?.preferences ?? {}) } as T;
+  }
+
+  async function sessionOpenExtensionPreferences(): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'preferences.open', {
+      extensionId: session.launch.extensionId,
+    });
+  }
+
+  async function sessionOpenCommandPreferences(): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'preferences.open', {
+      extensionId: session.launch.extensionId,
+      commandName: session.launch.commandName,
+    });
+  }
+
+  class SessionCache extends Cache {
+    constructor(options?: Cache.Options) {
+      super(options, resolveSession()?.launch.supportPath);
+    }
+  }
+
+  const SessionLocalStorage = {
+    async getItem<T extends string | number | boolean = string>(
+      key: string,
+    ): Promise<T | undefined> {
+      const session = getSessionOrThrow();
+      const res = await rpcClient.call<{ value: T | null }>(
+        session.launch.sessionId,
+        'storage.getItem',
+        { key },
+      );
+      return res.value === null || res.value === undefined ? undefined : res.value;
+    },
+    async setItem(key: string, value: string | number | boolean): Promise<void> {
+      const session = getSessionOrThrow();
+      await rpcClient.call(session.launch.sessionId, 'storage.setItem', { key, value });
+    },
+    async removeItem(key: string): Promise<void> {
+      const session = getSessionOrThrow();
+      await rpcClient.call(session.launch.sessionId, 'storage.removeItem', { key });
+    },
+    async allItems<T = Record<string, unknown>>(): Promise<T> {
+      const session = getSessionOrThrow();
+      const res = await rpcClient.call<{ items: T }>(
+        session.launch.sessionId,
+        'storage.allItems',
+        {},
+      );
+      return (res.items ?? {}) as T;
+    },
+    async clear(): Promise<void> {
+      const session = getSessionOrThrow();
+      await rpcClient.call(session.launch.sessionId, 'storage.clear', {});
+    },
+  };
+
+  const SessionClipboard = {
+    async copy(
+      content: string | number | { text?: string; html?: string; file?: string },
+      options?: { concealed?: boolean },
+    ): Promise<void> {
+      const session = getSessionOrThrow();
+      const payload =
+        typeof content === 'object' && content !== null ? content : { text: String(content) };
+      await rpcClient.call(session.launch.sessionId, 'clipboard.copy', {
+        ...payload,
+        concealed: options?.concealed ?? false,
+      });
+    },
+    async paste(
+      content: string | number | { text?: string; html?: string; file?: string },
+    ): Promise<void> {
+      const session = getSessionOrThrow();
+      const payload =
+        typeof content === 'object' && content !== null ? content : { text: String(content) };
+      await rpcClient.call(session.launch.sessionId, 'clipboard.paste', payload);
+    },
+    async read(options?: { offset?: number }): Promise<{ text: string; file?: string }> {
+      const session = getSessionOrThrow();
+      return rpcClient.call<{ text: string; file?: string }>(
+        session.launch.sessionId,
+        'clipboard.read',
+        { offset: options?.offset ?? 0 },
+      );
+    },
+    async readText(options?: { offset?: number }): Promise<string | undefined> {
+      const session = getSessionOrThrow();
+      const res = await rpcClient.call<{ text?: string | null }>(
+        session.launch.sessionId,
+        'clipboard.readText',
+        { offset: options?.offset ?? 0 },
+      );
+      return res.text ?? undefined;
+    },
+    async clear(): Promise<void> {
+      const session = getSessionOrThrow();
+      await rpcClient.call(session.launch.sessionId, 'clipboard.clear', {});
+    },
+  };
+
+  async function sessionShowToast(
+    styleOrOptions: ToastOptions | ToastNs.Style | string,
+    title?: string,
+    message?: string,
+  ): Promise<Toast> {
+    const session = getSessionOrThrow();
+    const options: ToastOptions =
+      typeof styleOrOptions === 'object'
+        ? styleOrOptions
+        : {
+            style: styleOrOptions,
+            title: title ?? '',
+            message,
+          };
+    const toast = new Toast(options, session.launch.sessionId);
+    await toast.show();
+    return toast;
+  }
+
+  async function sessionShowHUD(
+    title: string,
+    options?: { clearRootSearch?: boolean; popToRootType?: PopToRootType },
+  ): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'hud.show', {
+      title,
+      clearRootSearch: options?.clearRootSearch,
+      popToRootType: options?.popToRootType,
+    });
+  }
+
+  async function sessionConfirmAlert(options: ConfirmAlertOptions): Promise<boolean> {
+    const session = getSessionOrThrow();
+    const res = await rpcClient.call<{ confirmed: boolean }>(
+      session.launch.sessionId,
+      'alert.confirm',
+      {
+        title: options.title,
+        message: options.message,
+        primaryActionTitle: options.primaryAction?.title ?? 'Confirm',
+        primaryActionStyle: options.primaryAction?.style ?? Alert.ActionStyle.Default,
+        dismissActionTitle: options.dismissAction?.title ?? 'Cancel',
+      },
+      120_000,
+    );
+    if (res.confirmed) {
+      options.primaryAction?.onAction?.();
+    } else {
+      options.dismissAction?.onAction?.();
+    }
+    return Boolean(res.confirmed);
+  }
+
+  async function sessionOpen(
+    target: string,
+    application?: string | { path?: string; name?: string },
+  ): Promise<void> {
+    const session = getSessionOrThrow();
+    const appArg =
+      typeof application === 'string' ? application : (application?.path ?? application?.name);
+    await rpcClient.call(session.launch.sessionId, 'opener.open', {
+      target,
+      application: appArg,
+    });
+  }
+
+  async function sessionShowInFinder(filePath: string): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'opener.showInFinder', { path: filePath });
+  }
+
+  async function sessionTrash(paths: string | string[]): Promise<void> {
+    const session = getSessionOrThrow();
+    const list = Array.isArray(paths) ? paths : [paths];
+    await rpcClient.call(session.launch.sessionId, 'opener.trash', { paths: list });
+  }
+
+  async function sessionGetApplications(filePath?: string): Promise<ApplicationInfo[]> {
+    const session = getSessionOrThrow();
+    const res = await rpcClient.call<{ applications: ApplicationInfo[] }>(
+      session.launch.sessionId,
+      'applications.list',
+      { path: filePath },
+    );
+    return res.applications ?? [];
+  }
+
+  async function sessionGetDefaultApplication(filePath: string): Promise<ApplicationInfo> {
+    const session = getSessionOrThrow();
+    return rpcClient.call<ApplicationInfo>(session.launch.sessionId, 'applications.default', {
+      path: filePath,
+    });
+  }
+
+  async function sessionGetFrontmostApplication(): Promise<ApplicationInfo> {
+    const session = getSessionOrThrow();
+    return rpcClient.call<ApplicationInfo>(session.launch.sessionId, 'applications.frontmost', {});
+  }
+
+  async function sessionGetSelectedText(): Promise<string> {
+    const session = getSessionOrThrow();
+    const res = await rpcClient.call<{ text: string }>(
+      session.launch.sessionId,
+      'selection.text',
+      {},
+    );
+    return res.text ?? '';
+  }
+
+  async function sessionGetSelectedFinderItems(): Promise<Array<{ path: string }>> {
+    const session = getSessionOrThrow();
+    const res = await rpcClient.call<{ items: Array<{ path: string }> }>(
+      session.launch.sessionId,
+      'selection.finderItems',
+      {},
+    );
+    return res.items ?? [];
+  }
+
+  async function sessionCloseMainWindow(options?: {
+    clearRootSearch?: boolean;
+    popToRootType?: PopToRootType;
+  }): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'window.close', {
+      clearRootSearch: options?.clearRootSearch,
+      popToRootType: options?.popToRootType,
+    });
+  }
+
+  async function sessionPopToRoot(options?: { clearSearchBar?: boolean }): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'window.popToRoot', {
+      clearSearchBar: options?.clearSearchBar,
+    });
+  }
+
+  async function sessionClearSearchBar(): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'window.clearSearchBar', {});
+  }
+
+  async function sessionLaunchCommand(options: {
+    name: string;
+    type?: LaunchType | string;
+    arguments?: Record<string, unknown>;
+    context?: Record<string, unknown>;
+    extensionName?: string;
+    ownerOrAuthorName?: string;
+  }): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'command.launch', {
+      extensionId: session.launch.extensionId,
+      name: options.name,
+      launchType: options.type ?? LaunchType.UserInitiated,
+      arguments: options.arguments ?? {},
+      context: options.context,
+      extensionName: options.extensionName,
+      ownerOrAuthorName: options.ownerOrAuthorName,
+    });
+  }
+
+  async function sessionUpdateCommandMetadata(metadata: {
+    subtitle?: string | null;
+  }): Promise<void> {
+    const session = getSessionOrThrow();
+    await rpcClient.call(session.launch.sessionId, 'command.updateMetadata', {
+      extensionId: session.launch.extensionId,
+      commandName: session.launch.commandName,
+      subtitle: metadata.subtitle ?? null,
+    });
+  }
+
+  const SessionOAuth = {
+    RedirectMethod: OAuth.RedirectMethod,
+    PKCEClient: class extends OAuth.PKCEClient {
+      constructor(options: ConstructorParameters<typeof OAuth.PKCEClient>[0]) {
+        super(options, resolveSession);
+      }
+    },
+  };
+
+  const SessionAIWithAsk = Object.assign(
+    {
+      async ask(
+        prompt: string,
+        options?: { model?: string; creativity?: string | number; signal?: AbortSignal },
+      ): Promise<string> {
+        const session = getSessionOrThrow();
+        const res = await rpcClient.call<{ text: string }>(session.launch.sessionId, 'ai.ask', {
+          prompt,
+          model: options?.model,
+          creativity: options?.creativity,
+        });
+        return res.text ?? '';
+      },
+    },
+    AI,
+  );
+
+  return {
+    environment: sessionEnvironment,
+    getPreferenceValues: sessionGetPreferenceValues,
+    openExtensionPreferences: sessionOpenExtensionPreferences,
+    openCommandPreferences: sessionOpenCommandPreferences,
+    Cache: SessionCache,
+    LocalStorage: SessionLocalStorage,
+    Clipboard: SessionClipboard,
+    Toast,
+    showToast: sessionShowToast,
+    showHUD: sessionShowHUD,
+    confirmAlert: sessionConfirmAlert,
+    open: sessionOpen,
+    showInFinder: sessionShowInFinder,
+    trash: sessionTrash,
+    getApplications: sessionGetApplications,
+    getDefaultApplication: sessionGetDefaultApplication,
+    getFrontmostApplication: sessionGetFrontmostApplication,
+    getSelectedText: sessionGetSelectedText,
+    getSelectedFinderItems: sessionGetSelectedFinderItems,
+    closeMainWindow: sessionCloseMainWindow,
+    popToRoot: sessionPopToRoot,
+    clearSearchBar: sessionClearSearchBar,
+    launchCommand: sessionLaunchCommand,
+    updateCommandMetadata: sessionUpdateCommandMetadata,
+    OAuth: SessionOAuth,
+    AIWithAsk: SessionAIWithAsk,
+    captureException,
+    BrowserExtension,
+    WindowManagement,
+  };
+}
+
+const defaultApi = createSessionRuntimeApi(getActiveSession);
+
+export const environment = defaultApi.environment;
+export const getPreferenceValues = defaultApi.getPreferenceValues;
+export const openExtensionPreferences = defaultApi.openExtensionPreferences;
+export const openCommandPreferences = defaultApi.openCommandPreferences;
+export const LocalStorage = defaultApi.LocalStorage;
+export const Clipboard = defaultApi.Clipboard;
+export const showToast = defaultApi.showToast;
+export const showHUD = defaultApi.showHUD;
+export const confirmAlert = defaultApi.confirmAlert;
+export const open = defaultApi.open;
+export const showInFinder = defaultApi.showInFinder;
+export const trash = defaultApi.trash;
+export const getApplications = defaultApi.getApplications;
+export const getDefaultApplication = defaultApi.getDefaultApplication;
+export const getFrontmostApplication = defaultApi.getFrontmostApplication;
+export const getSelectedText = defaultApi.getSelectedText;
+export const getSelectedFinderItems = defaultApi.getSelectedFinderItems;
+export const closeMainWindow = defaultApi.closeMainWindow;
+export const popToRoot = defaultApi.popToRoot;
+export const clearSearchBar = defaultApi.clearSearchBar;
+export const launchCommand = defaultApi.launchCommand;
+export const updateCommandMetadata = defaultApi.updateCommandMetadata;
+export const AIWithAsk = defaultApi.AIWithAsk;

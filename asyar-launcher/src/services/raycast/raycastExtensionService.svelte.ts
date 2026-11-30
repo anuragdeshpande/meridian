@@ -140,7 +140,11 @@ class RaycastExtensionServiceClass {
         if (!payload) return;
         switch (payload.method) {
           case 'window.close':
-            void commands.hideWindow().then(resetLauncherState);
+            if (payload.params?.popToRootType === 'suspended') {
+              void commands.hideWindow();
+            } else {
+              void commands.hideWindow().then(resetLauncherState);
+            }
             break;
           case 'window.popToRoot':
             if (payload.params?.clearSearchBar) {
@@ -210,6 +214,14 @@ class RaycastExtensionServiceClass {
         : null;
     this.pendingLaunch = null;
 
+    const clientSessionId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `rc_${crypto.randomUUID()}`
+        : `rc_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+    // Assign activeSessionId before awaiting IPC so early synchronous render
+    // frames emitted by the host are never discarded during the round-trip.
+    this.activeSessionId = clientSessionId;
     this.activeExtensionId = extensionId;
     this.activeCommandName = commandName;
     this.tree = [];
@@ -222,6 +234,7 @@ class RaycastExtensionServiceClass {
     try {
       const appearance = detectAppearance();
       const resp = await raycastLaunchCommand({
+        sessionId: clientSessionId,
         extensionId,
         commandName,
         commandMode: 'view',
@@ -229,8 +242,13 @@ class RaycastExtensionServiceClass {
         appearance,
         launchType: 'userInitiated',
       });
-      this.activeSessionId = resp.sessionId;
+      if (resp?.sessionId && this.activeSessionId === clientSessionId) {
+        this.activeSessionId = resp.sessionId;
+      }
     } catch (err) {
+      if (this.activeSessionId === clientSessionId) {
+        this.activeSessionId = null;
+      }
       this.isLoading = false;
       this.error = err instanceof Error ? err.message : String(err);
     }

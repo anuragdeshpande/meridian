@@ -52,7 +52,7 @@ async function handleLaunch(payload: LaunchPayload): Promise<void> {
   sessions.set(payload.sessionId, session);
 
   try {
-    const mod = runWithSession(session, () => loadExtensionModule(payload.entryPath));
+    const mod = runWithSession(session, () => loadExtensionModule(payload.entryPath, session));
     const entry = (mod?.default ?? mod) as unknown;
     const launchProps = buildLaunchProps(payload);
 

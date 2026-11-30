@@ -48,6 +48,15 @@
   const filtering = $derived(node.props.filtering !== false);
   const query = $derived(searchStores.query);
 
+  function extractText(val: unknown): string | undefined {
+    if (typeof val === 'string') return val;
+    if (val && typeof val === 'object' && 'value' in val) {
+      const inner = (val as { value?: unknown }).value;
+      return typeof inner === 'string' ? inner : undefined;
+    }
+    return undefined;
+  }
+
   const rawItems = $derived.by(() => {
     const out: FlatListItem[] = [];
     const pushItem = (
@@ -56,9 +65,8 @@
       sectionSubtitle?: string,
       isSectionFirst = false,
     ) => {
-      const title = typeof itemNode.props.title === 'string' ? itemNode.props.title : '';
-      const subtitle =
-        typeof itemNode.props.subtitle === 'string' ? itemNode.props.subtitle : undefined;
+      const title = extractText(itemNode.props.title) ?? '';
+      const subtitle = extractText(itemNode.props.subtitle);
       if (filtering && !matchesRaycastFilter(query, title, subtitle, itemNode.props.keywords)) {
         return;
       }
@@ -117,28 +125,33 @@
   $effect(() => {
     const accNode = getSlotNode(node, 'searchBarAccessory');
     const dd = extractDropdownOptions(accNode);
-    if (!dd) {
-      if (searchBarAccessoryService.active?.extensionId === extensionId) {
-        searchBarAccessoryService.clear();
+    return untrack(() => {
+      if (!dd) {
+        if (searchBarAccessoryService.active?.extensionId === extensionId) {
+          searchBarAccessoryService.clear();
+        }
+        return;
       }
-      return;
-    }
-    const currentVal = dd.value ?? dd.defaultValue ?? dd.options[0]?.value ?? '';
-    searchBarAccessoryService.syncViewState({
-      extensionId,
-      commandId: commandName,
-      options: dd.options,
-      value: currentVal,
-      buttonTitle: dd.tooltip,
+      const currentVal = dd.value ?? dd.defaultValue ?? dd.options[0]?.value ?? '';
+      let lastSyncedVal = currentVal;
+      searchBarAccessoryService.syncViewState({
+        extensionId,
+        commandId: commandName,
+        options: dd.options,
+        value: currentVal,
+        buttonTitle: dd.tooltip,
+      });
+      const unsub = searchBarAccessoryService.subscribe(extensionId, commandName, (nextVal) => {
+        if (nextVal === lastSyncedVal) return;
+        lastSyncedVal = nextVal;
+        if (dd.onChangeCb) {
+          void raycastExtensionService.dispatchEvent(dd.onChangeCb, [nextVal]);
+        }
+      });
+      return () => {
+        unsub();
+      };
     });
-    const unsub = searchBarAccessoryService.subscribe(extensionId, commandName, (nextVal) => {
-      if (dd.onChangeCb) {
-        void raycastExtensionService.dispatchEvent(dd.onChangeCb, [nextVal]);
-      }
-    });
-    return () => {
-      unsub();
-    };
   });
 
   // Notify onSelectionChange when highlighted row changes
@@ -167,24 +180,28 @@
 
   $effect(() => {
     const actions = activeActions;
-    actionService.setContext(ActionContext.EXTENSION_VIEW, extensionId);
-    actionService.clearActionsForExtension(extensionId);
-    actions.forEach((act, idx) => {
-      actionService.registerAction({
-        id: `act_${extensionId}_${act.id}`,
-        title: act.title,
-        extensionId,
-        category: act.section,
-        context: ActionContext.EXTENSION_VIEW,
-        primary: idx === 0,
-        destructive: act.style === 'destructive',
-        confirm: act.style === 'destructive' ? true : undefined,
-        shortcut: act.shortcut,
-        execute: () => executeRaycastAction(extensionId, act),
+    untrack(() => {
+      actionService.setContext(ActionContext.EXTENSION_VIEW, extensionId);
+      actionService.clearActionsForExtension(extensionId);
+      actions.forEach((act, idx) => {
+        actionService.registerAction({
+          id: `act_${extensionId}_${act.id}`,
+          title: act.title,
+          extensionId,
+          category: act.section,
+          context: ActionContext.EXTENSION_VIEW,
+          primary: idx === 0,
+          destructive: act.style === 'destructive',
+          confirm: act.style === 'destructive' ? true : undefined,
+          shortcut: act.shortcut,
+          execute: () => executeRaycastAction(extensionId, act),
+        });
       });
     });
     return () => {
-      actionService.clearActionsForExtension(extensionId);
+      untrack(() => {
+        actionService.clearActionsForExtension(extensionId);
+      });
     };
   });
 

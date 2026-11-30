@@ -300,6 +300,14 @@ export class ExtensionManager implements IExtensionManager {
     }
 
     try {
+      if (commandService.commands && !commandService.commands.has(commandObjectId)) {
+        if (this.reloadInFlight) {
+          await this.reloadInFlight.catch(() => {});
+        }
+        if (commandService.commands && !commandService.commands.has(commandObjectId)) {
+          await this.reloadExtensions();
+        }
+      }
       const result = await commandService.executeCommand(commandObjectId, args);
       if (result?.type === 'no-view') {
         searchService.saveIndex();

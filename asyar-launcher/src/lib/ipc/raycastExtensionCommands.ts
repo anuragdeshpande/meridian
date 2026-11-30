@@ -37,6 +37,7 @@ export interface RaycastRuntimeStatus {
 }
 
 export interface RaycastLaunchRequest {
+  sessionId?: string;
   extensionId: string;
   commandName: string;
   commandMode?: string;

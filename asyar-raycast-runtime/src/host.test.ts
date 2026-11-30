@@ -479,4 +479,124 @@ module.exports = async function Command() {
     await new Promise<void>((resolve) => child.on('exit', () => resolve()));
     fs.rmSync(tmpExtDir, { recursive: true, force: true });
   });
+
+  it('isolates environment, preferences, and LocalStorage across concurrent sessions in host.cjs', async () => {
+    if (!fs.existsSync(hostCjs)) {
+      return;
+    }
+
+    const tmpExtDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asyar-concurrent-e2e-'));
+    const makeCmd = (file: string) => {
+      const p = path.join(tmpExtDir, file);
+      fs.writeFileSync(
+        p,
+        `"use strict";
+const { environment, getPreferenceValues, LocalStorage } = require("@raycast/api");
+module.exports = async function Command() {
+  await new Promise((r) => setTimeout(r, 80));
+  const prefs = getPreferenceValues();
+  await LocalStorage.setItem("seen", environment.assetsPath + "|" + prefs.token);
+};
+`,
+        'utf8',
+      );
+      return p;
+    };
+
+    const entryA = makeCmd('cmd-a.js');
+    const entryB = makeCmd('cmd-b.js');
+
+    const childEnv = { ...process.env };
+    delete childEnv.VITEST;
+    delete childEnv.VITEST_WORKER_ID;
+    const child = spawn(process.execPath, [hostCjs], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: childEnv,
+    });
+
+    const messages: WorkerToHostMessage[] = [];
+    const storageWrites: Array<{ sessionId: string; value: unknown }> = [];
+    let stdoutBuf = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBuf += chunk.toString('utf8');
+      let nl = stdoutBuf.indexOf('\n');
+      while (nl !== -1) {
+        const line = stdoutBuf.slice(0, nl).trim();
+        stdoutBuf = stdoutBuf.slice(nl + 1);
+        if (line) {
+          const msg = JSON.parse(line) as WorkerToHostMessage;
+          messages.push(msg);
+          if (msg.type === 'rpcCall') {
+            if (msg.method === 'storage.setItem') {
+              storageWrites.push({
+                sessionId: msg.sessionId,
+                value: (msg.params as { value?: unknown })?.value,
+              });
+            }
+            child.stdin.write(
+              JSON.stringify({ type: 'rpcResponse', id: msg.id, result: {} }) + '\n',
+            );
+          }
+        }
+        nl = stdoutBuf.indexOf('\n');
+      }
+    });
+
+    const waitFor = async (pred: (m: WorkerToHostMessage) => boolean, timeoutMs = 4000) => {
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        const match = messages.find(pred);
+        if (match) return match;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      throw new Error(`Timed out waiting for message. Received: ${JSON.stringify(messages)}`);
+    };
+
+    await waitFor((m) => m.type === 'ready');
+
+    const sidA = 'concurrent_a';
+    const sidB = 'concurrent_b';
+    child.stdin.write(
+      JSON.stringify({
+        type: 'launch',
+        payload: makeLaunch({
+          sessionId: sidA,
+          extensionId: 'raycast.test.exta',
+          extensionName: 'exta',
+          commandName: 'cmd-a',
+          commandMode: 'no-view',
+          entryPath: entryA,
+          assetsPath: '/tmp/assets-ext-a',
+          supportPath: path.join(tmpExtDir, 'sup-a'),
+          preferences: { token: 'alpha' },
+        }),
+      }) + '\n',
+    );
+    child.stdin.write(
+      JSON.stringify({
+        type: 'launch',
+        payload: makeLaunch({
+          sessionId: sidB,
+          extensionId: 'raycast.test.extb',
+          extensionName: 'extb',
+          commandName: 'cmd-b',
+          commandMode: 'no-view',
+          entryPath: entryB,
+          assetsPath: '/tmp/assets-ext-b',
+          supportPath: path.join(tmpExtDir, 'sup-b'),
+          preferences: { token: 'beta' },
+        }),
+      }) + '\n',
+    );
+
+    await waitFor((m) => m.type === 'commandDone' && m.sessionId === sidA);
+    await waitFor((m) => m.type === 'commandDone' && m.sessionId === sidB);
+
+    expect(storageWrites).toContainEqual({ sessionId: sidA, value: '/tmp/assets-ext-a|alpha' });
+    expect(storageWrites).toContainEqual({ sessionId: sidB, value: '/tmp/assets-ext-b|beta' });
+
+    child.stdin.write(JSON.stringify({ type: 'shutdown' }) + '\n');
+    await new Promise<void>((resolve) => child.on('exit', () => resolve()));
+    fs.rmSync(tmpExtDir, { recursive: true, force: true });
+  });
 });
