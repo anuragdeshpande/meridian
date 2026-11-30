@@ -7,8 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing v* tag to (re-)release (re-runs the full build + publish)'
-        required: true
+        description: 'Release tag (e.g. v0.1.2-5). Defaults to v<package.json version> when omitted.'
+        required: false
+      macos_only:
+        description: 'Build and publish macOS DMG + updater artifacts only (skip Windows/Linux)'
+        type: boolean
+        default: true
 
 concurrency:
   group: release-launcher-${{ github.event.inputs.tag || github.ref_name }}
@@ -18,11 +22,57 @@ permissions:
   contents: write
 
 jobs:
+  resolve-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      ref: ${{ steps.resolve.outputs.ref }}
+      sha: ${{ steps.resolve.outputs.sha }}
+      macos_only: ${{ steps.resolve.outputs.macos_only }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - id: resolve
+        shell: bash
+        run: |
+          INPUT_TAG="${{ github.event.inputs.tag }}"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            if [[ -n "$INPUT_TAG" ]]; then
+              TAG="$INPUT_TAG"
+            else
+              VERSION=$(node -p "require('./asyar-launcher/package.json').version")
+              TAG="v${VERSION}"
+            fi
+            if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+              REF="$TAG"
+              SHA=$(git rev-parse "refs/tags/${TAG}^{commit}")
+            else
+              REF="${{ github.ref_name }}"
+              SHA="${{ github.sha }}"
+            fi
+            if [[ "${{ github.event.inputs.macos_only }}" == "false" ]]; then
+              MACOS_ONLY="false"
+            else
+              MACOS_ONLY="true"
+            fi
+          else
+            TAG="${{ github.ref_name }}"
+            REF="${{ github.ref_name }}"
+            SHA="${{ github.sha }}"
+            MACOS_ONLY="false"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "macos_only=${MACOS_ONLY}" >> "$GITHUB_OUTPUT"
+
   test-and-lint:
     uses: ./.github/workflows/test-and-lint.yml
 
   build-macos:
-    needs: test-and-lint
+    needs: [resolve-release, test-and-lint]
     runs-on: macos-latest
     timeout-minutes: 40
     # Per-arch builds (not a universal binary): the bundled `claude` sidecar is a
@@ -46,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          ref: ${{ needs.resolve-release.outputs.ref }}
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -134,12 +184,14 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact-name }}
+          if-no-files-found: error
           path: |
             asyar-launcher/src-tauri/target/${{ matrix.rust-target }}/release/bundle/dmg/*.dmg
             asyar-launcher/src-tauri/target/${{ matrix.rust-target }}/release/bundle/macos/*.app.tar.gz*
 
   build-windows:
-    needs: test-and-lint
+    needs: [resolve-release, test-and-lint]
+    if: needs.resolve-release.outputs.macos_only != 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -160,7 +212,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          ref: ${{ needs.resolve-release.outputs.ref }}
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -243,7 +295,8 @@ jobs:
             asyar-launcher/src-tauri/target/${{ matrix.rust-target }}/release/*.zip
 
   build-linux:
-    needs: test-and-lint
+    needs: [resolve-release, test-and-lint]
+    if: needs.resolve-release.outputs.macos_only != 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -268,7 +321,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          ref: ${{ needs.resolve-release.outputs.ref }}
 
       - name: Install Linux system dependencies
         working-directory: .
@@ -455,14 +508,15 @@ jobs:
             asyar-launcher/src-tauri/target/${{ matrix.rust-target }}/release/${{ matrix.summon-asset }}
 
   publish:
-    needs: [build-macos, build-windows, build-linux]
+    needs: [resolve-release, build-macos, build-windows, build-linux]
+    if: ${{ !cancelled() && needs.resolve-release.result == 'success' && needs.build-macos.result == 'success' && (needs.resolve-release.outputs.macos_only == 'true' || (needs.build-windows.result == 'success' && needs.build-linux.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.inputs.tag || github.ref_name }}
+          ref: ${{ needs.resolve-release.outputs.ref }}
           fetch-depth: 0
 
       - name: Download all artifacts
@@ -473,7 +527,7 @@ jobs:
       - name: Clean up stale draft releases
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
         run: |
           gh release list --json tagName,isDraft --jq ".[] | select(.tagName==\"$TAG\" and .isDraft) | .tagName" | while read -r t; do
             echo "Deleting stale draft release for $t..."
@@ -483,7 +537,7 @@ jobs:
       - name: Determine previous launcher release tag
         id: prev_tag
         run: |
-          CURRENT_TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          CURRENT_TAG="${{ needs.resolve-release.outputs.tag }}"
           if [[ "$CURRENT_TAG" == *-* ]]; then
             # Beta/pre-release: diff against the most recent launcher tag (beta or stable).
             PREV_TAG=$(git tag -l 'v*' --sort=-creatordate | grep -Fvx "$CURRENT_TAG" | head -n 1)
@@ -495,7 +549,7 @@ jobs:
 
       - name: Generate Tauri updater manifest (latest.json)
         env:
-          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
           REPO: ${{ github.repository }}
         run: |
           node scripts/generate-updater-manifest.mjs \
@@ -508,7 +562,8 @@ jobs:
         id: create_release
         uses: softprops/action-gh-release@v2.6.1
         with:
-          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          tag_name: ${{ needs.resolve-release.outputs.tag }}
+          target_commitish: ${{ needs.resolve-release.outputs.sha }}
           files: |
             artifacts/latest.json
             artifacts/**/*.dmg
@@ -522,7 +577,7 @@ jobs:
             artifacts/**/*.zip
             artifacts/**/asyar-summon_*
           draft: false
-          prerelease: ${{ contains(github.event.inputs.tag || github.ref_name, '-') }}
+          prerelease: ${{ contains(needs.resolve-release.outputs.tag, '-') }}
           generate_release_notes: true
           # See release-sdk.yml: without an explicit base, GitHub's auto-notes
           # picks the most recently published release repo-wide, which can be
@@ -533,7 +588,7 @@ jobs:
         env:
           ASYAR_UPDATE_TOKEN: ${{ secrets.ASYAR_UPDATE_TOKEN }}
           APP_URL: 'https://asyar.org'
-          REF_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+          REF_NAME: ${{ needs.resolve-release.outputs.tag }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -652,7 +707,7 @@ jobs:
       - name: Update Homebrew Cask
         env:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          REF_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+          REF_NAME: ${{ needs.resolve-release.outputs.tag }}
         run: |
           # Requires the one-time tap setup in RELEASING.md. Skip quietly until
           # HOMEBREW_TAP_TOKEN exists so this step can't block a release.
@@ -719,9 +774,10 @@ jobs:
 
       - name: Check winget eligibility
         id: winget_check
+        if: needs.resolve-release.outputs.macos_only != 'true'
         env:
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
-          REF_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+          REF_NAME: ${{ needs.resolve-release.outputs.tag }}
         run: |
           # Requires the one-time winget-pkgs setup in RELEASING.md. Skip quietly
           # until WINGET_TOKEN exists so this step can't block a release.
@@ -754,13 +810,13 @@ jobs:
         with:
           identifier: Xoshbin.Asyar
           token: ${{ secrets.WINGET_TOKEN }}
-          release-tag: ${{ github.event.inputs.tag || github.ref_name }}
+          release-tag: ${{ needs.resolve-release.outputs.tag }}
 
       - name: Announce Release to Discord
         if: ${{ !cancelled() && steps.create_release.outcome == 'success' }}
         env:
           DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
-          REF_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+          REF_NAME: ${{ needs.resolve-release.outputs.tag }}
           REPO: ${{ github.repository }}
         run: |
           if [[ -z "$DISCORD_RELEASE_WEBHOOK" ]]; then
