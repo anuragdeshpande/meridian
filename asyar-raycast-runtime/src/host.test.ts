@@ -615,12 +615,14 @@ module.exports = async function Command() {
         const appReq = await appClient.authorizationRequest({ endpoint: 'https://example.com/auth', clientId: 'cid', scope: 'read' });
         const appUriReq = await appUriClient.authorizationRequest({ endpoint: 'https://example.com/auth', clientId: 'cid', scope: 'read' });
         const authRes = await webClient.authorize(webReq);
+        const tokens = await webClient.getTokens();
         const deeplink = createDeeplink({ command: 'open-item' });
         await LocalStorage.setItem('result', JSON.stringify({
           web: webReq.redirectURI,
           app: appReq.redirectURI,
           appUri: appUriReq.redirectURI,
           code: authRes.authorizationCode,
+          expired: tokens?.isExpired(),
           deeplink,
         }));
       };
@@ -636,7 +638,7 @@ module.exports = async function Command() {
       env: childEnv,
     });
     const messages: Array<Record<string, unknown>> = [];
-    const results: Record<string, Record<string, string>> = {};
+    const results: Record<string, Record<string, unknown>> = {};
     let stdoutBuf = '';
     child.stdout.on('data', (chunk: Buffer) => {
       stdoutBuf += chunk.toString('utf8');
@@ -663,6 +665,20 @@ module.exports = async function Command() {
                   type: 'rpcResponse',
                   id: rpcId,
                   result: { authorizationCode: `code-for-${sid}` },
+                }) + '\n',
+              );
+            } else if (method === 'oauth.getTokens') {
+              child.stdin.write(
+                JSON.stringify({
+                  type: 'rpcResponse',
+                  id: rpcId,
+                  result: {
+                    tokens: {
+                      access_token: 'tok',
+                      expires_in: sid === 'oauth_off' ? 0 : 3600,
+                      updatedAt: Date.now(),
+                    },
+                  },
                 }) + '\n',
               );
             } else {
@@ -727,6 +743,7 @@ module.exports = async function Command() {
       app: 'asyar://oauth/callback',
       appUri: 'asyar://oauth/callback',
       code: 'code-for-oauth_off',
+      expired: true,
       deeplink: 'asyar://extensions/acme/github/open-item',
     });
 
@@ -735,6 +752,7 @@ module.exports = async function Command() {
       app: 'raycast://oauth?package_name=Extension',
       appUri: 'com.raycast:/oauth?package_name=Extension',
       code: 'code-for-oauth_on',
+      expired: false,
       deeplink: 'raycast://extensions/acme/github/open-item',
     });
 

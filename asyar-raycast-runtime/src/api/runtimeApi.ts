@@ -514,7 +514,7 @@ export namespace OAuth {
         scope: t.scope,
         updatedAt,
         isExpired() {
-          if (!t.expires_in) return false;
+          if (t.expires_in === undefined || t.expires_in === null) return false;
           return Date.now() >= updatedAt.getTime() + (t.expires_in - 60) * 1000;
         },
       };

@@ -151,17 +151,21 @@ pub fn dispatch_url(app: &AppHandle, scheme: &str, raw: &str) {
                 std::sync::Arc<crate::raycast_extensions::runtime::RaycastRuntimeState>,
             >(app)
             {
-                if runtime.resolve_oauth_callback(&cb.state, &cb.code) {
+                if runtime.resolve_oauth_callback(cb.state.as_deref(), &cb.code) {
                     log::info!(
-                        "[Deeplink] Resolved Raycast OAuth callback for state={}",
-                        cb.state
+                        "[Deeplink] Resolved Raycast OAuth callback (has_state={})",
+                        cb.state.is_some()
                     );
+                    let app_handle = app.clone();
+                    let _ = app.run_on_main_thread(move || {
+                        let _ = crate::commands::app::show_launcher(&app_handle);
+                    });
                     return;
                 }
             }
             log::warn!(
-                "[Deeplink] Received Raycast OAuth callback with no active waiter (state={})",
-                cb.state
+                "[Deeplink] Received Raycast OAuth callback with no active waiter (has_state={})",
+                cb.state.is_some()
             );
             return;
         }

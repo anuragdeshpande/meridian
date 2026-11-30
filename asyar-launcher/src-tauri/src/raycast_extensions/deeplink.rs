@@ -37,7 +37,7 @@ pub struct RaycastDeeplinkStatus {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RaycastOAuthCallback {
-    pub state: String,
+    pub state: Option<String>,
     pub code: String,
     pub provider: Option<String>,
     pub package_name: Option<String>,
@@ -241,7 +241,7 @@ pub fn parse_raycast_oauth_callback(raw: &str) -> Option<RaycastOAuthCallback> {
     }
 
     Some(RaycastOAuthCallback {
-        state: state?,
+        state,
         code: code?,
         provider,
         package_name,
@@ -430,7 +430,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(cb1.code, "auth-123");
-        assert_eq!(cb1.state, "st-456");
+        assert_eq!(cb1.state.as_deref(), Some("st-456"));
         assert_eq!(cb1.package_name.as_deref(), Some("github"));
 
         let cb2 = parse_raycast_oauth_callback(
@@ -438,17 +438,33 @@ mod tests {
         )
         .unwrap();
         assert_eq!(cb2.code, "auth-789");
-        assert_eq!(cb2.state, "st-000");
+        assert_eq!(cb2.state.as_deref(), Some("st-000"));
         assert_eq!(cb2.provider.as_deref(), Some("linear"));
 
         let cb3 =
             parse_raycast_oauth_callback("raycast://oauth/callback?code=c1&state=s1").unwrap();
         assert_eq!(cb3.code, "c1");
-        assert_eq!(cb3.state, "s1");
+        assert_eq!(cb3.state.as_deref(), Some("s1"));
 
         let cb4 = parse_raycast_oauth_callback("raycast://redirect?code=c2&state=s2").unwrap();
         assert_eq!(cb4.code, "c2");
-        assert_eq!(cb4.state, "s2");
+        assert_eq!(cb4.state.as_deref(), Some("s2"));
+
+        // Stateless callbacks (omitted by Jira / GitHub OAuth proxies)
+        let cb5 =
+            parse_raycast_oauth_callback("raycast://oauth?code=jira-jwt&package_name=Extension")
+                .unwrap();
+        assert_eq!(cb5.code, "jira-jwt");
+        assert_eq!(cb5.state, None);
+        assert_eq!(cb5.package_name.as_deref(), Some("Extension"));
+
+        let cb6 = parse_raycast_oauth_callback(
+            "raycast://oauth?code=gh-code&package_name=Extension&iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth",
+        )
+        .unwrap();
+        assert_eq!(cb6.code, "gh-code");
+        assert_eq!(cb6.state, None);
+        assert_eq!(cb6.package_name.as_deref(), Some("Extension"));
 
         assert!(parse_raycast_oauth_callback("asyar://oauth?code=c&state=s").is_none());
         assert!(parse_raycast_oauth_callback("raycast://oauth?state=s").is_none());

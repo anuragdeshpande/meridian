@@ -321,11 +321,14 @@ pub async fn handle_rpc(
             let ds = app.state::<DataStore>();
             let conn = ds.conn()?;
             let token = token_store::get_token(app, &conn, extension_id, &provider_id)?;
+            let now = chrono::Utc::now().timestamp();
             let mapped = token.map(|t| {
+                let expires_in = t.expires_at.map(|exp| (exp - now).max(0));
                 json!({
                     "access_token": t.access_token,
                     "refresh_token": t.refresh_token,
-                    "expires_in": t.expires_at,
+                    "expires_in": expires_in,
+                    "updatedAt": now * 1000,
                     "scope": t.scopes.join(" "),
                 })
             });

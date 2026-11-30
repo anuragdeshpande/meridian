@@ -74,7 +74,7 @@ pub struct RaycastRuntimeState {
     stdin: AsyncMutex<Option<ChildStdin>>,
     sessions: Mutex<HashMap<String, SessionEntry>>,
     confirms: Mutex<HashMap<String, oneshot::Sender<bool>>>,
-    pending_oauth: Mutex<HashMap<String, oneshot::Sender<String>>>,
+    pending_oauth: Mutex<Vec<(String, oneshot::Sender<String>)>>,
     tray_callbacks: Mutex<TrayCallbackMap>,
 }
 
@@ -90,7 +90,7 @@ impl RaycastRuntimeState {
             stdin: AsyncMutex::new(None),
             sessions: Mutex::new(HashMap::new()),
             confirms: Mutex::new(HashMap::new()),
-            pending_oauth: Mutex::new(HashMap::new()),
+            pending_oauth: Mutex::new(Vec::new()),
             tray_callbacks: Mutex::new(HashMap::new()),
         }
     }
@@ -116,25 +116,42 @@ impl RaycastRuntimeState {
             return Err(AppError::Validation("OAuth state must not be empty".into()));
         }
         let (tx, rx) = oneshot::channel();
-        self.pending_oauth
-            .lock()
-            .map_err(|_| AppError::Lock)?
-            .insert(state.to_string(), tx);
+        let mut waiters = self.pending_oauth.lock().map_err(|_| AppError::Lock)?;
+        waiters.retain(|(s, _)| s != state);
+        waiters.push((state.to_string(), tx));
         Ok(rx)
     }
 
     pub fn cancel_oauth(&self, state: &str) {
-        if let Ok(mut map) = self.pending_oauth.lock() {
-            map.remove(state);
+        if let Ok(mut waiters) = self.pending_oauth.lock() {
+            waiters.retain(|(s, _)| s != state);
         }
     }
 
-    pub fn resolve_oauth_callback(&self, state: &str, code: &str) -> bool {
-        let Ok(mut map) = self.pending_oauth.lock() else {
+    pub fn has_pending_oauth(&self) -> bool {
+        self.pending_oauth
+            .lock()
+            .map(|waiters| !waiters.is_empty())
+            .unwrap_or(false)
+    }
+
+    pub fn resolve_oauth_callback(&self, state: Option<&str>, code: &str) -> bool {
+        let Ok(mut waiters) = self.pending_oauth.lock() else {
             return false;
         };
-        let Some(tx) = map.remove(state) else {
-            return false;
+        let tx = match state.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(target) => {
+                let Some(pos) = waiters.iter().position(|(s, _)| s == target) else {
+                    return false;
+                };
+                waiters.remove(pos).1
+            }
+            None => {
+                let Some((_, tx)) = waiters.pop() else {
+                    return false;
+                };
+                tx
+            }
         };
         tx.send(code.to_string()).is_ok()
     }
@@ -987,15 +1004,28 @@ mod tests {
     }
 
     #[test]
-    fn pending_oauth_resolves_and_cancels_by_state() {
+    fn pending_oauth_resolves_with_and_without_state() {
         let state = RaycastRuntimeState::new();
+        assert!(!state.has_pending_oauth());
+
         let mut rx = state.register_oauth("state-1").expect("register");
-        assert!(state.resolve_oauth_callback("state-1", "code-abc"));
-        assert!(!state.resolve_oauth_callback("state-1", "code-dup"));
+        assert!(state.has_pending_oauth());
+        assert!(!state.resolve_oauth_callback(Some("wrong-state"), "code-bad"));
+        assert!(state.resolve_oauth_callback(Some("state-1"), "code-abc"));
+        assert!(!state.resolve_oauth_callback(Some("state-1"), "code-dup"));
+        assert!(!state.has_pending_oauth());
         assert_eq!(rx.try_recv().unwrap(), "code-abc");
 
-        let _rx2 = state.register_oauth("state-2").expect("register2");
+        let mut rx2 = state.register_oauth("state-2").expect("register2");
+        let mut rx3 = state.register_oauth("state-3").expect("register3");
+        // Stateless callback pops the most recently registered waiter.
+        assert!(state.resolve_oauth_callback(None, "code-stateless"));
+        assert_eq!(rx3.try_recv().unwrap(), "code-stateless");
+        assert!(state.has_pending_oauth());
+
         state.cancel_oauth("state-2");
-        assert!(!state.resolve_oauth_callback("state-2", "code-late"));
+        assert!(!state.has_pending_oauth());
+        assert!(!state.resolve_oauth_callback(None, "code-late"));
+        assert!(rx2.try_recv().is_err());
     }
 }

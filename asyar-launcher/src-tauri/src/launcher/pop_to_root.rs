@@ -92,6 +92,12 @@ fn elapsed_since(stamp: &HideStamp) -> Duration {
 }
 
 fn emit_pop_to_root(app: &tauri::AppHandle) {
+    if app
+        .try_state::<std::sync::Arc<crate::raycast_extensions::runtime::RaycastRuntimeState>>()
+        .is_some_and(|rt| rt.has_pending_oauth())
+    {
+        return;
+    }
     crate::event_bridge::bridge_emit(app, "asyar:pop-to-root", ());
 }
 
