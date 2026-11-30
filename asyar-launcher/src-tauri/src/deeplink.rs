@@ -145,6 +145,48 @@ impl PendingDeeplinks {
 /// Route a single incoming deep-link URL to the correct frontend event.
 /// Shared by the warm path (`on_open_url`) and the cold-start flush.
 pub fn dispatch_url(app: &AppHandle, scheme: &str, raw: &str) {
+    if crate::raycast_extensions::deeplink::is_raycast_deeplink_enabled(app) {
+        if let Some(cb) = crate::raycast_extensions::deeplink::parse_raycast_oauth_callback(raw) {
+            if let Some(runtime) = tauri::Manager::try_state::<
+                std::sync::Arc<crate::raycast_extensions::runtime::RaycastRuntimeState>,
+            >(app)
+            {
+                if runtime.resolve_oauth_callback(&cb.state, &cb.code) {
+                    log::info!(
+                        "[Deeplink] Resolved Raycast OAuth callback for state={}",
+                        cb.state
+                    );
+                    return;
+                }
+            }
+            log::warn!(
+                "[Deeplink] Received Raycast OAuth callback with no active waiter (state={})",
+                cb.state
+            );
+            return;
+        }
+
+        if let Some(link) =
+            crate::raycast_extensions::deeplink::parse_raycast_extension_deeplink(raw)
+        {
+            if let Some(payload) =
+                crate::raycast_extensions::deeplink::resolve_raycast_extension_payload(app, &link)
+            {
+                log::info!(
+                    "[Deeplink] Raycast extension trigger: {}/{}",
+                    payload.extension_id,
+                    payload.command_id
+                );
+                crate::event_bridge::bridge_emit(app, "asyar:deeplink:extension", payload);
+            } else {
+                log::warn!(
+                    "[Deeplink] Raycast extension deeplink did not match any installed extension: {raw}"
+                );
+            }
+            return;
+        }
+    }
+
     match classify_deeplink(raw, scheme) {
         Some(DeeplinkRoute::Extension(payload)) => {
             log::info!(

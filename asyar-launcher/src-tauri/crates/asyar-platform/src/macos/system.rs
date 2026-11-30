@@ -211,3 +211,98 @@ pub fn activate_running_app(bundle_id: &str) -> bool {
         true
     }
 }
+
+#[link(name = "CoreServices", kind = "framework")]
+extern "C" {
+    fn LSCopyDefaultHandlerForURLScheme(
+        in_url_scheme: *const std::ffi::c_void,
+    ) -> *const std::ffi::c_void;
+    fn LSSetDefaultHandlerForURLScheme(
+        in_url_scheme: *const std::ffi::c_void,
+        in_role_handler_bundle_id: *const std::ffi::c_void,
+    ) -> i32;
+}
+
+#[link(name = "CoreFoundation", kind = "framework")]
+extern "C" {
+    fn CFRelease(cf: *mut std::ffi::c_void);
+}
+
+/// Return the bundle identifier currently registered as the default handler for `scheme` (e.g. `"raycast"`).
+pub fn get_default_url_scheme_handler(scheme: &str) -> Option<String> {
+    if scheme.trim().is_empty() {
+        return None;
+    }
+    unsafe {
+        let ns_scheme = NSString::from_str(scheme);
+        let cf_scheme = &*ns_scheme as *const NSString as *const std::ffi::c_void;
+        let cf_handler = LSCopyDefaultHandlerForURLScheme(cf_scheme);
+        if cf_handler.is_null() {
+            return None;
+        }
+        let handler = (&*(cf_handler as *const NSString)).to_string();
+        CFRelease(cf_handler as *mut std::ffi::c_void);
+        if handler.is_empty() {
+            None
+        } else {
+            Some(handler)
+        }
+    }
+}
+
+/// Set the default macOS handler bundle identifier for `scheme` via LaunchServices.
+pub fn set_default_url_scheme_handler(scheme: &str, bundle_id: &str) -> Result<(), i32> {
+    if scheme.trim().is_empty() || bundle_id.trim().is_empty() {
+        return Err(-50); // paramErr
+    }
+    unsafe {
+        let ns_scheme = NSString::from_str(scheme);
+        let ns_bundle_id = NSString::from_str(bundle_id);
+        let status = LSSetDefaultHandlerForURLScheme(
+            &*ns_scheme as *const NSString as *const std::ffi::c_void,
+            &*ns_bundle_id as *const NSString as *const std::ffi::c_void,
+        );
+        if status == 0 {
+            Ok(())
+        } else {
+            Err(status)
+        }
+    }
+}
+
+/// Return `true` if an application bundle with `bundle_id` is registered with LaunchServices.
+pub fn is_bundle_installed(bundle_id: &str) -> bool {
+    if bundle_id.trim().is_empty() {
+        return false;
+    }
+    unsafe {
+        let Some(workspace_class) = AnyClass::get("NSWorkspace") else {
+            return false;
+        };
+        let workspace: *mut AnyObject = msg_send![workspace_class, sharedWorkspace];
+        if workspace.is_null() {
+            return false;
+        }
+        let bid = NSString::from_str(bundle_id);
+        let url: *mut AnyObject =
+            msg_send![workspace, URLForApplicationWithBundleIdentifier: &*bid];
+        !url.is_null()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{get_default_url_scheme_handler, is_bundle_installed};
+
+    #[test]
+    fn finder_bundle_is_installed_on_macos() {
+        assert!(is_bundle_installed("com.apple.finder"));
+        assert!(!is_bundle_installed("com.asyar.nonexistent.bundle.id"));
+        assert!(!is_bundle_installed(""));
+    }
+
+    #[test]
+    fn empty_scheme_has_no_handler() {
+        assert_eq!(get_default_url_scheme_handler(""), None);
+    }
+}

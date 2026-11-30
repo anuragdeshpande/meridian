@@ -104,3 +104,18 @@ pub async fn raycast_confirm_reply(
 ) -> Result<(), AppError> {
     runtime.resolve_confirm(&confirm_id, confirmed)
 }
+
+#[tauri::command]
+pub async fn raycast_deeplink_status(
+    app_handle: AppHandle,
+) -> Result<crate::raycast_extensions::deeplink::RaycastDeeplinkStatus, AppError> {
+    crate::raycast_extensions::deeplink::get_status(&app_handle)
+}
+
+#[tauri::command]
+pub async fn raycast_set_deeplink_enabled(
+    app_handle: AppHandle,
+    enabled: bool,
+) -> Result<crate::raycast_extensions::deeplink::RaycastDeeplinkStatus, AppError> {
+    crate::raycast_extensions::deeplink::set_deeplink_enabled(&app_handle, enabled)
+}

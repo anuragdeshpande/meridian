@@ -50,6 +50,7 @@ export interface AppSettings {
   extensions: {
     enabled: Record<string, boolean>;
     autoUpdate?: boolean;
+    raycastDeeplinkEnabled?: boolean;
   };
   onboarding: {
     completed: boolean;

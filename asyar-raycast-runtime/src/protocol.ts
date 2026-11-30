@@ -31,6 +31,8 @@ export interface LaunchPayload {
   preferences?: Record<string, unknown>;
   preferenceKeyMap?: Record<string, string>;
   argumentKeyMap?: Record<string, string>;
+  displayTitle?: string;
+  raycastDeeplinkEnabled?: boolean;
 }
 
 export type HostToWorkerMessage =

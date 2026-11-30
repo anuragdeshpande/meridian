@@ -1698,7 +1698,12 @@
         "empty_title": "找不到已安裝的 Raycast 擴充功能",
         "empty_description": "已檢查 ~/.config/raycast/extensions。您仍可透過「匯入資料夾」匯入任何已建置的 Raycast 擴充功能目錄。",
         "filter_placeholder": "篩選 Raycast 擴充功能…",
-        "badge_imported": "已匯入"
+        "badge_imported": "已匯入",
+        "deeplink_title": "接管 raycast:// 連結與 OAuth 重新導向",
+        "deeplink_description": "將 Asyar 註冊為 raycast:// 與 com.raycast: 連結處理程式，讓匯入的 Raycast 擴充功能可完成 OAuth 登入並開啟深層連結。",
+        "deeplink_warning_raycast_installed": "警告：此 Mac 上已安裝 Raycast。啟用此選項會將 Asyar 設為 raycast:// 與 com.raycast: 的預設處理程式，關閉前可能會影響 Raycast 的 OAuth 登入與深層連結功能。",
+        "deeplink_warning_general": "警告：Asyar 已設為 raycast:// 與 com.raycast: 的系統預設處理程式。關閉此選項前，若已安裝 Raycast，其相關功能可能會受影響。",
+        "deeplink_error": "更新 raycast:// 深層連結設定失敗。"
       }
     },
     "create_extension": {

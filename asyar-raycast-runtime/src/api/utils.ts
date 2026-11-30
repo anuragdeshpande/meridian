@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { execFile, exec } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Cache, showToast, Toast, environment } from './runtimeApi';
+import { getActiveSession } from '../context';
 import { Color, Icon } from './enums';
 
 const execFileAsync = promisify(execFile);
@@ -458,5 +459,6 @@ export function createDeeplink(options: {
   if (options.arguments) params.set('arguments', JSON.stringify(options.arguments));
   if (options.context) params.set('context', JSON.stringify(options.context));
   const qs = params.toString();
-  return `asyar://extensions/${environment.ownerOrAuthorName}/${environment.extensionName}/${options.command}${qs ? `?${qs}` : ''}`;
+  const scheme = getActiveSession()?.launch.raycastDeeplinkEnabled ? 'raycast' : 'asyar';
+  return `${scheme}://extensions/${environment.ownerOrAuthorName}/${environment.extensionName}/${options.command}${qs ? `?${qs}` : ''}`;
 }

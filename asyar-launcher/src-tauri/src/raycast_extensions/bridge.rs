@@ -375,6 +375,46 @@ pub async fn handle_rpc(
         }
         "oauth.authorize" => {
             let url = req_str(&params, "url")?;
+            let state = params
+                .get("state")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .or_else(|| {
+                    url::Url::parse(&url).ok().and_then(|parsed| {
+                        parsed.query_pairs().find_map(|(k, v)| {
+                            if k == "state" && !v.is_empty() {
+                                Some(v.into_owned())
+                            } else {
+                                None
+                            }
+                        })
+                    })
+                });
+
+            if crate::raycast_extensions::deeplink::is_raycast_deeplink_enabled(app) {
+                if let Some(state_val) = state {
+                    let rx = runtime.register_oauth(&state_val)?;
+                    if let Err(err) = crate::opener_service::open_link(app, &url, None) {
+                        runtime.cancel_oauth(&state_val);
+                        return Err(err);
+                    }
+                    match tokio::time::timeout(std::time::Duration::from_secs(180), rx).await {
+                        Ok(Ok(code)) => return Ok(json!({ "authorizationCode": code })),
+                        Ok(Err(_)) => {
+                            return Err(AppError::Other("OAuth authorization was cancelled".into()));
+                        }
+                        Err(_) => {
+                            runtime.cancel_oauth(&state_val);
+                            return Err(AppError::Other(
+                                "OAuth sign-in timed out after 180s".into(),
+                            ));
+                        }
+                    }
+                }
+            }
+
             crate::opener_service::open_link(app, &url, None)?;
             Err(AppError::Other(
                 "Interactive OAuth browser redirect opened; complete sign-in in browser".into(),

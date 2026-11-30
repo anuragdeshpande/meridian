@@ -202,6 +202,7 @@ pub fn init_deeplinks(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Er
     // Deep link handler
     {
         use tauri_plugin_deep_link::DeepLinkExt;
+        crate::raycast_extensions::deeplink::sync_os_scheme_registration(app.handle());
         let scheme = crate::deeplink::deep_link_scheme(app.handle());
 
         let handle = app.handle().clone();

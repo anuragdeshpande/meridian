@@ -383,6 +383,25 @@ export namespace OAuth {
     scope?: string;
   }
 
+  export function resolveRedirectUri(
+    redirectMethod: RedirectMethod,
+    raycastDeeplinkEnabled: boolean,
+  ): string {
+    if (!raycastDeeplinkEnabled) {
+      return 'asyar://oauth/callback';
+    }
+    switch (redirectMethod) {
+      case RedirectMethod.Web:
+        return 'https://raycast.com/redirect?packageName=Extension';
+      case RedirectMethod.App:
+        return 'raycast://oauth?package_name=Extension';
+      case RedirectMethod.AppURI:
+        return 'com.raycast:/oauth?package_name=Extension';
+      default:
+        return 'https://raycast.com/redirect?packageName=Extension';
+    }
+  }
+
   export class PKCEClient {
     readonly redirectMethod: RedirectMethod;
     readonly providerName: string;
@@ -414,7 +433,11 @@ export namespace OAuth {
       const codeVerifier = crypto.randomBytes(32).toString('base64url');
       const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
       const state = crypto.randomBytes(16).toString('hex');
-      const redirectURI = 'asyar://oauth/callback';
+      const session = this.resolveSession();
+      const redirectURI = resolveRedirectUri(
+        this.redirectMethod,
+        Boolean(session?.launch.raycastDeeplinkEnabled),
+      );
       const u = new URL(options.endpoint);
       u.searchParams.set('client_id', options.clientId);
       u.searchParams.set('redirect_uri', redirectURI);

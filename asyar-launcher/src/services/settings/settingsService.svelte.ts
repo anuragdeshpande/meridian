@@ -54,6 +54,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   extensions: {
     enabled: {},
     autoUpdate: true,
+    raycastDeeplinkEnabled: false,
   },
   onboarding: {
     completed: false,

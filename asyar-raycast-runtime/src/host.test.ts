@@ -599,4 +599,147 @@ module.exports = async function Command() {
     await new Promise<void>((resolve) => child.on('exit', () => resolve()));
     fs.rmSync(tmpExtDir, { recursive: true, force: true });
   });
+
+  it('uses Raycast OAuth redirect URIs and raycast:// createDeeplink when raycastDeeplinkEnabled is true', async () => {
+    const tmpExtDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asyar-rc-oauth-'));
+    const entryOff = path.join(tmpExtDir, 'off.js');
+    const entryOn = path.join(tmpExtDir, 'on.js');
+    const makeEntry = () => `
+      const { OAuth, LocalStorage } = require('@raycast/api');
+      const { createDeeplink } = require('@raycast/utils');
+      module.exports = async function Command() {
+        const webClient = new OAuth.PKCEClient({ redirectMethod: OAuth.RedirectMethod.Web, providerName: 'Test' });
+        const appClient = new OAuth.PKCEClient({ redirectMethod: OAuth.RedirectMethod.App, providerName: 'Test' });
+        const appUriClient = new OAuth.PKCEClient({ redirectMethod: OAuth.RedirectMethod.AppURI, providerName: 'Test' });
+        const webReq = await webClient.authorizationRequest({ endpoint: 'https://example.com/auth', clientId: 'cid', scope: 'read' });
+        const appReq = await appClient.authorizationRequest({ endpoint: 'https://example.com/auth', clientId: 'cid', scope: 'read' });
+        const appUriReq = await appUriClient.authorizationRequest({ endpoint: 'https://example.com/auth', clientId: 'cid', scope: 'read' });
+        const authRes = await webClient.authorize(webReq);
+        const deeplink = createDeeplink({ command: 'open-item' });
+        await LocalStorage.setItem('result', JSON.stringify({
+          web: webReq.redirectURI,
+          app: appReq.redirectURI,
+          appUri: appUriReq.redirectURI,
+          code: authRes.authorizationCode,
+          deeplink,
+        }));
+      };
+    `;
+    fs.writeFileSync(entryOff, makeEntry(), 'utf8');
+    fs.writeFileSync(entryOn, makeEntry(), 'utf8');
+
+    const childEnv = { ...process.env };
+    delete childEnv.VITEST;
+    delete childEnv.VITEST_WORKER_ID;
+    const child = spawn(process.execPath, [hostCjs], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: childEnv,
+    });
+    const messages: Array<Record<string, unknown>> = [];
+    const results: Record<string, Record<string, string>> = {};
+    let stdoutBuf = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBuf += chunk.toString('utf8');
+      let nl = stdoutBuf.indexOf('\n');
+      while (nl !== -1) {
+        const line = stdoutBuf.slice(0, nl).trim();
+        stdoutBuf = stdoutBuf.slice(nl + 1);
+        if (line) {
+          const msg = JSON.parse(line) as Record<string, unknown>;
+          messages.push(msg);
+          if (msg.type === 'rpcCall') {
+            const rpcId = msg.id as string;
+            const sid = msg.sessionId as string;
+            const method = msg.method as string;
+            const params = (msg.params ?? {}) as Record<string, unknown>;
+            if (method === 'storage.setItem' && params.key === 'result') {
+              results[sid] = JSON.parse(String(params.value));
+              child.stdin.write(
+                JSON.stringify({ type: 'rpcResponse', id: rpcId, result: true }) + '\n',
+              );
+            } else if (method === 'oauth.authorize') {
+              child.stdin.write(
+                JSON.stringify({
+                  type: 'rpcResponse',
+                  id: rpcId,
+                  result: { authorizationCode: `code-for-${sid}` },
+                }) + '\n',
+              );
+            } else {
+              child.stdin.write(
+                JSON.stringify({ type: 'rpcResponse', id: rpcId, result: true }) + '\n',
+              );
+            }
+          }
+        }
+        nl = stdoutBuf.indexOf('\n');
+      }
+    });
+
+    const waitFor = async (pred: (m: Record<string, unknown>) => boolean, timeoutMs = 4000) => {
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        const found = messages.find(pred);
+        if (found) return found;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      throw new Error(`Timed out waiting for message. Received: ${JSON.stringify(messages)}`);
+    };
+
+    await waitFor((m) => m.type === 'ready');
+
+    child.stdin.write(
+      JSON.stringify({
+        type: 'launch',
+        payload: makeLaunch({
+          sessionId: 'oauth_off',
+          extensionId: 'raycast.acme.github',
+          extensionName: 'github',
+          ownerOrAuthorName: 'acme',
+          commandName: 'login',
+          commandMode: 'no-view',
+          entryPath: entryOff,
+          raycastDeeplinkEnabled: false,
+        }),
+      }) + '\n',
+    );
+    await waitFor((m) => m.type === 'commandDone' && m.sessionId === 'oauth_off');
+
+    child.stdin.write(
+      JSON.stringify({
+        type: 'launch',
+        payload: makeLaunch({
+          sessionId: 'oauth_on',
+          extensionId: 'raycast.acme.github',
+          extensionName: 'github',
+          ownerOrAuthorName: 'acme',
+          commandName: 'login',
+          commandMode: 'no-view',
+          entryPath: entryOn,
+          raycastDeeplinkEnabled: true,
+        }),
+      }) + '\n',
+    );
+    await waitFor((m) => m.type === 'commandDone' && m.sessionId === 'oauth_on');
+
+    expect(results.oauth_off).toEqual({
+      web: 'asyar://oauth/callback',
+      app: 'asyar://oauth/callback',
+      appUri: 'asyar://oauth/callback',
+      code: 'code-for-oauth_off',
+      deeplink: 'asyar://extensions/acme/github/open-item',
+    });
+
+    expect(results.oauth_on).toEqual({
+      web: 'https://raycast.com/redirect?packageName=Extension',
+      app: 'raycast://oauth?package_name=Extension',
+      appUri: 'com.raycast:/oauth?package_name=Extension',
+      code: 'code-for-oauth_on',
+      deeplink: 'raycast://extensions/acme/github/open-item',
+    });
+
+    child.stdin.write(JSON.stringify({ type: 'shutdown' }) + '\n');
+    await new Promise<void>((resolve) => child.on('exit', () => resolve()));
+    fs.rmSync(tmpExtDir, { recursive: true, force: true });
+  });
 });

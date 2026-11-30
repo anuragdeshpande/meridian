@@ -1698,7 +1698,12 @@
         "empty_title": "Aucune extension Raycast installée détectée",
         "empty_description": "Vérification effectuée dans ~/.config/raycast/extensions. Vous pouvez toujours importer un dossier d'extension Raycast avec Importer un dossier.",
         "filter_placeholder": "Filtrer les extensions Raycast…",
-        "badge_imported": "Importée"
+        "badge_imported": "Importée",
+        "deeplink_title": "Intercepter les liens raycast:// et redirections OAuth",
+        "deeplink_description": "Enregistre Asyar pour gérer les URL raycast:// et com.raycast: afin que les extensions Raycast importées puissent finaliser l'authentification OAuth et ouvrir les liens profonds.",
+        "deeplink_warning_raycast_installed": "Avertissement : Raycast est installé sur ce Mac. Activer cette option définit Asyar comme gestionnaire par défaut pour raycast:// et com.raycast:, ce qui peut perturber Raycast tant que l'option reste activée.",
+        "deeplink_warning_general": "Avertissement : Asyar est défini comme gestionnaire système pour raycast:// et com.raycast:. Cela peut perturber Raycast s'il est installé tant que cette option reste activée.",
+        "deeplink_error": "Échec de la mise à jour du paramètre de lien profond raycast://."
       }
     },
     "create_extension": {

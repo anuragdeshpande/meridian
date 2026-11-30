@@ -108,7 +108,7 @@
     },
     "deep-link": {
       "desktop": {
-        "schemes": ["asyar"]
+        "schemes": ["asyar", "raycast", "com.raycast"]
       }
     }
   }

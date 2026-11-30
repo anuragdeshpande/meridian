@@ -1,4 +1,5 @@
 pub mod bridge;
+pub mod deeplink;
 pub mod importer;
 pub mod manifest;
 pub mod runtime;

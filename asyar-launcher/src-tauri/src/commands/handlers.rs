@@ -287,6 +287,8 @@ macro_rules! extension_commands {
                 $crate::commands::raycast_extensions::raycast_pop_navigation,
                 $crate::commands::raycast_extensions::raycast_stop_session,
                 $crate::commands::raycast_extensions::raycast_confirm_reply,
+                $crate::commands::raycast_extensions::raycast_deeplink_status,
+                $crate::commands::raycast_extensions::raycast_set_deeplink_enabled,
                 $crate::commands::show_open_extension_dialog,
                 $crate::commands::check_extension_updates,
                 $crate::commands::update_extension,

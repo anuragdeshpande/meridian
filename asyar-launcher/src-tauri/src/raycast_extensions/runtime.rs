@@ -74,6 +74,7 @@ pub struct RaycastRuntimeState {
     stdin: AsyncMutex<Option<ChildStdin>>,
     sessions: Mutex<HashMap<String, SessionEntry>>,
     confirms: Mutex<HashMap<String, oneshot::Sender<bool>>>,
+    pending_oauth: Mutex<HashMap<String, oneshot::Sender<String>>>,
     tray_callbacks: Mutex<TrayCallbackMap>,
 }
 
@@ -89,6 +90,7 @@ impl RaycastRuntimeState {
             stdin: AsyncMutex::new(None),
             sessions: Mutex::new(HashMap::new()),
             confirms: Mutex::new(HashMap::new()),
+            pending_oauth: Mutex::new(HashMap::new()),
             tray_callbacks: Mutex::new(HashMap::new()),
         }
     }
@@ -107,6 +109,34 @@ impl RaycastRuntimeState {
             let _ = tx.send(confirmed);
         }
         Ok(())
+    }
+
+    pub fn register_oauth(&self, state: &str) -> Result<oneshot::Receiver<String>, AppError> {
+        if state.trim().is_empty() {
+            return Err(AppError::Validation("OAuth state must not be empty".into()));
+        }
+        let (tx, rx) = oneshot::channel();
+        self.pending_oauth
+            .lock()
+            .map_err(|_| AppError::Lock)?
+            .insert(state.to_string(), tx);
+        Ok(rx)
+    }
+
+    pub fn cancel_oauth(&self, state: &str) {
+        if let Ok(mut map) = self.pending_oauth.lock() {
+            map.remove(state);
+        }
+    }
+
+    pub fn resolve_oauth_callback(&self, state: &str, code: &str) -> bool {
+        let Ok(mut map) = self.pending_oauth.lock() else {
+            return false;
+        };
+        let Some(tx) = map.remove(state) else {
+            return false;
+        };
+        tx.send(code.to_string()).is_ok()
     }
 
     pub fn status(&self, app: &AppHandle) -> RaycastRuntimeStatus {
@@ -453,6 +483,7 @@ impl RaycastRuntimeState {
                 "preferenceKeyMap": meta.preference_key_map,
                 "argumentKeyMap": meta.argument_key_map,
                 "displayTitle": ext_name,
+                "raycastDeeplinkEnabled": crate::raycast_extensions::deeplink::is_raycast_deeplink_enabled(app),
             }
         });
 
@@ -953,5 +984,18 @@ mod tests {
         let joined = augmented_child_path(&fake_node).expect("joined PATH");
         let parts: Vec<PathBuf> = std::env::split_paths(&joined).collect();
         assert_eq!(parts.first(), Some(&bin_dir));
+    }
+
+    #[test]
+    fn pending_oauth_resolves_and_cancels_by_state() {
+        let state = RaycastRuntimeState::new();
+        let mut rx = state.register_oauth("state-1").expect("register");
+        assert!(state.resolve_oauth_callback("state-1", "code-abc"));
+        assert!(!state.resolve_oauth_callback("state-1", "code-dup"));
+        assert_eq!(rx.try_recv().unwrap(), "code-abc");
+
+        let _rx2 = state.register_oauth("state-2").expect("register2");
+        state.cancel_oauth("state-2");
+        assert!(!state.resolve_oauth_callback("state-2", "code-late"));
     }
 }

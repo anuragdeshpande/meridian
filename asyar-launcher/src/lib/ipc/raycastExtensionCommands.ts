@@ -102,6 +102,24 @@ export async function raycastStopSession(sessionId: string): Promise<void> {
   await invokeSafe('raycast_stop_session', { sessionId });
 }
 
+export interface RaycastDeeplinkStatus {
+  enabled: boolean;
+  raycastInstalled: boolean;
+  raycastHandler: string | null;
+  comRaycastHandler: string | null;
+  asyarBundleId: string;
+}
+
 export async function raycastConfirmReply(confirmId: string, confirmed: boolean): Promise<void> {
   await invokeSafe('raycast_confirm_reply', { confirmId, confirmed });
+}
+
+export async function raycastDeeplinkStatus(): Promise<RaycastDeeplinkStatus | null> {
+  return invokeSafe<RaycastDeeplinkStatus>('raycast_deeplink_status');
+}
+
+export async function raycastSetDeeplinkEnabled(
+  enabled: boolean,
+): Promise<RaycastDeeplinkStatus | null> {
+  return invokeSafe<RaycastDeeplinkStatus>('raycast_set_deeplink_enabled', { enabled });
 }

@@ -25,7 +25,9 @@ pub(crate) fn classify_initial_launch(args: &[String], scheme: &str) -> Option<L
 
 fn carries_active_deep_link(args: &[String], scheme: &str) -> bool {
     let prefix = format!("{scheme}://");
-    args.iter().any(|arg| arg.starts_with(&prefix))
+    args.iter().any(|arg| {
+        arg.starts_with(&prefix) || arg.starts_with("raycast://") || arg.starts_with("com.raycast:")
+    })
 }
 
 fn requests_show(args: &[String]) -> bool {

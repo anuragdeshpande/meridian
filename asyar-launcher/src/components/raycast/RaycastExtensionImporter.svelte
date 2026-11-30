@@ -4,14 +4,18 @@
   import Button from '../base/Button.svelte';
   import Checkbox from '../base/Checkbox.svelte';
   import Input from '../base/Input.svelte';
+  import Toggle from '../base/Toggle.svelte';
   import EmptyState from '../feedback/EmptyState.svelte';
   import LoadingState from '../feedback/LoadingState.svelte';
   import { portalPickPath, setFocusLock } from '../../lib/ipc/commands';
   import {
+    raycastDeeplinkStatus,
     raycastImportAllInstalledExtensions,
     raycastImportExtensions,
     raycastRuntimeStatus,
     raycastScanInstalledExtensions,
+    raycastSetDeeplinkEnabled,
+    type RaycastDeeplinkStatus,
     type RaycastDetectedExtension,
     type RaycastImportSummary,
     type RaycastRuntimeStatus,
@@ -34,6 +38,9 @@
   let importing = $state(false);
   let summary = $state<RaycastImportSummary | null>(null);
   let errorMsg = $state<string | null>(null);
+  let deeplinkStatus = $state<RaycastDeeplinkStatus | null>(null);
+  let togglingDeeplink = $state(false);
+  const deeplinkEnabled = $derived(Boolean(deeplinkStatus?.enabled));
 
   const filtered = $derived.by(() => {
     const q = filterQuery.trim().toLowerCase();
@@ -54,12 +61,14 @@
     scanning = true;
     errorMsg = null;
     try {
-      const [list, rt] = await Promise.all([
+      const [list, rt, dl] = await Promise.all([
         raycastScanInstalledExtensions(),
         raycastRuntimeStatus(),
+        raycastDeeplinkStatus(),
       ]);
       detected = list ?? [];
       runtime = rt ?? null;
+      deeplinkStatus = dl ?? null;
       const nextSel: Record<string, boolean> = {};
       for (const ext of detected) {
         if (!ext.alreadyImported) {
@@ -135,6 +144,27 @@
     selectedPaths = next;
   }
 
+  async function handleToggleDeeplink(e: Event) {
+    const input = e.currentTarget as HTMLInputElement | null;
+    const nextEnabled = input ? input.checked : !deeplinkEnabled;
+    togglingDeeplink = true;
+    errorMsg = null;
+    try {
+      const updated = await raycastSetDeeplinkEnabled(nextEnabled);
+      if (updated) {
+        deeplinkStatus = updated;
+      } else {
+        if (input) input.checked = deeplinkEnabled;
+        errorMsg = t('features.raycast_import.extensions.deeplink_error');
+      }
+    } catch (err) {
+      if (input) input.checked = deeplinkEnabled;
+      errorMsg = err instanceof Error ? err.message : String(err);
+    } finally {
+      togglingDeeplink = false;
+    }
+  }
+
   onMount(() => {
     void scan();
   });
@@ -181,6 +211,33 @@
           : t('features.raycast_import.extensions.import_all', { count: detected.length })}
       </Button>
     </div>
+  </div>
+
+  <div class="rc-deeplink-card">
+    <div class="rc-deeplink-row">
+      <div class="rc-deeplink-text">
+        <label class="rc-deeplink-title" for="rc-deeplink-toggle">
+          {t('features.raycast_import.extensions.deeplink_title')}
+        </label>
+        <p class="rc-deeplink-desc">
+          {t('features.raycast_import.extensions.deeplink_description')}
+        </p>
+      </div>
+      <Toggle
+        id="rc-deeplink-toggle"
+        checked={deeplinkEnabled}
+        disabled={togglingDeeplink}
+        title={t('features.raycast_import.extensions.deeplink_title')}
+        onchange={handleToggleDeeplink}
+      />
+    </div>
+    {#if deeplinkEnabled}
+      <div class="rc-banner-warn" role="alert">
+        {deeplinkStatus?.raycastInstalled
+          ? t('features.raycast_import.extensions.deeplink_warning_raycast_installed')
+          : t('features.raycast_import.extensions.deeplink_warning_general')}
+      </div>
+    {/if}
   </div>
 
   {#if errorMsg}
@@ -383,6 +440,54 @@
     background: var(--accent-danger-fill);
     color: var(--text-on-accent);
     font-size: var(--font-size-xs);
+  }
+
+  .rc-banner-warn {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--accent-warning) 14%, transparent);
+    color: var(--text-primary);
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    border: var(--border-width-thin) solid var(--accent-warning);
+  }
+
+  .rc-deeplink-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    border: var(--border-width-thin) solid var(--border-color);
+  }
+
+  .rc-deeplink-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .rc-deeplink-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+  }
+
+  .rc-deeplink-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    cursor: default;
+  }
+
+  .rc-deeplink-desc {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    line-height: 1.4;
   }
 
   .rc-banner-ok {
