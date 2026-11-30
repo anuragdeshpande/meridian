@@ -1,5 +1,6 @@
 <script lang="ts">
   import ExtensionIframe from './ExtensionIframe.svelte';
+  import RaycastExtensionView from '../raycast/RaycastExtensionView.svelte';
   import { isBuiltInFeature } from '../../services/extension/extensionDiscovery';
   import { searchBarAccessoryService } from '../../services/search/searchBarAccessoryService.svelte';
   import { applyAccessoryFromCommand } from '../../services/search/applyAccessoryFromCommand';
@@ -15,6 +16,11 @@
   const extensionId = $derived(activeView ? activeView.split('/')[0] : '');
   const viewName = $derived(activeView ? activeView.split('/')[1] || 'DefaultView' : 'DefaultView');
   const isBuiltIn = $derived(isBuiltInFeature(extensionId));
+  const isRaycast = $derived(
+    typeof extensionManager.isRaycastExtension === 'function'
+      ? extensionManager.isRaycastExtension(extensionId)
+      : extensionId.startsWith('raycast.'),
+  );
   const manifest = $derived(
     extensionManager.getManifestById ? extensionManager.getManifestById(extensionId) : null,
   );
@@ -60,6 +66,8 @@
           Error: Built-in feature {extensionId} has no export matching '{viewName}'
         </div>
       {/if}
+    {:else if isRaycast}
+      <RaycastExtensionView {extensionId} commandName={viewName} manifest={manifest ?? null} />
     {:else}
       <ExtensionIframe {extensionId} view={activeView} manifest={manifest ?? null} />
     {/if}

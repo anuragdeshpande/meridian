@@ -76,6 +76,7 @@ mod lifecycle_tools_tests {
             disableable: true,
             path: format!("/tmp/{}", extension_id),
             compatibility: CompatibilityStatus::Unknown,
+            runtime_kind: crate::extensions::ExtensionRuntimeKind::Native,
         };
         state
             .extensions

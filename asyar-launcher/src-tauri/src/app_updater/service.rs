@@ -1,8 +1,82 @@
 use log::{error, info};
-use tauri::{AppHandle, Manager};
+use serde::Deserialize;
+use tauri::{AppHandle, Manager, Url};
 use tauri_plugin_updater::UpdaterExt;
 
 const CHANNEL_HEADER: &str = "X-Update-Channel";
+
+/// GitHub `owner/repo` checked for launcher releases (`origin` fork by default).
+pub const UPDATE_REPO: &str = match option_env!("ASYAR_UPDATE_REPO") {
+    Some(repo) => repo,
+    None => "anuragdeshpande/asyar",
+};
+
+/// Build the GitHub Releases `latest.json` endpoint URL for the `stable` channel.
+pub fn stable_manifest_url(repo: &str) -> String {
+    format!("https://github.com/{repo}/releases/latest/download/latest.json")
+}
+
+/// Build the GitHub REST API releases listing URL used by the `beta` channel.
+pub fn github_releases_api_url(repo: &str) -> String {
+    format!("https://api.github.com/repos/{repo}/releases?per_page=20")
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub(crate) struct GitHubReleaseAsset {
+    pub name: String,
+    pub browser_download_url: String,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub(crate) struct GitHubRelease {
+    #[serde(default)]
+    pub draft: bool,
+    #[serde(default)]
+    pub assets: Vec<GitHubReleaseAsset>,
+}
+
+/// Resolve the newest non-draft release `latest.json` asset URL (includes prereleases).
+pub(crate) fn resolve_beta_manifest_url(releases: &[GitHubRelease]) -> Option<String> {
+    releases.iter().filter(|rel| !rel.draft).find_map(|rel| {
+        rel.assets
+            .iter()
+            .find(|asset| asset.name == "latest.json")
+            .map(|asset| asset.browser_download_url.clone())
+    })
+}
+
+async fn fetch_beta_manifest_url(repo: &str, app_version: &str) -> Result<Option<String>, String> {
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(15))
+        .build()
+        .map_err(|e| format!("http client init failed: {e}"))?;
+
+    let resp = client
+        .get(github_releases_api_url(repo))
+        .header("User-Agent", format!("asyar/{app_version}"))
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .await
+        .map_err(|e| format!("failed to query GitHub releases: {e}"))?;
+
+    if resp.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(None);
+    }
+
+    if !resp.status().is_success() {
+        return Err(format!(
+            "GitHub releases API returned status {}",
+            resp.status()
+        ));
+    }
+
+    let releases: Vec<GitHubRelease> = resp
+        .json()
+        .await
+        .map_err(|e| format!("failed to parse GitHub releases response: {e}"))?;
+
+    Ok(resolve_beta_manifest_url(&releases))
+}
 
 /// Check for an available update, download it if found, and persist the sentinel.
 /// Emits events to the frontend during the flow:
@@ -28,7 +102,27 @@ pub async fn check_and_maybe_download(
     // 1. Emit checking
     crate::event_bridge::bridge_emit(app, "asyar:app-update:checking", ());
 
-    // 2. Build updater with channel and stateless daily-check headers
+    // 2. Resolve origin GitHub Releases manifest URL for the selected channel
+    let app_version = app.package_info().version.to_string();
+    let manifest_url_str = if channel == "beta" {
+        match fetch_beta_manifest_url(UPDATE_REPO, &app_version).await? {
+            Some(url) => url,
+            None => {
+                info!(
+                    "app_updater: no beta release with latest.json found in {}",
+                    UPDATE_REPO
+                );
+                crate::event_bridge::bridge_emit(app, "asyar:app-update:idle", ());
+                return Ok(None);
+            }
+        }
+    } else {
+        stable_manifest_url(UPDATE_REPO)
+    };
+    let manifest_url = Url::parse(&manifest_url_str)
+        .map_err(|e| format!("invalid update endpoint URL {manifest_url_str}: {e}"))?;
+
+    // 3. Build updater targeting the resolved origin GitHub endpoint
     let today = crate::app_updater::daily_check::today_local_date();
     let check_flags = crate::app_updater::daily_check::flags_for_today(app, &today);
     let os_version = tauri_plugin_os::version().to_string();
@@ -36,6 +130,8 @@ pub async fn check_and_maybe_download(
     let channel_owned = channel.to_string();
     let mut builder = app
         .updater_builder()
+        .endpoints(vec![manifest_url])
+        .map_err(|e| e.to_string())?
         .header(CHANNEL_HEADER, channel)
         .map_err(|e| e.to_string())?
         .header(
@@ -81,8 +177,19 @@ pub async fn check_and_maybe_download(
         .build()
         .map_err(|e| e.to_string())?;
 
-    // 3. Check for an update
-    let update = updater.check().await.map_err(|e| e.to_string())?;
+    // 4. Check for an update
+    let update = match updater.check().await {
+        Ok(u) => u,
+        Err(tauri_plugin_updater::Error::ReleaseNotFound) => {
+            info!(
+                "app_updater: no published release manifest found yet in {}",
+                UPDATE_REPO
+            );
+            crate::event_bridge::bridge_emit(app, "asyar:app-update:idle", ());
+            return Ok(None);
+        }
+        Err(e) => return Err(e.to_string()),
+    };
 
     if check_flags.first_check_today {
         if let Err(e) = crate::app_updater::daily_check::mark_checked_today(app, &today) {
@@ -209,5 +316,61 @@ mod tests {
     #[test]
     fn test_channel_header_constant() {
         assert_eq!(CHANNEL_HEADER, "X-Update-Channel");
+    }
+
+    #[test]
+    fn test_origin_update_urls_default_to_origin_repo() {
+        assert_eq!(UPDATE_REPO, "anuragdeshpande/asyar");
+        assert_eq!(
+            stable_manifest_url(UPDATE_REPO),
+            "https://github.com/anuragdeshpande/asyar/releases/latest/download/latest.json"
+        );
+        assert_eq!(
+            github_releases_api_url(UPDATE_REPO),
+            "https://api.github.com/repos/anuragdeshpande/asyar/releases?per_page=20"
+        );
+    }
+
+    #[test]
+    fn test_resolve_beta_manifest_url_skips_drafts_and_missing_assets() {
+        let empty: Vec<GitHubRelease> = Vec::new();
+        assert_eq!(resolve_beta_manifest_url(&empty), None);
+
+        let releases = vec![
+            GitHubRelease {
+                draft: true,
+                assets: vec![GitHubReleaseAsset {
+                    name: "latest.json".into(),
+                    browser_download_url: "https://example.com/draft/latest.json".into(),
+                }],
+            },
+            GitHubRelease {
+                draft: false,
+                assets: vec![GitHubReleaseAsset {
+                    name: "asyar_0.1.3_arm64.dmg".into(),
+                    browser_download_url: "https://example.com/no-manifest.dmg".into(),
+                }],
+            },
+            GitHubRelease {
+                draft: false,
+                assets: vec![
+                    GitHubReleaseAsset {
+                        name: "asyar_0.1.2-6_arm64.dmg".into(),
+                        browser_download_url: "https://example.com/beta.dmg".into(),
+                    },
+                    GitHubReleaseAsset {
+                        name: "latest.json".into(),
+                        browser_download_url:
+                            "https://github.com/anuragdeshpande/asyar/releases/download/v0.1.2-6/latest.json"
+                                .into(),
+                    },
+                ],
+            },
+        ];
+
+        assert_eq!(
+            resolve_beta_manifest_url(&releases).as_deref(),
+            Some("https://github.com/anuragdeshpande/asyar/releases/download/v0.1.2-6/latest.json")
+        );
     }
 }

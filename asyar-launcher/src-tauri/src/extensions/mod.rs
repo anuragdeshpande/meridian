@@ -624,6 +624,15 @@ pub enum CompatibilityStatus {
     Unknown,
 }
 
+/// Execution runtime kind for a discovered extension.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum ExtensionRuntimeKind {
+    #[default]
+    Native,
+    Raycast,
+}
+
 /// A fully resolved extension record returned to the frontend
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -644,6 +653,9 @@ pub struct ExtensionRecord {
     /// extension has no view commands. Computed from `manifest` at discovery
     /// time so the frontend does not need to re-derive it.
     pub first_view_component: Option<String>,
+    /// Execution runtime kind (`native` for built-ins/Asyar SDK extensions, `raycast` for imported Raycast extensions).
+    #[serde(default)]
+    pub runtime_kind: ExtensionRuntimeKind,
 }
 
 /// Central registry holding all discovered extensions
@@ -1584,6 +1596,7 @@ mod tests {
                 path: "/tmp/test".into(),
                 compatibility: CompatibilityStatus::Unknown,
                 first_view_component: None,
+                runtime_kind: ExtensionRuntimeKind::Native,
             },
         );
         assert_eq!(reg.len(), 1);

@@ -65,6 +65,10 @@ jobs:
         run: pnpm install --frozen-lockfile
         working-directory: .
 
+      - name: Build asyar-raycast-runtime
+        run: pnpm --filter asyar-raycast-runtime run build
+        working-directory: .
+
       - name: Sync SvelteKit
         run: pnpm svelte-kit sync
 
@@ -83,6 +87,10 @@ jobs:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
         run: |
+          if [[ -z "$APPLE_CERTIFICATE" ]]; then
+            echo "APPLE_CERTIFICATE not set — building unsigned/ad-hoc macOS app."
+            exit 0
+          fi
           KEYCHAIN_PATH=$RUNNER_TEMP/build.keychain
           KEYCHAIN_PASSWORD=$(openssl rand -base64 32)
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
@@ -101,7 +109,14 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: pnpm tauri build --target ${{ matrix.rust-target }}
+          CARGO_PROFILE_RELEASE_STRIP: none
+        run: |
+          if [[ -z "$APPLE_SIGNING_IDENTITY" ]]; then unset APPLE_SIGNING_IDENTITY; fi
+          if [[ -z "$APPLE_ID" ]]; then unset APPLE_ID; fi
+          if [[ -z "$APPLE_PASSWORD" ]]; then unset APPLE_PASSWORD; fi
+          if [[ -z "$APPLE_TEAM_ID" ]]; then unset APPLE_TEAM_ID; fi
+          if [[ -z "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" ]]; then unset TAURI_SIGNING_PRIVATE_KEY_PASSWORD; fi
+          pnpm tauri build --target ${{ matrix.rust-target }}
 
       # Tauri names the updater bundle `<product>.app.tar.gz` with no arch suffix,
       # so both arch builds would collide in the GitHub release. Add the arch so
@@ -164,6 +179,10 @@ jobs:
         run: pnpm install --frozen-lockfile
         working-directory: .
 
+      - name: Build asyar-raycast-runtime
+        run: pnpm --filter asyar-raycast-runtime run build
+        working-directory: .
+
       - name: Sync SvelteKit
         run: pnpm svelte-kit sync
 
@@ -178,10 +197,15 @@ jobs:
           bun run build:js
 
       - name: Build Windows ${{ matrix.arch }}
+        shell: pwsh
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: pnpm tauri build --target ${{ matrix.rust-target }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD)) {
+            Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD -ErrorAction SilentlyContinue
+          }
+          pnpm tauri build --target ${{ matrix.rust-target }}
 
       - name: Package Portable Windows ${{ matrix.arch }} Zip
         shell: pwsh
@@ -272,6 +296,10 @@ jobs:
         run: pnpm install --frozen-lockfile
         working-directory: .
 
+      - name: Build asyar-raycast-runtime
+        run: pnpm --filter asyar-raycast-runtime run build
+        working-directory: .
+
       - name: Sync SvelteKit
         run: pnpm svelte-kit sync
 
@@ -332,9 +360,10 @@ jobs:
           # eglGetDisplay(EGL_DEFAULT_DISPLAY) fail with EGL_BAD_PARAMETER.
           LINUXDEPLOY_EXCLUDED_LIBRARIES: 'libwayland-client.so*'
           # Embed AppImage update metadata for AppImageUpdate / zsync delta updates (issue #668)
-          UPDATE_INFORMATION: 'gh-releases-zsync|Xoshbin|asyar|latest|*${{ matrix.arch }}*.AppImage.zsync'
-          LDAI_UPDATE_INFORMATION: 'gh-releases-zsync|Xoshbin|asyar|latest|*${{ matrix.arch }}*.AppImage.zsync'
+          UPDATE_INFORMATION: 'gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest|*${{ matrix.arch }}*.AppImage.zsync'
+          LDAI_UPDATE_INFORMATION: 'gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest|*${{ matrix.arch }}*.AppImage.zsync'
         run: |
+          if [[ -z "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" ]]; then unset TAURI_SIGNING_PRIVATE_KEY_PASSWORD; fi
           pnpm tauri build -v --target ${{ matrix.rust-target }}
           SUMMON_SOURCE="src-tauri/binaries/${{ matrix.summon-source }}"
           SUMMON_ASSET="src-tauri/target/${{ matrix.rust-target }}/release/${{ matrix.summon-asset }}"
@@ -464,12 +493,24 @@ jobs:
           fi
           echo "tag=$PREV_TAG" >> "$GITHUB_OUTPUT"
 
+      - name: Generate Tauri updater manifest (latest.json)
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          node scripts/generate-updater-manifest.mjs \
+            --artifacts-dir artifacts \
+            --repo "$REPO" \
+            --tag "$TAG" \
+            --output artifacts/latest.json
+
       - name: Create GitHub Release
         id: create_release
         uses: softprops/action-gh-release@v2.6.1
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: |
+            artifacts/latest.json
             artifacts/**/*.dmg
             artifacts/**/*.app.tar.gz*
             artifacts/**/*.msi
@@ -496,6 +537,10 @@ jobs:
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [[ -z "$ASYAR_UPDATE_TOKEN" ]]; then
+            echo "ASYAR_UPDATE_TOKEN not set — skipping external website notification (GitHub Release latest.json is already published)."
+            exit 0
+          fi
           VERSION="${REF_NAME#v}"
 
           # Detect type: any hyphenated version (e.g., 0.1.0-1) is treated as beta
@@ -634,7 +679,7 @@ jobs:
             sha256 arm:   "${SHA_ARM64}",
                    intel: "${SHA_X64}"
 
-            url "https://github.com/Xoshbin/asyar/releases/download/v#{version}/asyar_#{version}_#{arch}.dmg"
+            url "https://github.com/${{ github.repository }}/releases/download/v#{version}/asyar_#{version}_#{arch}.dmg"
             name "Asyar"
             desc "Extensible launcher and productivity toolbox"
             homepage "https://asyar.org/"

@@ -79,6 +79,16 @@ try {
   process.exit(1);
 }
 
+// 2b. Build Raycast runtime host
+step('Building asyar-raycast-runtime');
+try {
+  run('pnpm run build', resolve(root, 'asyar-raycast-runtime'));
+  console.log('✓ Raycast runtime built');
+} catch {
+  console.error('✗ Raycast runtime build failed');
+  process.exit(1);
+}
+
 // 3. Build the AI ext-builder sidecar JS (dist/sidecar.js) so build.rs stages a
 //    real bundle instead of an empty placeholder. Without this the AI extension
 //    builder ships non-functional.

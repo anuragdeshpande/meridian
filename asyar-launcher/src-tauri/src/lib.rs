@@ -219,6 +219,7 @@ pub mod power;
 pub mod process_manager;
 pub mod profile;
 pub mod query_history;
+pub mod raycast_extensions;
 pub mod raycast_import;
 pub mod runs;
 pub mod runtimes;
@@ -625,6 +626,9 @@ pub fn run() {
         .manage(mcp_supervisor)
         .manage(mcp_runtime_resolver)
         .manage(ext_builder::ExtBuilderState::default())
+        .manage(std::sync::Arc::new(
+            raycast_extensions::runtime::RaycastRuntimeState::new(),
+        ))
         .manage(calculator::CalculatorState::default())
         .manage(std::sync::Arc::new(
             query_history::QueryHistoryService::default(),

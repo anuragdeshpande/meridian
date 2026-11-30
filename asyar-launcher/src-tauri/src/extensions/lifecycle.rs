@@ -458,6 +458,21 @@ pub(crate) async fn uninstall(
         }
     }
 
+    // Tear down any active Raycast extension runtime sessions and support dir.
+    if let Some(rc_runtime) = app_handle
+        .try_state::<std::sync::Arc<crate::raycast_extensions::runtime::RaycastRuntimeState>>()
+    {
+        rc_runtime
+            .stop_sessions_for_extension(app_handle, extension_id)
+            .await;
+    }
+    if let Ok(app_data) = get_app_data_dir(app_handle) {
+        let rc_support = app_data.join("raycast-support").join(extension_id);
+        if rc_support.exists() {
+            let _ = fs::remove_dir_all(&rc_support);
+        }
+    }
+
     // Notify frontend
     crate::event_bridge::bridge_emit(app_handle, "extensions_updated", ());
 
@@ -566,6 +581,11 @@ pub(crate) fn discover_all(
                         disableable: true,
                         path: path.clone(),
                         compatibility,
+                        runtime_kind: if Path::new(path).join("raycast-meta.json").exists() {
+                            crate::extensions::ExtensionRuntimeKind::Raycast
+                        } else {
+                            crate::extensions::ExtensionRuntimeKind::Native
+                        },
                     },
                 );
             }
@@ -725,6 +745,7 @@ mod tests {
             path: format!("/tmp/{id}"),
             compatibility: CompatibilityStatus::Unknown,
             first_view_component: None,
+            runtime_kind: crate::extensions::ExtensionRuntimeKind::Native,
         }
     }
 

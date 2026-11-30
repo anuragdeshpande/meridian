@@ -40,6 +40,7 @@ pub mod power;
 pub mod process;
 pub mod profile;
 pub mod query_history;
+pub mod raycast_extensions;
 pub mod raycast_import;
 pub mod runs;
 pub mod runtimes;

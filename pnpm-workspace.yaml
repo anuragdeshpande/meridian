@@ -1,6 +1,7 @@
 packages:
   - 'asyar-launcher'
   - 'asyar-sdk'
+  - 'asyar-raycast-runtime'
   - 'extensions/*'
   - 'asyar-launcher/src/extensions/*'
 

@@ -13,6 +13,7 @@ export interface LoadedExtensionModule {
   module: any | null; // Store the whole module
   manifest: ExtensionManifest | null;
   isBuiltIn: boolean; // Flag to distinguish built-in extensions
+  runtimeKind?: 'native' | 'raycast';
 }
 
 class ExtensionLoaderService {
@@ -137,10 +138,12 @@ class ExtensionLoaderService {
       }
 
       // Installed/dev extensions execute securely inside their own sandboxed iframes
+      // (or the isolated Node.js Raycast host when runtimeKind === 'raycast')
       installedMap.set(record.manifest.id, {
         module: null,
         manifest: record.manifest,
         isBuiltIn: false,
+        runtimeKind: record.runtimeKind ?? 'native',
       });
       logService.debug(`Registered installed extension: ${record.manifest.id} from ${record.path}`);
     }
@@ -227,6 +230,7 @@ class ExtensionLoaderService {
         module: null,
         manifest: record.manifest,
         isBuiltIn: false,
+        runtimeKind: record.runtimeKind ?? 'native',
       };
     } catch (error) {
       logService.error(`Error in loadSingleExtension for ${extensionId}: ${error}`);

@@ -1685,6 +1685,20 @@
         "start_over": "重新开始",
         "back_preview": "返回预览",
         "import_another": "导入另一个文件"
+      },
+      "extensions": {
+        "title": "Raycast 扩展",
+        "description": "在 Asyar 中原生导入并运行本地已安装的 Raycast 扩展。",
+        "import_folder": "导入文件夹…",
+        "import_selected": "导入已选 ({count})",
+        "import_all": "全部导入 ({count})",
+        "select_all": "全选",
+        "deselect_all": "取消全选",
+        "scanning": "正在扫描已安装的 Raycast 扩展…",
+        "empty_title": "未找到已安装的 Raycast 扩展",
+        "empty_description": "已检查 ~/.config/raycast/extensions。您仍可通过“导入文件夹”导入任意已构建的 Raycast 扩展目录。",
+        "filter_placeholder": "筛选 Raycast 扩展…",
+        "badge_imported": "已导入"
       }
     },
     "create_extension": {

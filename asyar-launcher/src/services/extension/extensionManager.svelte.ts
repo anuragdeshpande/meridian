@@ -62,11 +62,13 @@ export class ExtensionManager implements IExtensionManager {
   private bridge: ExtensionBridge = extensionBridge;
   private manifestsById: Map<string, ExtendedManifest> = new Map();
   private extensionModulesById: Map<string, LoadedExtensionModule> = new Map();
+  private runtimeKindById: Map<string, 'native' | 'raycast'> = new Map();
   private initialized = false;
   private reloadInFlight: Promise<void> | null = null;
   private stagingLoad: {
     manifests: Map<string, ExtendedManifest>;
     modules: Map<string, LoadedExtensionModule>;
+    runtimeKinds: Map<string, 'native' | 'raycast'>;
     commands: { cmd: ExtensionCommand; manifest: ExtensionManifest; isBuiltIn: boolean }[];
   } | null = null;
   private eventSubscriptions = new ExtensionEventSubscriptions();
@@ -141,6 +143,9 @@ export class ExtensionManager implements IExtensionManager {
       (cmd, manifest, isBuiltIn) => {
         (this.stagingLoad?.commands ?? this.allLoadedCommands).push({ cmd, manifest, isBuiltIn });
       },
+      (id, kind) => {
+        (this.stagingLoad?.runtimeKinds ?? this.runtimeKindById).set(id, kind);
+      },
     );
 
     const ipcRouter = new ExtensionIpcRouter(
@@ -149,7 +154,9 @@ export class ExtensionManager implements IExtensionManager {
       this.goBack.bind(this),
       () => searchService.saveIndex(),
     );
-    setWorkerEntryProvider((id) => this.getManifestById(id)?.background?.main);
+    setWorkerEntryProvider((id) =>
+      this.isRaycastExtension(id) ? undefined : this.getManifestById(id)?.background?.main,
+    );
     setWorkerEntryFallbackProvider((id) => this.resolveWorkerEntry(id));
     ipcRouter.setup();
     registerExtensionNameResolver((id) => this.getManifestById(id)?.name);
@@ -230,6 +237,10 @@ export class ExtensionManager implements IExtensionManager {
             });
 
           void this.syncWalkthroughTasks();
+          void import('../raycast/raycastExtensionService.svelte').then(
+            ({ raycastExtensionService }) =>
+              raycastExtensionService.startMenuBarCommands(this._extensionRecords),
+          );
         },
         { timeout: 1500 },
       );
@@ -405,6 +416,7 @@ export class ExtensionManager implements IExtensionManager {
   }
 
   private async resolveWorkerEntry(extensionId: string): Promise<string | null | undefined> {
+    if (this.isRaycastExtension(extensionId)) return null;
     if (this.reloadInFlight) {
       await this.reloadInFlight.catch(() => {});
     }
@@ -524,6 +536,7 @@ export class ExtensionManager implements IExtensionManager {
     const staging = {
       manifests: new Map<string, ExtendedManifest>(),
       modules: new Map<string, LoadedExtensionModule>(),
+      runtimeKinds: new Map<string, 'native' | 'raycast'>(),
       commands: [] as { cmd: ExtensionCommand; manifest: ExtensionManifest; isBuiltIn: boolean }[],
     };
     this.stagingLoad = staging;
@@ -554,9 +567,17 @@ export class ExtensionManager implements IExtensionManager {
     for (const [id, mod] of staging.modules) {
       this.extensionModulesById.set(id, mod);
     }
+    this.runtimeKindById.clear();
+    for (const [id, kind] of staging.runtimeKinds) {
+      this.runtimeKindById.set(id, kind);
+    }
     this.allLoadedCommands.splice(0, this.allLoadedCommands.length, ...staging.commands);
 
     this.updateExtensionRecords();
+  }
+
+  public isRaycastExtension(id: string): boolean {
+    return this.runtimeKindById.get(id) === 'raycast';
   }
 
   public getManifestById(id: string): ExtendedManifest | undefined {
@@ -719,6 +740,8 @@ export class ExtensionManager implements IExtensionManager {
     // Delegate to viewManager (preserve single-arg call when no options are provided)
     if (options) {
       viewManager.navigateToView(viewPath, options);
+    } else if (this.isRaycastExtension(extensionId)) {
+      viewManager.navigateToView(viewPath, { searchable: true });
     } else {
       viewManager.navigateToView(viewPath);
     }
@@ -817,6 +840,7 @@ export class ExtensionManager implements IExtensionManager {
       isBuiltIn: isBuiltInFeature(m.id),
       enabled: this.isExtensionEnabled(m.id),
       path: m.id, // Using id as the path for record identification
+      runtimeKind: this.runtimeKindById.get(m.id) ?? 'native',
     }));
     this._extensionRecords = records;
   }

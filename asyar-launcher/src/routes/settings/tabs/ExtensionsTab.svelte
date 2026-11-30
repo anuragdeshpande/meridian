@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SettingsCard, SettingsRow, Toggle } from '../../../components';
+  import { SettingsCard, SettingsRow, Toggle, RaycastExtensionImporter } from '../../../components';
   import type { SettingsHandler, ExtensionItem } from '../settingsHandlers.svelte';
   import { t } from '../../../services/i18n';
   import ExtensionTable from './ExtensionTable.svelte';
@@ -105,4 +105,10 @@
     scope="third-party"
     onselect={(ext, cmd) => drill.into(idOf(ext), cmd?.id ?? null)}
   />
+
+  <SettingsCard>
+    <div class="p-4">
+      <RaycastExtensionImporter />
+    </div>
+  </SettingsCard>
 {/if}

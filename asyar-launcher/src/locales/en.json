@@ -1685,6 +1685,20 @@
         "start_over": "Start over",
         "back_preview": "Back to preview",
         "import_another": "Import another file"
+      },
+      "extensions": {
+        "title": "Raycast Extensions",
+        "description": "Import and run your locally installed Raycast extensions natively in Asyar.",
+        "import_folder": "Import Folder…",
+        "import_selected": "Import Selected ({count})",
+        "import_all": "Import All ({count})",
+        "select_all": "Select All",
+        "deselect_all": "Deselect All",
+        "scanning": "Scanning installed Raycast extensions…",
+        "empty_title": "No installed Raycast extensions found",
+        "empty_description": "Checked ~/.config/raycast/extensions. You can still import any built Raycast extension folder using Import Folder.",
+        "filter_placeholder": "Filter Raycast extensions…",
+        "badge_imported": "Imported"
       }
     },
     "create_extension": {

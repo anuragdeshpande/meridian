@@ -369,6 +369,7 @@ mod tests {
                 path: String::new(),
                 compatibility: CompatibilityStatus::Compatible,
                 first_view_component: None,
+                runtime_kind: crate::extensions::ExtensionRuntimeKind::Native,
             },
         );
         registry

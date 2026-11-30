@@ -1,12 +1,24 @@
 <script lang="ts">
-  import { Button, Input, Toggle, EmptyState, LoadingState, Card, Icon } from '../../components';
-  import { raycastImportState as state } from './raycastImportState.svelte';
+  import {
+    Button,
+    Input,
+    Toggle,
+    EmptyState,
+    LoadingState,
+    Card,
+    Icon,
+    SegmentedControl,
+    RaycastExtensionImporter,
+  } from '../../components';
+  import { raycastImportState as rcImport } from './raycastImportState.svelte';
   import { portalPickPath, setFocusLock } from '../../lib/ipc/commands';
   import { logService } from '../../services/log/logService';
   import { actionService } from '../../services/action/actionService.svelte';
   import { ActionContext } from 'asyar-sdk/contracts';
   import { viewManager } from '../../services/extension/viewManager.svelte';
   import { t } from '../../services/i18n';
+
+  let importMode = $state<'extensions' | 'config'>('extensions');
 
   async function pickFile() {
     // The native file dialog steals window focus; without a lock the
@@ -17,7 +29,7 @@
     try {
       const selected = await portalPickPath('raycast');
       if (typeof selected === 'string') {
-        await state.chooseFile(selected);
+        await rcImport.chooseFile(selected);
       }
     } catch (e) {
       logService.error(`Raycast import: file dialog error: ${e}`);
@@ -34,44 +46,44 @@
     {
       key: 'snippets' as const,
       label: t('features.raycast_import.category_snippets'),
-      count: state.bundle?.snippets.length ?? 0,
+      count: rcImport.bundle?.snippets.length ?? 0,
       hint: t('features.raycast_import.category_snippets_hint'),
     },
     {
       key: 'portals' as const,
       label: t('features.raycast_import.category_portals'),
-      count: state.bundle?.portals.length ?? 0,
+      count: rcImport.bundle?.portals.length ?? 0,
       hint: t('features.raycast_import.category_portals_hint'),
     },
     {
       key: 'shortcuts' as const,
       label: t('features.raycast_import.category_shortcuts'),
-      count: state.bundle?.shortcuts.length ?? 0,
+      count: rcImport.bundle?.shortcuts.length ?? 0,
       hint: t('features.raycast_import.category_shortcuts_hint'),
     },
     {
       key: 'aliases' as const,
       label: t('features.raycast_import.category_aliases'),
-      count: state.bundle?.aliases.length ?? 0,
+      count: rcImport.bundle?.aliases.length ?? 0,
       hint: t('features.raycast_import.category_aliases_hint'),
     },
   ]);
 
   const anyCategorySelected = $derived(
-    state.selection.snippets ||
-      state.selection.portals ||
-      state.selection.shortcuts ||
-      state.selection.aliases,
+    rcImport.selection.snippets ||
+      rcImport.selection.portals ||
+      rcImport.selection.shortcuts ||
+      rcImport.selection.aliases,
   );
 
   $effect(() => {
     const unregisterEscape = viewManager.registerEscapeInterceptor(() => {
-      if (state.phase === 'password' || state.phase === 'preview') {
-        state.reset();
+      if (rcImport.phase === 'password' || rcImport.phase === 'preview') {
+        rcImport.reset();
         return true;
       }
-      if (state.phase === 'error') {
-        state.backToPreview();
+      if (rcImport.phase === 'error') {
+        rcImport.backToPreview();
         return true;
       }
       return false;
@@ -80,9 +92,9 @@
   });
 
   $effect(() => {
-    const phase = state.phase;
-    const bundle = state.bundle;
-    const summary = state.summary;
+    const phase = rcImport.phase;
+    const bundle = rcImport.bundle;
+    const summary = rcImport.summary;
 
     if (phase === 'importing') {
       actionService.unregisterAction('raycast-import:primary');
@@ -95,22 +107,22 @@
         ? {
             label: t('features.raycast_import.ui.choose_file'),
             icon: '📁',
-            disabled: state.parsing,
+            disabled: rcImport.parsing,
             execute: () => pickFile(),
           }
         : phase === 'password'
           ? {
               label: t('features.raycast_import.ui.unlock'),
               icon: '🔓',
-              disabled: !state.password || state.parsing,
-              execute: () => state.submitPassword(),
+              disabled: !rcImport.password || rcImport.parsing,
+              execute: () => rcImport.submitPassword(),
             }
           : phase === 'preview' && bundle
             ? {
                 label: t('common.import'),
                 icon: '📥',
                 disabled: !anyCategorySelected,
-                execute: () => state.runImport(),
+                execute: () => rcImport.runImport(),
               }
             : phase === 'error'
               ? {
@@ -118,7 +130,7 @@
                   icon: '↩️',
                   disabled: false,
                   execute: async () => {
-                    state.backToPreview();
+                    rcImport.backToPreview();
                   },
                 }
               : phase === 'done' && summary
@@ -127,7 +139,7 @@
                     icon: '📁',
                     disabled: false,
                     execute: async () => {
-                      state.reset();
+                      rcImport.reset();
                     },
                   }
                 : null;
@@ -157,7 +169,7 @@
         extensionId: 'raycast-import',
         context: ActionContext.EXTENSION_VIEW,
         execute: async () => {
-          state.reset();
+          rcImport.reset();
         },
       });
     } else {
@@ -172,115 +184,136 @@
 </script>
 
 <div class="raycast-import-view">
-  <div class="import-body custom-scrollbar">
-    {#if state.phase === 'pick'}
-      <EmptyState
-        message={t('features.raycast_import.import_title')}
-        description={t('features.raycast_import.import_description')}
-      >
-        {#snippet icon()}
-          <Icon name="download" size={28} />
-        {/snippet}
-        <Button class="btn-primary" onclick={pickFile} disabled={state.parsing}>
-          {t('features.raycast_import.ui.choose_file')}
-        </Button>
-        {#if state.parseError}
-          <p class="text-caption password-error">{state.parseError}</p>
-        {/if}
-      </EmptyState>
-    {:else if state.phase === 'password'}
-      <form
-        class="import-step"
-        onsubmit={(e) => {
-          e.preventDefault();
-          void state.submitPassword();
-        }}
-      >
-        <p class="text-title">{t('features.raycast_import.ui.protected')}</p>
-        <p class="text-caption">
-          Enter the password you set in Raycast when exporting
-          {#if state.filePath}“{fileName(state.filePath)}”{/if}.
-        </p>
-        <Input
-          textIntent="exact"
-          type="password"
-          placeholder={t('features.raycast_import.ui.password_placeholder')}
-          bind:value={state.password}
-        />
-        {#if state.passwordError}
-          <p class="text-caption password-error">
-            {t('features.raycast_import.ui.wrong_password')}
-          </p>
-        {/if}
-      </form>
-    {:else if state.phase === 'preview' && state.bundle}
-      <div class="import-step">
-        <p class="text-title">
-          Found in {state.filePath ? fileName(state.filePath) : 'export'}
-        </p>
-        <Card>
-          {#each categories as category (category.key)}
-            <div class="category-row">
-              <div class="category-text">
-                <span class="text-body">{category.label}</span>
-                <span class="text-caption">{category.hint}</span>
-              </div>
-              <span class="category-count text-subtitle">{category.count}</span>
-              <Toggle
-                bind:checked={state.selection[category.key]}
-                disabled={category.count === 0}
-              />
-            </div>
-          {/each}
-        </Card>
-        {#if state.bundle.skipped.hotkeys > 0 || state.bundle.skipped.aliases > 0}
-          <p class="text-caption">
-            Not importable:
-            {#if state.bundle.skipped.hotkeys > 0}
-              {state.bundle.skipped.hotkeys} hotkey{state.bundle.skipped.hotkeys === 1 ? '' : 's'}
-              bound to Raycast commands or missing apps{/if}{#if state.bundle.skipped.hotkeys > 0 && state.bundle.skipped.aliases > 0},
-            {/if}
-            {#if state.bundle.skipped.aliases > 0}
-              {state.bundle.skipped.aliases} alias{state.bundle.skipped.aliases === 1 ? '' : 'es'}
-              bound to Raycast commands, missing apps, or with characters Asyar can't use{/if}.
-          </p>
-        {/if}
-      </div>
-    {:else if state.phase === 'importing'}
-      <LoadingState message={t('features.raycast_import.ui.importing')} />
-    {:else if state.phase === 'error'}
-      <div class="import-step">
-        <p class="text-title">{t('features.raycast_import.ui.failed')}</p>
-        <p class="text-caption password-error">{state.errorMessage}</p>
-      </div>
-    {:else if state.phase === 'done' && state.summary}
-      <EmptyState
-        message={t('features.raycast_import.import_complete')}
-        description={t('features.raycast_import.import_complete_description')}
-      >
-        {#snippet icon()}
-          <Icon name="download" size={28} />
-        {/snippet}
-        <div class="summary-rows">
-          <span class="text-body"
-            >Snippets: {state.summary.snippets.added} added, {state.summary.snippets.skipped} skipped</span
-          >
-          <span class="text-body"
-            >Portals: {state.summary.portals.added} added, {state.summary.portals.skipped} skipped</span
-          >
-          <span class="text-body"
-            >Shortcuts: {state.summary.shortcuts.added} added, {state.summary.shortcuts.skipped} skipped</span
-          >
-          <span class="text-body"
-            >Aliases: {state.summary.aliases.added} added, {state.summary.aliases.skipped} skipped</span
-          >
-        </div>
-        <Button class="btn-primary" onclick={() => state.reset()}
-          >{t('features.raycast_import.ui.import_another')}</Button
-        >
-      </EmptyState>
-    {/if}
+  <div class="import-tabs">
+    <SegmentedControl
+      bind:value={importMode}
+      options={[
+        { value: 'extensions', label: 'Installed Extensions' },
+        { value: 'config', label: 'Settings & Snippets (.rayconfig)' },
+      ]}
+    />
   </div>
+  {#if importMode === 'extensions'}
+    <div class="import-body">
+      <RaycastExtensionImporter compact={true} />
+    </div>
+  {:else}
+    <div class="import-body custom-scrollbar">
+      {#if rcImport.phase === 'pick'}
+        <EmptyState
+          message={t('features.raycast_import.import_title')}
+          description={t('features.raycast_import.import_description')}
+        >
+          {#snippet icon()}
+            <Icon name="download" size={28} />
+          {/snippet}
+          <Button class="btn-primary" onclick={pickFile} disabled={rcImport.parsing}>
+            {t('features.raycast_import.ui.choose_file')}
+          </Button>
+          {#if rcImport.parseError}
+            <p class="text-caption password-error">{rcImport.parseError}</p>
+          {/if}
+        </EmptyState>
+      {:else if rcImport.phase === 'password'}
+        <form
+          class="import-step"
+          onsubmit={(e) => {
+            e.preventDefault();
+            void rcImport.submitPassword();
+          }}
+        >
+          <p class="text-title">{t('features.raycast_import.ui.protected')}</p>
+          <p class="text-caption">
+            Enter the password you set in Raycast when exporting
+            {#if rcImport.filePath}“{fileName(rcImport.filePath)}”{/if}.
+          </p>
+          <Input
+            textIntent="exact"
+            type="password"
+            placeholder={t('features.raycast_import.ui.password_placeholder')}
+            bind:value={rcImport.password}
+          />
+          {#if rcImport.passwordError}
+            <p class="text-caption password-error">
+              {t('features.raycast_import.ui.wrong_password')}
+            </p>
+          {/if}
+        </form>
+      {:else if rcImport.phase === 'preview' && rcImport.bundle}
+        <div class="import-step">
+          <p class="text-title">
+            Found in {rcImport.filePath ? fileName(rcImport.filePath) : 'export'}
+          </p>
+          <Card>
+            {#each categories as category (category.key)}
+              <div class="category-row">
+                <div class="category-text">
+                  <span class="text-body">{category.label}</span>
+                  <span class="text-caption">{category.hint}</span>
+                </div>
+                <span class="category-count text-subtitle">{category.count}</span>
+                <Toggle
+                  bind:checked={rcImport.selection[category.key]}
+                  disabled={category.count === 0}
+                />
+              </div>
+            {/each}
+          </Card>
+          {#if rcImport.bundle.skipped.hotkeys > 0 || rcImport.bundle.skipped.aliases > 0}
+            <p class="text-caption">
+              Not importable:
+              {#if rcImport.bundle.skipped.hotkeys > 0}
+                {rcImport.bundle.skipped.hotkeys} hotkey{rcImport.bundle.skipped.hotkeys === 1
+                  ? ''
+                  : 's'}
+                bound to Raycast commands or missing apps{/if}{#if rcImport.bundle.skipped.hotkeys > 0 && rcImport.bundle.skipped.aliases > 0},
+              {/if}
+              {#if rcImport.bundle.skipped.aliases > 0}
+                {rcImport.bundle.skipped.aliases} alias{rcImport.bundle.skipped.aliases === 1
+                  ? ''
+                  : 'es'}
+                bound to Raycast commands, missing apps, or with characters Asyar can't use{/if}.
+            </p>
+          {/if}
+        </div>
+      {:else if rcImport.phase === 'importing'}
+        <LoadingState message={t('features.raycast_import.ui.importing')} />
+      {:else if rcImport.phase === 'error'}
+        <div class="import-step">
+          <p class="text-title">{t('features.raycast_import.ui.failed')}</p>
+          <p class="text-caption password-error">{rcImport.errorMessage}</p>
+        </div>
+      {:else if rcImport.phase === 'done' && rcImport.summary}
+        <EmptyState
+          message={t('features.raycast_import.import_complete')}
+          description={t('features.raycast_import.import_complete_description')}
+        >
+          {#snippet icon()}
+            <Icon name="download" size={28} />
+          {/snippet}
+          <div class="summary-rows">
+            <span class="text-body"
+              >Snippets: {rcImport.summary.snippets.added} added, {rcImport.summary.snippets
+                .skipped} skipped</span
+            >
+            <span class="text-body"
+              >Portals: {rcImport.summary.portals.added} added, {rcImport.summary.portals.skipped} skipped</span
+            >
+            <span class="text-body"
+              >Shortcuts: {rcImport.summary.shortcuts.added} added, {rcImport.summary.shortcuts
+                .skipped} skipped</span
+            >
+            <span class="text-body"
+              >Aliases: {rcImport.summary.aliases.added} added, {rcImport.summary.aliases.skipped} skipped</span
+            >
+          </div>
+          <Button class="btn-primary" onclick={() => rcImport.reset()}
+            >{t('features.raycast_import.ui.import_another')}</Button
+          >
+        </EmptyState>
+      {/if}
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -288,6 +321,12 @@
     height: 100%;
     display: flex;
     flex-direction: column;
+  }
+
+  .import-tabs {
+    padding: var(--space-3) var(--space-6) 0;
+    display: flex;
+    justify-content: center;
   }
 
   .import-body {

@@ -733,6 +733,7 @@ pub fn get_builtin_records() -> Vec<ExtensionRecord> {
                             disableable,
                             path: format!("builtin://{}", id),
                             compatibility: CompatibilityStatus::Compatible,
+                            runtime_kind: super::ExtensionRuntimeKind::Native,
                         });
                     }
                     Err(e) => {
@@ -887,6 +888,12 @@ pub fn scan_extensions_dir(dir: &Path, is_built_in: bool) -> Vec<ExtensionRecord
                     true
                 };
 
+                let runtime_kind = if !is_built_in && path.join("raycast-meta.json").exists() {
+                    super::ExtensionRuntimeKind::Raycast
+                } else {
+                    super::ExtensionRuntimeKind::Native
+                };
+
                 records.push(ExtensionRecord {
                     first_view_component: manifest.first_view_component().map(String::from),
                     manifest: manifest.clone(),
@@ -899,6 +906,7 @@ pub fn scan_extensions_dir(dir: &Path, is_built_in: bool) -> Vec<ExtensionRecord
                     } else {
                         validate_compatibility(&manifest)
                     },
+                    runtime_kind,
                 });
                 info!("Discovered extension: {} at {:?}", dir_name, path);
             }

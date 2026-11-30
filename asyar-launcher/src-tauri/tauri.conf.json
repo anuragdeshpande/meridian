@@ -86,9 +86,14 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "resources": ["built-in-features", "resources/capabilitySpec", "resources/ext-builder"],
+    "resources": [
+      "built-in-features",
+      "resources/capabilitySpec",
+      "resources/ext-builder",
+      "resources/raycast-runtime"
+    ],
     "macOS": {
-      "signingIdentity": "Developer ID Application: Khoshbin Ahmed (877MKJ6983)",
+      "signingIdentity": null,
       "entitlements": "./entitlements.plist",
       "minimumSystemVersion": "13.0"
     }
@@ -98,8 +103,8 @@
     "http": null,
     "updater": {
       "active": true,
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMyNDUwMkFDNTdBOUQxMjUKUldRbDBhbFhyQUpGd3ArcUplOWtFTk1UV1I1QWIweGtCRU0zMTd5YjZZTXdJbi95Zm43aExZZk0K",
-      "endpoints": ["https://asyar.org/api/update/{{target}}-{{arch}}/{{current_version}}"]
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMzODg0NzFBOTc4MEYwMzgKUldRNDhJQ1hHa2VJdys4OEZtMmhDMkg5SDNxeVBTLzMybjFBSnNoTzNtQ2w2K3ZIcnY5UkN4U1QK",
+      "endpoints": ["https://github.com/anuragdeshpande/asyar/releases/latest/download/latest.json"]
     },
     "deep-link": {
       "desktop": {

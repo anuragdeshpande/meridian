@@ -86,3 +86,7 @@ Or manually run the steps:
 - Modular rules: `.agents/rules/*.md`
 - On-demand procedural skills: `.agents/skills/*/SKILL.md`
 - Project memory index: `.agents/memories/MEMORY.md`
+
+## 7. Repositories & Upstream Sync
+
+- Remote definitions (`origin` fork and `upstream` `https://github.com/Xoshbin/asyar`) and instructions for pulling updates from `upstream/main`: [repositories.md](./repositories.md)

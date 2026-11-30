@@ -46,6 +46,7 @@ function whenWindowVisible(show: () => void): void {
 export class ExtensionLoader {
   // Internal state built during loadExtensions()
   private extensionModulesById = new Map<string, LoadedExtensionModule>();
+  private runtimeKindById = new Map<string, 'native' | 'raycast'>();
   private allLoadedCommands: {
     cmd: ExtensionCommand;
     manifest: ExtensionManifest;
@@ -61,6 +62,7 @@ export class ExtensionLoader {
       manifest: ExtensionManifest,
       isBuiltIn: boolean,
     ) => void,
+    private readonly onRuntimeKindRegistered?: (id: string, kind: 'native' | 'raycast') => void,
   ) {}
 
   private resolveExtensionInstance(module: LoadedExtensionModule): Extension {
@@ -84,6 +86,7 @@ export class ExtensionLoader {
     try {
       // Clear its own internal state at the start
       this.extensionModulesById.clear();
+      this.runtimeKindById.clear();
       this.allLoadedCommands = [];
 
       // Use the loader service
@@ -93,7 +96,10 @@ export class ExtensionLoader {
       let disabledCount = 0;
 
       // Process the loaded extensions provided by the service
-      for (const [loaderId, { module, manifest, isBuiltIn }] of loadedExtensionsMap.entries()) {
+      for (const [
+        loaderId,
+        { module, manifest, isBuiltIn, runtimeKind },
+      ] of loadedExtensionsMap.entries()) {
         // Ensure manifest is not null before proceeding
         if (!manifest || !manifest.id) {
           logService.warn(
@@ -103,6 +109,9 @@ export class ExtensionLoader {
         }
 
         const extensionId = manifest.id;
+        const kind = runtimeKind ?? 'native';
+        this.runtimeKindById.set(extensionId, kind);
+        this.onRuntimeKindRegistered?.(extensionId, kind);
 
         // Extension is loaded and enabled (filtered by service), proceed with registration
         performanceService.trackExtensionLoadStart(extensionId);
@@ -270,8 +279,41 @@ export class ExtensionLoader {
         const shortCmdId = cmd.id;
 
         if (!module) {
-          // Tier 2 extensions (iframes) don't have a JS module instance
+          // Tier 2 extensions (iframes or Raycast Node host) don't have a JS module instance
           if (!isBuiltIn) {
+            if (this.runtimeKindById.get(manifest.id) === 'raycast') {
+              if (cmd.mode === 'background') {
+                const handler = {
+                  execute: async (args?: Record<string, any>) => {
+                    const { raycastExtensionService } =
+                      await import('../raycast/raycastExtensionService.svelte');
+                    await raycastExtensionService.runBackgroundCommand(
+                      manifest.id,
+                      cmd.id,
+                      args,
+                      cmd.schedule ? 'menu-bar' : 'no-view',
+                    );
+                    return { type: 'no-view' };
+                  },
+                };
+                commandService.registerCommand(fullObjectId, handler, manifest.id);
+                commandService.setShortCommandId(fullObjectId, shortCmdId);
+              } else {
+                const handler = {
+                  execute: async (args?: Record<string, any>) => {
+                    const { raycastExtensionService } =
+                      await import('../raycast/raycastExtensionService.svelte');
+                    const targetCmd = cmd.component ?? cmd.id;
+                    raycastExtensionService.prepareLaunch(manifest.id, targetCmd, args);
+                    navigateToView(`${manifest.id}/${targetCmd}`);
+                    return { type: 'view', viewPath: `${manifest.id}/${targetCmd}` };
+                  },
+                };
+                commandService.registerCommand(fullObjectId, handler, manifest.id);
+                commandService.setShortCommandId(fullObjectId, shortCmdId);
+              }
+              return;
+            }
             if (cmd.mode === 'background') {
               // background Tier 2 command: send execute message to iframe
               const handler = {

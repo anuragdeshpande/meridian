@@ -59,6 +59,28 @@ fn main() {
         println!("cargo:warning=ext-builder sidecar.js not built — staged an EMPTY placeholder. Run `bun run build:js` in asyar-ext-builder before `tauri build`, or the AI extension builder will be non-functional in this bundle.");
     }
 
+    // Stage the Raycast extension host runtime (dist/host.cjs) into the bundled resource dir.
+    let raycast_host_source = base_dir.join("../../asyar-raycast-runtime/dist/host.cjs");
+    let raycast_host_staging_dir = base_dir.join("resources/raycast-runtime");
+    let raycast_host_staging = raycast_host_staging_dir.join("host.cjs");
+
+    println!("cargo:rerun-if-changed=../../asyar-raycast-runtime/dist/host.cjs");
+
+    if raycast_host_staging_dir.exists() {
+        let _ = std::fs::remove_dir_all(&raycast_host_staging_dir);
+    }
+    std::fs::create_dir_all(&raycast_host_staging_dir)
+        .expect("Failed to create raycast-runtime resource staging directory");
+
+    if raycast_host_source.exists() {
+        std::fs::copy(&raycast_host_source, &raycast_host_staging)
+            .expect("Failed to copy raycast host.cjs to resource staging directory");
+        println!("Staged raycast-runtime/host.cjs resource");
+    } else {
+        std::fs::write(&raycast_host_staging, b"").expect("Failed to create placeholder host.cjs");
+        println!("cargo:warning=raycast-runtime host.cjs not built — staged an EMPTY placeholder. Run `pnpm --filter asyar-raycast-runtime run build` before `tauri build`.");
+    }
+
     // Stage the AI extension-builder capability spec into the bundled resource
     // location. The source-of-truth lives in the frontend tree; the sidecar reads
     // the staged copy at runtime via tauri.conf.json `resources`. Copying at build

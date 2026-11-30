@@ -328,6 +328,9 @@ fn dispatch_menu_event(app: &AppHandle, router: &Arc<Mutex<ClickRouter>>, menu_i
     info!(
         "[extension_tray] emitting {TRAY_CLICK_EVENT} for ext='{extension_id}' path={item_path:?} checked={checked:?}"
     );
+    if extension_id.starts_with("raycast.") {
+        crate::raycast_extensions::runtime::handle_tray_click(app, &extension_id, &item_path);
+    }
     crate::event_bridge::bridge_emit(app, TRAY_CLICK_EVENT, payload);
 }
 

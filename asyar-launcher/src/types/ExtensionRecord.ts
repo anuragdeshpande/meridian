@@ -9,4 +9,5 @@ export interface ExtensionRecord {
   path: string;
   compatibility?: CompatibilityStatus;
   firstViewComponent?: string | null;
+  runtimeKind?: 'native' | 'raycast';
 }

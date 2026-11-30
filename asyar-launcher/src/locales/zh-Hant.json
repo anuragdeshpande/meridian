@@ -1685,6 +1685,20 @@
         "start_over": "重新開始",
         "back_preview": "返回預覽",
         "import_another": "匯入另一個檔案"
+      },
+      "extensions": {
+        "title": "Raycast 擴充功能",
+        "description": "在 Asyar 中原生匯入並執行本機已安裝的 Raycast 擴充功能。",
+        "import_folder": "匯入資料夾…",
+        "import_selected": "匯入已選 ({count})",
+        "import_all": "全部匯入 ({count})",
+        "select_all": "全選",
+        "deselect_all": "取消全選",
+        "scanning": "正在掃描已安裝的 Raycast 擴充功能…",
+        "empty_title": "找不到已安裝的 Raycast 擴充功能",
+        "empty_description": "已檢查 ~/.config/raycast/extensions。您仍可透過「匯入資料夾」匯入任何已建置的 Raycast 擴充功能目錄。",
+        "filter_placeholder": "篩選 Raycast 擴充功能…",
+        "badge_imported": "已匯入"
       }
     },
     "create_extension": {
