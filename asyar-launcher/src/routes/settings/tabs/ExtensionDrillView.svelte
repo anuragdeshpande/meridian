@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { ExtensionDetailPanel } from '../../../components';
+  import { ExtensionDetailPanel, SettingsCard, SettingsRow } from '../../../components';
   import SettingsDrillHeader from '../../../components/settings/SettingsDrillHeader.svelte';
   import { Toggle, Badge } from '../../../components';
   import ExtensionCommandRows from './ExtensionCommandRows.svelte';
@@ -44,6 +44,12 @@
   const showCommands = $derived(
     !command && extension.id !== 'built-in-applications' && (extension.commands?.length ?? 0) > 0,
   );
+  const showMenuBarToggle = $derived(
+    !command && !!extension.id && (extension.menuBarCommands?.length ?? 0) > 0,
+  );
+  const menuBarEnabled = $derived(
+    extension.id ? handler.settings?.extensions?.menuBarEnabled?.[extension.id] === true : false,
+  );
 </script>
 
 {#snippet actions()}
@@ -86,6 +92,20 @@
   />
 
   {@render children?.()}
+
+  {#if showMenuBarToggle}
+    <SettingsCard>
+      <SettingsRow
+        label={t('settings.extensions.menu_bar_toggle')}
+        description={t('settings.extensions.menu_bar_toggle_description')}
+      >
+        <Toggle
+          checked={menuBarEnabled}
+          onchange={() => handler.toggleExtensionMenuBar(extension)}
+        />
+      </SettingsRow>
+    </SettingsCard>
+  {/if}
 
   {#if showCommands}
     <section class="commands-card" style="--ext-cols: 1fr 112px 112px 32px;">

@@ -1471,8 +1471,10 @@ impl SearchState {
             subtitle: Option<String>,
             keywords: Vec<String>,
             frecency: f32,
+            is_ext_prefix_match: bool,
         }
 
+        let trimmed_query = query.trim();
         // "Extension name + command words": commands of the named extension are
         // also ranked by the words alone, so `color picker pick` puts Pick Color
         // where `pick` would.
@@ -1481,7 +1483,7 @@ impl SearchState {
                 .extension_names
                 .read()
                 .map_err(|_| SearchError::LockError)?;
-            extension_name::split_extension_query(query.trim(), &names)
+            extension_name::split_extension_query(trimmed_query, &names)
         };
 
         let classify_inputs: Vec<ClassifyInput> = {
@@ -1502,12 +1504,17 @@ impl SearchState {
                         .map(|item| frecency_score(item.usage_count(), item.last_used_at()))
                         .unwrap_or(0.0);
 
+                    let mut is_ext_prefix_match = false;
                     let (subtitle, keywords) = match item_by_id.get(r.object_id.as_str()) {
                         Some(SearchableItem::Command(cmd)) => {
                             // The extension's display name lets a command found
                             // only through it land in the keyword tier.
+                            let ext_name = extension_names.get(&cmd.extension);
+                            is_ext_prefix_match = ext_name.is_some_and(|name| {
+                                extension_name::is_prefix_match(name, trimmed_query)
+                            });
                             let mut keywords = vec![cmd.trigger.clone()];
-                            keywords.extend(extension_names.get(&cmd.extension).cloned());
+                            keywords.extend(ext_name.cloned());
                             (cmd.subtitle.clone(), keywords)
                         }
                         Some(item @ SearchableItem::Application(app)) => {
@@ -1529,6 +1536,7 @@ impl SearchState {
                         subtitle,
                         keywords,
                         frecency,
+                        is_ext_prefix_match,
                     }
                 })
                 .collect()
@@ -1550,7 +1558,7 @@ impl SearchState {
                 ci.frecency,
                 false,
             );
-            let key = match &split {
+            let mut key = match &split {
                 Some(split)
                     if ci
                         .result
@@ -1575,6 +1583,10 @@ impl SearchState {
                 }
                 _ => key,
             };
+            if ci.is_ext_prefix_match && key.tier == ranker::Tier::SubtitleOrKeyword {
+                key.tier = ranker::Tier::TitleFuzzy;
+                key.fuzzy_score = i64::MAX / 2;
+            }
             // Normalize score for display/browser-fallback compatibility.
             ci.result.score = (ci.result.score / skim_max).min(1.0);
             ci.result.tier = key.tier as u8;

@@ -174,6 +174,7 @@ export class ExtensionStateManager {
           aiProviders: manifest.aiProviders ?? [],
           webReaders: manifest.webReaders ?? [],
           fileSearchProviders: manifest.fileSearchProviders ?? [],
+          menuBarCommands: record.menuBarCommands ?? [],
         });
       }
       // Ordering (built-in first, then alphabetical) is computed by Rust's

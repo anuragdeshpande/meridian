@@ -2,7 +2,7 @@ use crate::error::AppError;
 use crate::extensions::dynamic_commands::validation::MAX_ARGUMENTS_PER_COMMAND;
 use crate::extensions::{
     BackgroundSpec, CommandArgument, CommandArgumentType, DropdownOption, ExtensionCommand,
-    ExtensionManifest, PreferenceDeclaration, PreferenceType, ScheduleDeclaration,
+    ExtensionManifest, PreferenceDeclaration, PreferenceType,
 };
 use crate::icons::ManifestIcon;
 use serde::{Deserialize, Serialize};
@@ -117,10 +117,31 @@ pub struct RaycastExtensionMeta {
     pub source_dir: String,
     pub original_name: String,
     pub owner_or_author: String,
+    #[serde(default)]
     pub command_modes: HashMap<String, String>,
     pub command_intervals: HashMap<String, u64>,
     pub preference_key_map: HashMap<String, String>,
     pub argument_key_map: HashMap<String, String>,
+}
+
+/// Reads sorted command names declared as `mode: "menu-bar"` from `raycast-meta.json`
+/// inside `ext_dir`. Returns an empty list if the metadata is absent or unreadable.
+pub fn read_raycast_menu_bar_commands(ext_dir: &Path) -> Vec<String> {
+    let meta_path = ext_dir.join(RAYCAST_META_FILENAME);
+    let Ok(raw) = std::fs::read_to_string(meta_path) else {
+        return Vec::new();
+    };
+    let Ok(meta) = serde_json::from_str::<RaycastExtensionMeta>(&raw) else {
+        return Vec::new();
+    };
+    let mut cmds: Vec<String> = meta
+        .command_modes
+        .into_iter()
+        .filter(|(_, mode)| mode == "menu-bar")
+        .map(|(name, _)| name)
+        .collect();
+    cmds.sort();
+    cmds
 }
 
 pub fn sanitize_id_segment(raw: &str) -> String {
@@ -488,11 +509,7 @@ pub fn translate_raycast_package(
                 if let Some(secs) = sched {
                     command_intervals.insert(cmd.name.clone(), secs);
                 }
-                (
-                    "background".to_string(),
-                    None,
-                    sched.map(|interval_seconds| ScheduleDeclaration { interval_seconds }),
-                )
+                ("background".to_string(), None, None)
             }
             _ => ("view".to_string(), Some(cmd.name.clone()), None),
         };
@@ -699,6 +716,12 @@ mod tests {
         let search_args = manifest.commands[0].arguments.as_ref().unwrap();
         assert_eq!(search_args.len(), 3);
         assert_eq!(search_args[0].name, "req1");
+        std::fs::write(
+            tmp.path().join(RAYCAST_META_FILENAME),
+            serde_json::to_string(&meta).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(read_raycast_menu_bar_commands(tmp.path()), vec!["tray"]);
     }
 
     #[test]

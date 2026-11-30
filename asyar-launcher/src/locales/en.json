@@ -347,6 +347,8 @@
       "table_alias": "Alias",
       "table_hotkey": "Hotkey",
       "table_enabled": "Enabled",
+      "menu_bar_toggle": "Show in menu bar",
+      "menu_bar_toggle_description": "Allow this extension to display items in the macOS menu bar",
       "update_all": "Update All",
       "updating": "Updating…",
       "loading_extensions": "Loading extensions…",

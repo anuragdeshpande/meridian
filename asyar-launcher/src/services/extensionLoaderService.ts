@@ -14,6 +14,7 @@ export interface LoadedExtensionModule {
   manifest: ExtensionManifest | null;
   isBuiltIn: boolean; // Flag to distinguish built-in extensions
   runtimeKind?: 'native' | 'raycast';
+  menuBarCommands?: string[];
 }
 
 class ExtensionLoaderService {
@@ -144,6 +145,7 @@ class ExtensionLoaderService {
         manifest: record.manifest,
         isBuiltIn: false,
         runtimeKind: record.runtimeKind ?? 'native',
+        menuBarCommands: record.menuBarCommands ?? [],
       });
       logService.debug(`Registered installed extension: ${record.manifest.id} from ${record.path}`);
     }

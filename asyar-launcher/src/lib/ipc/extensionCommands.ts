@@ -74,6 +74,13 @@ export async function setExtensionEnabled(extensionId: string, enabled: boolean)
   return invokeSafeVoid('set_extension_enabled', { extensionId, enabled });
 }
 
+export async function setExtensionMenuBarEnabled(
+  extensionId: string,
+  enabled: boolean,
+): Promise<boolean> {
+  return invokeSafeVoid('set_extension_menu_bar_enabled', { extensionId, enabled });
+}
+
 export async function getExtension(extensionId: string): Promise<ExtensionRecord> {
   return invokeSafe<ExtensionRecord>('get_extension', { extensionId });
 }

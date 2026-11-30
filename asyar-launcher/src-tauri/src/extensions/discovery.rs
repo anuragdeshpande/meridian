@@ -734,6 +734,7 @@ pub fn get_builtin_records() -> Vec<ExtensionRecord> {
                             path: format!("builtin://{}", id),
                             compatibility: CompatibilityStatus::Compatible,
                             runtime_kind: super::ExtensionRuntimeKind::Native,
+                            menu_bar_commands: Vec::new(),
                         });
                     }
                     Err(e) => {
@@ -893,6 +894,11 @@ pub fn scan_extensions_dir(dir: &Path, is_built_in: bool) -> Vec<ExtensionRecord
                 } else {
                     super::ExtensionRuntimeKind::Native
                 };
+                let menu_bar_commands = if runtime_kind == super::ExtensionRuntimeKind::Raycast {
+                    crate::raycast_extensions::manifest::read_raycast_menu_bar_commands(&path)
+                } else {
+                    Vec::new()
+                };
 
                 records.push(ExtensionRecord {
                     first_view_component: manifest.first_view_component().map(String::from),
@@ -907,6 +913,7 @@ pub fn scan_extensions_dir(dir: &Path, is_built_in: bool) -> Vec<ExtensionRecord
                         validate_compatibility(&manifest)
                     },
                     runtime_kind,
+                    menu_bar_commands,
                 });
                 info!("Discovered extension: {} at {:?}", dir_name, path);
             }

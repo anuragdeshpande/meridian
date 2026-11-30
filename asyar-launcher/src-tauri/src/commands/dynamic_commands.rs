@@ -370,6 +370,7 @@ mod tests {
                 compatibility: CompatibilityStatus::Compatible,
                 first_view_component: None,
                 runtime_kind: crate::extensions::ExtensionRuntimeKind::Native,
+                menu_bar_commands: Vec::new(),
             },
         );
         registry

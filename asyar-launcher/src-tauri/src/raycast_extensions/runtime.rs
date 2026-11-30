@@ -65,10 +65,11 @@ struct VNode {
 
 struct SessionEntry {
     extension_id: String,
+    command_name: String,
     done_tx: Option<oneshot::Sender<Result<(), String>>>,
 }
 
-type TrayCallbackMap = HashMap<String, (String, HashMap<String, String>)>;
+type TrayCallbackMap = HashMap<(String, String), (String, HashMap<String, String>)>;
 
 pub struct RaycastRuntimeState {
     stdin: AsyncMutex<Option<ChildStdin>>,
@@ -315,13 +316,12 @@ impl RaycastRuntimeState {
                     .and_then(|v| v.as_str())
                     .unwrap_or("")
                     .to_string();
-                let ext_id = self
-                    .sessions
-                    .lock()
-                    .ok()
-                    .and_then(|s| s.get(&sid).map(|e| e.extension_id.clone()));
-                if let Some(ext_id) = ext_id {
-                    self.apply_menubar_update(app, &ext_id, &sid, msg.get("tree"));
+                let session_info = self.sessions.lock().ok().and_then(|s| {
+                    s.get(&sid)
+                        .map(|e| (e.extension_id.clone(), e.command_name.clone()))
+                });
+                if let Some((ext_id, cmd_name)) = session_info {
+                    self.apply_menubar_update(app, &ext_id, &cmd_name, &sid, msg.get("tree"));
                 }
             }
             "rpcCall" => {
@@ -378,9 +378,13 @@ impl RaycastRuntimeState {
         &self,
         app: &AppHandle,
         extension_id: &str,
+        command_name: &str,
         session_id: &str,
         tree_val: Option<&Value>,
     ) {
+        if !crate::extension_tray::is_extension_menu_bar_enabled(app, extension_id) {
+            return;
+        }
         let Some(tree_val) = tree_val else {
             return;
         };
@@ -391,11 +395,57 @@ impl RaycastRuntimeState {
             return;
         };
 
+        let (ext_path, ext_name, fallback_icon) = app
+            .try_state::<ExtensionRegistryState>()
+            .and_then(|registry| {
+                registry.extensions.lock().ok().map(|reg| {
+                    reg.get(extension_id).map(|rec| {
+                        let cmd_icon = rec
+                            .manifest
+                            .commands
+                            .iter()
+                            .find(|c| c.id == command_name)
+                            .and_then(|c| manifest_icon_str(c.icon.as_ref()))
+                            .map(str::to_string);
+                        let ext_icon =
+                            manifest_icon_str(rec.manifest.icon.as_ref()).map(str::to_string);
+                        (
+                            PathBuf::from(&rec.path),
+                            rec.manifest.name.clone(),
+                            cmd_icon.or(ext_icon),
+                        )
+                    })
+                })
+            })
+            .flatten()
+            .unwrap_or_else(|| (PathBuf::new(), extension_id.to_string(), None));
+
+        let resolved_icon_path = if ext_path.as_os_str().is_empty() {
+            None
+        } else {
+            resolve_raycast_menubar_icon(
+                extension_id,
+                &ext_path,
+                mb_node.props.get("icon"),
+                fallback_icon.as_deref(),
+            )
+        };
+
         let mut cb_map = HashMap::new();
-        let item = vnode_to_status_bar_item(extension_id, mb_node, &mut cb_map);
+        let item = vnode_to_status_bar_item(
+            extension_id,
+            command_name,
+            &ext_name,
+            resolved_icon_path,
+            mb_node,
+            &mut cb_map,
+        );
 
         if let Ok(mut tray_cbs) = self.tray_callbacks.lock() {
-            tray_cbs.insert(extension_id.to_string(), (session_id.to_string(), cb_map));
+            tray_cbs.insert(
+                (extension_id.to_string(), item.id.clone()),
+                (session_id.to_string(), cb_map),
+            );
         }
 
         if let Some(tray_mgr) = app.try_state::<ExtensionTrayManager>() {
@@ -438,6 +488,21 @@ impl RaycastRuntimeState {
             .or_else(|| meta.command_modes.get(&req.command_name).cloned())
             .unwrap_or_else(|| "view".to_string());
 
+        if mode == "menu-bar"
+            && !crate::extension_tray::is_extension_menu_bar_enabled(app, &req.extension_id)
+        {
+            if req.launch_type.as_deref() == Some("background") {
+                return Ok(RaycastLaunchResponse {
+                    session_id: format!("rc_mb_{}_{}", req.extension_id, req.command_name),
+                    mode,
+                });
+            }
+            return Err(AppError::Validation(format!(
+                "Menu bar items are disabled for '{}'. Enable \"Show in menu bar\" in Settings → Extensions.",
+                ext_name
+            )));
+        }
+
         let entry_path = ext_path.join(format!("{}.js", req.command_name));
         if !entry_path.is_file() {
             return Err(AppError::NotFound(format!(
@@ -473,6 +538,7 @@ impl RaycastRuntimeState {
                 session_id.clone(),
                 SessionEntry {
                     extension_id: req.extension_id.clone(),
+                    command_name: req.command_name.clone(),
                     done_tx,
                 },
             );
@@ -587,7 +653,30 @@ impl RaycastRuntimeState {
             let _ = self.stop_session(app, &sid).await;
         }
         if let Ok(mut cbs) = self.tray_callbacks.lock() {
-            cbs.remove(extension_id);
+            cbs.retain(|(ext, _), _| ext != extension_id);
+        }
+    }
+
+    pub async fn stop_menubar_sessions_for_extension(
+        self: &Arc<Self>,
+        app: &AppHandle,
+        extension_id: &str,
+    ) {
+        let ids: Vec<String> = self
+            .sessions
+            .lock()
+            .map(|m| {
+                m.iter()
+                    .filter(|(sid, e)| e.extension_id == extension_id && sid.starts_with("rc_mb_"))
+                    .map(|(k, _)| k.clone())
+                    .collect()
+            })
+            .unwrap_or_default();
+        for sid in ids {
+            let _ = self.stop_session(app, &sid).await;
+        }
+        if let Ok(mut cbs) = self.tray_callbacks.lock() {
+            cbs.retain(|(ext, _), _| ext != extension_id);
         }
     }
 }
@@ -599,10 +688,16 @@ pub fn handle_tray_click(app: &AppHandle, extension_id: &str, item_path: &[Strin
         return;
     };
     let leaf_id = item_path.last().map(String::as_str).unwrap_or("");
+    let top_id = item_path.first().map(String::as_str).unwrap_or("");
     let target = runtime.tray_callbacks.lock().ok().and_then(|map| {
-        let (sid, cbs) = map.get(extension_id)?;
-        let cb_id = cbs.get(leaf_id)?;
-        Some((sid.clone(), cb_id.clone()))
+        if let Some((sid, cbs)) = map.get(&(extension_id.to_string(), top_id.to_string())) {
+            if let Some(cb_id) = cbs.get(leaf_id) {
+                return Some((sid.clone(), cb_id.clone()));
+            }
+        }
+        map.iter()
+            .filter(|((ext, _), _)| ext == extension_id)
+            .find_map(|(_, (sid, cbs))| cbs.get(leaf_id).map(|cb_id| (sid.clone(), cb_id.clone())))
     });
     if let Some((sid, cb_id)) = target {
         let rt = Arc::clone(&runtime);
@@ -756,8 +851,133 @@ fn convert_menubar_children(
     items
 }
 
+fn manifest_icon_str(icon: Option<&crate::icons::ManifestIcon>) -> Option<&str> {
+    match icon {
+        Some(crate::icons::ManifestIcon::Short(s)) => Some(s.as_str()),
+        Some(crate::icons::ManifestIcon::Image { dark, source, .. }) => {
+            dark.as_deref().or(Some(source.as_str()))
+        }
+        _ => None,
+    }
+}
+
+fn sanitize_tray_item_id(command_name: &str) -> String {
+    let cleaned: String = command_name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    if cleaned.is_empty() {
+        "menubar".to_string()
+    } else {
+        cleaned
+    }
+}
+
+fn is_supported_tray_raster(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|ext| {
+            matches!(
+                ext.to_ascii_lowercase().as_str(),
+                "png" | "jpg" | "jpeg" | "webp" | "ico" | "gif" | "bmp"
+            )
+        })
+}
+
+fn extract_vnode_icon_candidate(val: Option<&Value>) -> Option<String> {
+    match val? {
+        Value::String(s) => {
+            let trimmed = s.trim();
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed.to_string())
+            }
+        }
+        Value::Object(map) => match map.get("source")? {
+            Value::String(s) => {
+                let trimmed = s.trim();
+                if trimmed.is_empty() {
+                    None
+                } else {
+                    Some(trimmed.to_string())
+                }
+            }
+            Value::Object(themes) => themes
+                .get("dark")
+                .or_else(|| themes.get("light"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn resolve_candidate_against_ext(extension_id: &str, ext_path: &Path, raw: &str) -> Option<String> {
+    let candidate = raw.trim();
+    if candidate.is_empty() {
+        return None;
+    }
+    if candidate.starts_with("data:image/png;base64,") {
+        return Some(candidate.to_string());
+    }
+    if candidate.starts_with("http://") || candidate.starts_with("https://") {
+        return None;
+    }
+
+    let direct_path = Path::new(candidate);
+    if direct_path.is_absolute() {
+        if direct_path.is_file() && is_supported_tray_raster(direct_path) {
+            return Some(direct_path.to_string_lossy().to_string());
+        }
+        return None;
+    }
+
+    let trimmed = candidate.trim_start_matches("./");
+    let candidates = [format!("assets/{trimmed}"), trimmed.to_string()];
+    for rel in candidates {
+        let full = ext_path.join(&rel);
+        if full.is_file() && is_supported_tray_raster(&full) {
+            return Some(format!(
+                "asyar-extension://{extension_id}/{}",
+                rel.replace('\\', "/")
+            ));
+        }
+    }
+    None
+}
+
+fn resolve_raycast_menubar_icon(
+    extension_id: &str,
+    ext_path: &Path,
+    mb_icon: Option<&Value>,
+    manifest_icon: Option<&str>,
+) -> Option<String> {
+    if let Some(candidate) = extract_vnode_icon_candidate(mb_icon) {
+        if let Some(resolved) = resolve_candidate_against_ext(extension_id, ext_path, &candidate) {
+            return Some(resolved);
+        }
+    }
+    if let Some(fallback) = manifest_icon {
+        return resolve_candidate_against_ext(extension_id, ext_path, fallback);
+    }
+    None
+}
+
 fn vnode_to_status_bar_item(
     extension_id: &str,
+    command_name: &str,
+    ext_name: &str,
+    icon_path: Option<String>,
     mb: &VNode,
     cb_map: &mut HashMap<String, String>,
 ) -> StatusBarItem {
@@ -771,16 +991,23 @@ fn vnode_to_status_bar_item(
         .props
         .get("tooltip")
         .and_then(|v| v.as_str())
-        .unwrap_or("")
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(ext_name)
         .to_string();
 
     let children = convert_menubar_children(&mb.children, 2, cb_map);
+    let fallback_emoji = if icon_path.is_some() || title.is_some() {
+        None
+    } else {
+        Some("⚡".to_string())
+    };
 
     StatusBarItem {
-        id: "menubar".to_string(),
+        id: sanitize_tray_item_id(command_name),
         extension_id: Some(extension_id.to_string()),
-        icon: Some("⚡".to_string()),
-        icon_path: None,
+        icon: fallback_emoji,
+        icon_path,
         title,
         text: tooltip,
         checked: None,
@@ -1027,5 +1254,76 @@ mod tests {
         assert!(!state.has_pending_oauth());
         assert!(!state.resolve_oauth_callback(None, "code-late"));
         assert!(rx2.try_recv().is_err());
+    }
+
+    #[test]
+    fn resolves_raycast_menubar_icons_and_status_bar_item_fields() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let assets = tmp.path().join("assets");
+        std::fs::create_dir_all(&assets).unwrap();
+        std::fs::write(assets.join("todoist.png"), b"png").unwrap();
+        std::fs::write(assets.join("custom-dark.png"), b"png").unwrap();
+
+        // Direct asset filename
+        let resolved_direct = resolve_raycast_menubar_icon(
+            "raycast.doist.todoist",
+            tmp.path(),
+            Some(&Value::String("todoist.png".into())),
+            Some("assets/todoist.png"),
+        );
+        assert_eq!(
+            resolved_direct.as_deref(),
+            Some("asyar-extension://raycast.doist.todoist/assets/todoist.png")
+        );
+
+        // Theme source object prefers dark
+        let themed = serde_json::json!({
+            "source": { "dark": "custom-dark.png", "light": "todoist.png" }
+        });
+        let resolved_themed = resolve_raycast_menubar_icon(
+            "raycast.doist.todoist",
+            tmp.path(),
+            Some(&themed),
+            Some("assets/todoist.png"),
+        );
+        assert_eq!(
+            resolved_themed.as_deref(),
+            Some("asyar-extension://raycast.doist.todoist/assets/custom-dark.png")
+        );
+
+        // Built-in Raycast enum / missing icon falls back to manifest.icon
+        let fallback = resolve_raycast_menubar_icon(
+            "raycast.doist.todoist",
+            tmp.path(),
+            Some(&Value::String("check-list-16".into())),
+            Some("assets/todoist.png"),
+        );
+        assert_eq!(
+            fallback.as_deref(),
+            Some("asyar-extension://raycast.doist.todoist/assets/todoist.png")
+        );
+
+        let node = VNode {
+            id: 1,
+            node_type: "MenuBarExtra".into(),
+            props: serde_json::Map::new(),
+            children: vec![],
+        };
+        let mut cb_map = HashMap::new();
+        let item = vnode_to_status_bar_item(
+            "raycast.doist.todoist",
+            "menu-bar",
+            "Todoist",
+            fallback,
+            &node,
+            &mut cb_map,
+        );
+        assert_eq!(item.id, "menu-bar");
+        assert_eq!(
+            item.icon_path.as_deref(),
+            Some("asyar-extension://raycast.doist.todoist/assets/todoist.png")
+        );
+        assert_eq!(item.icon, None);
+        assert_eq!(item.text, "Todoist");
     }
 }

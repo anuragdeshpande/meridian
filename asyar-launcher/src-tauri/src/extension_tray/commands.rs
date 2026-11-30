@@ -6,21 +6,42 @@
 use crate::error::AppError;
 use crate::extension_tray::item::StatusBarItem;
 use crate::extension_tray::manager::ExtensionTrayManager;
-use tauri::State;
+use log::debug;
+use tauri::{AppHandle, State};
 
 #[tauri::command]
 pub fn tray_register_item(
+    app_handle: AppHandle,
     manager: State<'_, ExtensionTrayManager>,
     item: StatusBarItem,
 ) -> Result<(), AppError> {
+    if let Some(ext_id) = item.extension_id.as_deref().filter(|s| !s.is_empty()) {
+        if !crate::extension_tray::is_extension_menu_bar_enabled(&app_handle, ext_id) {
+            debug!(
+                "[extension_tray] blocking tray registration for '{}' (menu bar opt-in disabled)",
+                ext_id
+            );
+            return Ok(());
+        }
+    }
     manager.register_or_update(&item)
 }
 
 #[tauri::command]
 pub fn tray_update_item(
+    app_handle: AppHandle,
     manager: State<'_, ExtensionTrayManager>,
     item: StatusBarItem,
 ) -> Result<(), AppError> {
+    if let Some(ext_id) = item.extension_id.as_deref().filter(|s| !s.is_empty()) {
+        if !crate::extension_tray::is_extension_menu_bar_enabled(&app_handle, ext_id) {
+            debug!(
+                "[extension_tray] blocking tray update for '{}' (menu bar opt-in disabled)",
+                ext_id
+            );
+            return Ok(());
+        }
+    }
     manager.register_or_update(&item)
 }
 

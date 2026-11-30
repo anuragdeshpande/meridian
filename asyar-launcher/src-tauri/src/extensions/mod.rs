@@ -656,6 +656,9 @@ pub struct ExtensionRecord {
     /// Execution runtime kind (`native` for built-ins/Asyar SDK extensions, `raycast` for imported Raycast extensions).
     #[serde(default)]
     pub runtime_kind: ExtensionRuntimeKind,
+    /// Sorted command names declared as `mode: "menu-bar"` (Raycast extensions).
+    #[serde(default)]
+    pub menu_bar_commands: Vec<String>,
 }
 
 /// Central registry holding all discovered extensions
@@ -1597,6 +1600,7 @@ mod tests {
                 compatibility: CompatibilityStatus::Unknown,
                 first_view_component: None,
                 runtime_kind: ExtensionRuntimeKind::Native,
+                menu_bar_commands: Vec::new(),
             },
         );
         assert_eq!(reg.len(), 1);

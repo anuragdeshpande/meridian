@@ -63,12 +63,14 @@ export class ExtensionManager implements IExtensionManager {
   private manifestsById: Map<string, ExtendedManifest> = new Map();
   private extensionModulesById: Map<string, LoadedExtensionModule> = new Map();
   private runtimeKindById: Map<string, 'native' | 'raycast'> = new Map();
+  private menuBarCommandsById: Map<string, string[]> = new Map();
   private initialized = false;
   private reloadInFlight: Promise<void> | null = null;
   private stagingLoad: {
     manifests: Map<string, ExtendedManifest>;
     modules: Map<string, LoadedExtensionModule>;
     runtimeKinds: Map<string, 'native' | 'raycast'>;
+    menuBarCommands: Map<string, string[]>;
     commands: { cmd: ExtensionCommand; manifest: ExtensionManifest; isBuiltIn: boolean }[];
   } | null = null;
   private eventSubscriptions = new ExtensionEventSubscriptions();
@@ -143,8 +145,12 @@ export class ExtensionManager implements IExtensionManager {
       (cmd, manifest, isBuiltIn) => {
         (this.stagingLoad?.commands ?? this.allLoadedCommands).push({ cmd, manifest, isBuiltIn });
       },
-      (id, kind) => {
+      (id, kind, menuBarCommands) => {
         (this.stagingLoad?.runtimeKinds ?? this.runtimeKindById).set(id, kind);
+        (this.stagingLoad?.menuBarCommands ?? this.menuBarCommandsById).set(
+          id,
+          menuBarCommands ?? [],
+        );
       },
     );
 
@@ -237,10 +243,16 @@ export class ExtensionManager implements IExtensionManager {
             });
 
           void this.syncWalkthroughTasks();
-          void import('../raycast/raycastExtensionService.svelte').then(
-            ({ raycastExtensionService }) =>
-              raycastExtensionService.startMenuBarCommands(this._extensionRecords),
-          );
+          const menuBarEnabled = settingsService.getSettings().extensions?.menuBarEnabled ?? {};
+          if (Object.values(menuBarEnabled).some(Boolean)) {
+            void import('../raycast/raycastExtensionService.svelte').then(
+              ({ raycastExtensionService }) =>
+                raycastExtensionService.startOptedInMenuBarCommands(
+                  this._extensionRecords,
+                  menuBarEnabled,
+                ),
+            );
+          }
         },
         { timeout: 1500 },
       );
@@ -545,6 +557,7 @@ export class ExtensionManager implements IExtensionManager {
       manifests: new Map<string, ExtendedManifest>(),
       modules: new Map<string, LoadedExtensionModule>(),
       runtimeKinds: new Map<string, 'native' | 'raycast'>(),
+      menuBarCommands: new Map<string, string[]>(),
       commands: [] as { cmd: ExtensionCommand; manifest: ExtensionManifest; isBuiltIn: boolean }[],
     };
     this.stagingLoad = staging;
@@ -578,6 +591,10 @@ export class ExtensionManager implements IExtensionManager {
     this.runtimeKindById.clear();
     for (const [id, kind] of staging.runtimeKinds) {
       this.runtimeKindById.set(id, kind);
+    }
+    this.menuBarCommandsById.clear();
+    for (const [id, cmds] of staging.menuBarCommands) {
+      this.menuBarCommandsById.set(id, cmds);
     }
     this.allLoadedCommands.splice(0, this.allLoadedCommands.length, ...staging.commands);
 
@@ -849,6 +866,7 @@ export class ExtensionManager implements IExtensionManager {
       enabled: this.isExtensionEnabled(m.id),
       path: m.id, // Using id as the path for record identification
       runtimeKind: this.runtimeKindById.get(m.id) ?? 'native',
+      menuBarCommands: this.menuBarCommandsById.get(m.id) ?? [],
     }));
     this._extensionRecords = records;
   }

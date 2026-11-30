@@ -184,6 +184,9 @@ pub fn start_all_tasks(
         if !record.enabled {
             continue;
         }
+        if record.runtime_kind == crate::extensions::ExtensionRuntimeKind::Raycast {
+            continue;
+        }
         if record.compatibility != crate::extensions::CompatibilityStatus::Compatible {
             continue;
         }
@@ -223,6 +226,9 @@ pub fn start_tasks_for_extension(
 
     if let Some(record) = reg.get(extension_id) {
         if !record.enabled {
+            return Ok(());
+        }
+        if record.runtime_kind == crate::extensions::ExtensionRuntimeKind::Raycast {
             return Ok(());
         }
         if record.compatibility != crate::extensions::CompatibilityStatus::Compatible {
@@ -293,6 +299,9 @@ pub fn get_scheduled_task_info(
     let mut infos = Vec::new();
 
     for (ext_id, record) in reg.iter() {
+        if record.runtime_kind == crate::extensions::ExtensionRuntimeKind::Raycast {
+            continue;
+        }
         for cmd in &record.manifest.commands {
             if let Some(ref schedule) = cmd.schedule {
                 let task_key = format!("{}::{}", ext_id, cmd.id);

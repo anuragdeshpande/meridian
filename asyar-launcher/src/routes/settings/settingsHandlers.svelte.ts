@@ -16,6 +16,7 @@ import { permissionConsentService } from '../../services/extension/permissionCon
 import type { AppSettings, PopToRootDelay } from '../../services/settings/types/AppSettingsType';
 import type { EscapeBehavior } from '../../lib/keyboard/escapeBehavior';
 import { logService } from '../../services/log/logService';
+import { setExtensionMenuBarEnabled } from '../../lib/ipc/commands';
 import { initVerboseLoggingSync } from '../../services/log/verboseLoggingSync.svelte';
 import { agentService } from '../../built-in-features/agents/agentService.svelte';
 import type { CompatibilityStatus } from '../../types/CompatibilityStatus';
@@ -50,6 +51,7 @@ export interface ExtensionItem {
   webSearchEngines?: ManifestWebSearchEngine[];
   aiProviders?: ManifestAiProvider[];
   webReaders?: ManifestWebReader[];
+  menuBarCommands?: string[];
 }
 
 // Initialize with default settings first
@@ -85,6 +87,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     enabled: {},
     autoUpdate: true,
     raycastDeeplinkEnabled: false,
+    menuBarEnabled: {},
   },
   onboarding: {
     completed: false,
@@ -469,6 +472,45 @@ export class SettingsHandler {
       }, 3000);
     } finally {
       this.togglingExtensions.delete(key);
+    }
+  }
+
+  async toggleExtensionMenuBar(extension: ExtensionItem) {
+    const extId = extension.id;
+    if (!extId) return;
+    const currentExtensions = this.settings.extensions ?? DEFAULT_SETTINGS.extensions;
+    const currentMap = currentExtensions.menuBarEnabled ?? {};
+    const nextEnabled = currentMap[extId] !== true;
+    const nextMap = { ...currentMap, [extId]: nextEnabled };
+    try {
+      const saved = await settingsService.updateSettings('extensions', {
+        ...currentExtensions,
+        menuBarEnabled: nextMap,
+      });
+      if (!saved) {
+        throw new Error('Failed to persist menu bar preference');
+      }
+      const applied = await setExtensionMenuBarEnabled(extId, nextEnabled);
+      if (!applied) {
+        await settingsService.updateSettings('extensions', {
+          ...currentExtensions,
+          menuBarEnabled: currentMap,
+        });
+        throw new Error('Failed to apply menu bar preference');
+      }
+      this.saveMessage = 'Extension settings updated.';
+      this.saveError = false;
+      setTimeout(() => {
+        this.saveMessage = '';
+      }, 3000);
+    } catch (error) {
+      logService.error(`Failed to toggle menu bar for ${extension.title}: ${error}`);
+      this.saveMessage = 'Failed to update extension settings.';
+      this.saveError = true;
+      setTimeout(() => {
+        this.saveMessage = '';
+        this.saveError = false;
+      }, 3000);
     }
   }
 

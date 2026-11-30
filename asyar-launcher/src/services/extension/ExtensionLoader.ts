@@ -71,7 +71,11 @@ export class ExtensionLoader {
       manifest: ExtensionManifest,
       isBuiltIn: boolean,
     ) => void,
-    private readonly onRuntimeKindRegistered?: (id: string, kind: 'native' | 'raycast') => void,
+    private readonly onRuntimeKindRegistered?: (
+      id: string,
+      kind: 'native' | 'raycast',
+      menuBarCommands?: string[],
+    ) => void,
   ) {}
 
   private resolveExtensionInstance(module: LoadedExtensionModule): Extension {
@@ -107,7 +111,7 @@ export class ExtensionLoader {
       // Process the loaded extensions provided by the service
       for (const [
         loaderId,
-        { module, manifest, isBuiltIn, runtimeKind },
+        { module, manifest, isBuiltIn, runtimeKind, menuBarCommands },
       ] of loadedExtensionsMap.entries()) {
         // Ensure manifest is not null before proceeding
         if (!manifest || !manifest.id) {
@@ -120,7 +124,7 @@ export class ExtensionLoader {
         const extensionId = manifest.id;
         const kind = runtimeKind ?? 'native';
         this.runtimeKindById.set(extensionId, kind);
-        this.onRuntimeKindRegistered?.(extensionId, kind);
+        this.onRuntimeKindRegistered?.(extensionId, kind, menuBarCommands ?? []);
 
         // Extension is loaded and enabled (filtered by service), proceed with registration
         performanceService.trackExtensionLoadStart(extensionId);
@@ -300,7 +304,6 @@ export class ExtensionLoader {
                       manifest.id,
                       cmd.id,
                       unwrapRaycastArgs(args),
-                      cmd.schedule ? 'menu-bar' : 'no-view',
                     );
                     return { type: 'no-view' };
                   },

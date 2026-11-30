@@ -258,7 +258,7 @@ class RaycastExtensionServiceClass {
     extensionId: string,
     commandName: string,
     args?: Record<string, unknown>,
-    mode: 'no-view' | 'menu-bar' = 'no-view',
+    mode?: 'no-view' | 'menu-bar',
   ): Promise<void> {
     await this.ensureListeners();
     const appearance = detectAppearance();
@@ -272,24 +272,27 @@ class RaycastExtensionServiceClass {
     });
   }
 
-  async startMenuBarCommands(records: ExtensionRecord[]): Promise<void> {
+  async startOptedInMenuBarCommands(
+    records: ExtensionRecord[],
+    menuBarEnabled: Record<string, boolean>,
+  ): Promise<void> {
     await this.ensureListeners();
     for (const rec of records) {
       if (!rec.enabled || rec.runtimeKind !== 'raycast') continue;
-      for (const cmd of rec.manifest.commands) {
-        if (cmd.mode === 'background' && cmd.schedule) {
-          try {
-            await raycastLaunchCommand({
-              extensionId: rec.manifest.id,
-              commandName: cmd.id,
-              commandMode: 'menu-bar',
-              launchType: 'background',
-            });
-          } catch (err) {
-            logService.warn(
-              `[Raycast] failed starting menu-bar command ${rec.manifest.id}/${cmd.id}: ${err}`,
-            );
-          }
+      if (menuBarEnabled[rec.manifest.id] !== true) continue;
+      const menuBarCommands = rec.menuBarCommands ?? [];
+      for (const commandName of menuBarCommands) {
+        try {
+          await raycastLaunchCommand({
+            extensionId: rec.manifest.id,
+            commandName,
+            commandMode: 'menu-bar',
+            launchType: 'background',
+          });
+        } catch (err) {
+          logService.warn(
+            `[Raycast] failed starting menu-bar command ${rec.manifest.id}/${commandName}: ${err}`,
+          );
         }
       }
     }

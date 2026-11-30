@@ -347,6 +347,8 @@
       "table_alias": "別名",
       "table_hotkey": "快速鍵",
       "table_enabled": "已啟用",
+      "menu_bar_toggle": "在選單列顯示",
+      "menu_bar_toggle_description": "允許此擴充套件在選單列中顯示項目",
       "update_all": "全部更新",
       "updating": "更新中……",
       "loading_extensions": "正在載入擴充套件……",

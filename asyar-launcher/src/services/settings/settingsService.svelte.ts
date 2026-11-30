@@ -55,6 +55,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     enabled: {},
     autoUpdate: true,
     raycastDeeplinkEnabled: false,
+    menuBarEnabled: {},
   },
   onboarding: {
     completed: false,
@@ -427,9 +428,15 @@ class SettingsService implements ISettingsService {
           ...typedStored?.appearance,
         },
         extensions: {
+          ...DEFAULT_SETTINGS.extensions,
+          ...typedStored?.extensions,
           enabled: {
             ...DEFAULT_SETTINGS.extensions.enabled,
             ...typedStored?.extensions?.enabled,
+          },
+          menuBarEnabled: {
+            ...DEFAULT_SETTINGS.extensions.menuBarEnabled,
+            ...typedStored?.extensions?.menuBarEnabled,
           },
         },
         onboarding: { ...DEFAULT_SETTINGS.onboarding, ...typedStored?.onboarding },

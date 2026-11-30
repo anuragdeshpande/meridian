@@ -10,4 +10,5 @@ export interface ExtensionRecord {
   compatibility?: CompatibilityStatus;
   firstViewComponent?: string | null;
   runtimeKind?: 'native' | 'raycast';
+  menuBarCommands?: string[];
 }

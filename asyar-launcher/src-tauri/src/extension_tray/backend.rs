@@ -201,6 +201,10 @@ impl TrayBackend for TauriTrayBackend {
         builder
             .build(&self.app)
             .map_err(|e| AppError::Platform(format!("Failed to build tray icon: {e}")))?;
+        info!(
+            "[extension_tray] created tray icon '{}' for ext='{}' has_image={}",
+            tray_id, key.0, has_image
+        );
         self.last_items
             .lock()
             .map_err(|_| AppError::Lock)?
@@ -261,6 +265,10 @@ impl TrayBackend for TauriTrayBackend {
             router.has_menu.remove(&tray_id);
         }
         self.app.remove_tray_by_id(&tray_id);
+        info!(
+            "[extension_tray] destroyed tray icon '{}' for ext='{}'",
+            tray_id, key.0
+        );
         Ok(())
     }
 }
@@ -344,8 +352,8 @@ fn resolve_icon_image(
     let spec = item.icon_path.as_ref().filter(|s| !s.is_empty())?;
     match icon_mod::parse_spec(spec) {
         Ok(IconSpec::Absolute(path)) => load_icon_from_path(&path),
-        Ok(IconSpec::Data { bytes }) => match Image::from_bytes(&bytes) {
-            Ok(img) => Some(img.to_owned()),
+        Ok(IconSpec::Data { bytes }) => match decode_tray_image_bytes(&bytes) {
+            Ok(img) => Some(img),
             Err(e) => {
                 warn!(
                     "[extension_tray] failed to decode data: icon on item '{}': {e}",
@@ -381,12 +389,40 @@ fn resolve_icon_image(
     }
 }
 
+const MAX_TRAY_ICON_DIM: u32 = if cfg!(target_os = "macos") { 36 } else { 48 };
+
+fn decode_tray_image_bytes(bytes: &[u8]) -> Result<Image<'static>, String> {
+    let img = image::load_from_memory(bytes).map_err(|e| format!("Failed to decode image: {e}"))?;
+    let resized = if img.width() > MAX_TRAY_ICON_DIM || img.height() > MAX_TRAY_ICON_DIM {
+        img.resize(
+            MAX_TRAY_ICON_DIM,
+            MAX_TRAY_ICON_DIM,
+            image::imageops::FilterType::Lanczos3,
+        )
+    } else {
+        img
+    };
+    let rgba = resized.into_rgba8();
+    let (width, height) = rgba.dimensions();
+    Ok(Image::new_owned(rgba.into_raw(), width, height))
+}
+
 fn load_icon_from_path(path: &std::path::Path) -> Option<Image<'static>> {
-    match Image::from_path(path) {
+    let bytes = match std::fs::read(path) {
+        Ok(b) => b,
+        Err(e) => {
+            warn!(
+                "[extension_tray] failed to read icon from {}: {e}",
+                path.display()
+            );
+            return None;
+        }
+    };
+    match decode_tray_image_bytes(&bytes) {
         Ok(img) => Some(img),
         Err(e) => {
             warn!(
-                "[extension_tray] failed to load icon from {}: {e}",
+                "[extension_tray] failed to decode icon from {}: {e}",
                 path.display()
             );
             None
@@ -642,5 +678,27 @@ mod tests {
     fn format_label_uses_text_only_when_no_icon() {
         let item = StatusBarItem::leaf("x", "Focus");
         assert_eq!(format_label(&item), "Focus");
+    }
+
+    fn encode_png(width: u32, height: u32) -> Vec<u8> {
+        let mut buf = std::io::Cursor::new(Vec::new());
+        let img = image::RgbaImage::from_pixel(width, height, image::Rgba([255, 0, 0, 255]));
+        image::DynamicImage::ImageRgba8(img)
+            .write_to(&mut buf, image::ImageFormat::Png)
+            .unwrap();
+        buf.into_inner()
+    }
+
+    #[test]
+    fn decode_tray_image_bytes_downscales_oversized_png_and_preserves_small_png() {
+        let large_bytes = encode_png(256, 256);
+        let decoded_large = decode_tray_image_bytes(&large_bytes).unwrap();
+        assert_eq!(decoded_large.width(), MAX_TRAY_ICON_DIM);
+        assert_eq!(decoded_large.height(), MAX_TRAY_ICON_DIM);
+
+        let small_bytes = encode_png(16, 16);
+        let decoded_small = decode_tray_image_bytes(&small_bytes).unwrap();
+        assert_eq!(decoded_small.width(), 16);
+        assert_eq!(decoded_small.height(), 16);
     }
 }

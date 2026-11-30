@@ -51,6 +51,7 @@ export interface AppSettings {
     enabled: Record<string, boolean>;
     autoUpdate?: boolean;
     raycastDeeplinkEnabled?: boolean;
+    menuBarEnabled?: Record<string, boolean>;
   };
   onboarding: {
     completed: boolean;

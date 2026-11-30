@@ -347,6 +347,8 @@
       "table_alias": "Apelido",
       "table_hotkey": "Atalho",
       "table_enabled": "Habilitado",
+      "menu_bar_toggle": "Mostrar na barra de menus",
+      "menu_bar_toggle_description": "Permitir que esta extensão exiba itens na barra de menus",
       "update_all": "Atualizar Tudo",
       "updating": "Atualizando…",
       "loading_extensions": "Carregando extensões…",

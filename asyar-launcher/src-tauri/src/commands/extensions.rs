@@ -168,6 +168,67 @@ pub async fn set_extension_enabled(
     Ok(())
 }
 
+/// Applies a user toggle of "Show in menu bar" for `extension_id` immediately
+/// after the frontend has persisted `settings.extensions.menuBarEnabled`.
+#[tauri::command]
+pub async fn set_extension_menu_bar_enabled(
+    app_handle: AppHandle,
+    registry: tauri::State<'_, ExtensionRegistryState>,
+    tray_mgr: tauri::State<'_, crate::extension_tray::ExtensionTrayManager>,
+    raycast_runtime: tauri::State<
+        '_,
+        std::sync::Arc<crate::raycast_extensions::runtime::RaycastRuntimeState>,
+    >,
+    extension_id: String,
+    enabled: bool,
+) -> Result<(), AppError> {
+    if !enabled {
+        raycast_runtime
+            .inner()
+            .stop_menubar_sessions_for_extension(&app_handle, &extension_id)
+            .await;
+        tray_mgr.remove_all_for_extension(&extension_id)?;
+        return Ok(());
+    }
+
+    let launch_targets: Option<(bool, crate::extensions::ExtensionRuntimeKind, Vec<String>)> = {
+        let reg = registry.extensions.lock().map_err(|_| AppError::Lock)?;
+        reg.get(&extension_id)
+            .map(|rec| (rec.enabled, rec.runtime_kind, rec.menu_bar_commands.clone()))
+    };
+
+    if let Some((true, crate::extensions::ExtensionRuntimeKind::Raycast, menu_bar_commands)) =
+        launch_targets
+    {
+        for cmd_name in menu_bar_commands {
+            let req = crate::raycast_extensions::runtime::RaycastLaunchRequest {
+                session_id: None,
+                extension_id: extension_id.clone(),
+                command_name: cmd_name.clone(),
+                command_mode: Some("menu-bar".to_string()),
+                arguments: None,
+                fallback_text: None,
+                launch_type: Some("background".to_string()),
+                appearance: None,
+            };
+            if let Err(err) = raycast_runtime
+                .inner()
+                .launch_command(&app_handle, req)
+                .await
+            {
+                log::warn!(
+                    "[Raycast] failed starting opted-in menu-bar command {}/{}: {}",
+                    extension_id,
+                    cmd_name,
+                    err
+                );
+            }
+        }
+    }
+
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn get_extension(
     registry: tauri::State<'_, ExtensionRegistryState>,

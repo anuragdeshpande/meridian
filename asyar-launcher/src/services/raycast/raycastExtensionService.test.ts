@@ -137,4 +137,57 @@ describe('raycastExtensionService', () => {
       expect(mockReset).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('launches menu-bar commands only for enabled opted-in raycast extensions', async () => {
+    vi.resetModules();
+    const { raycastExtensionService } = await import('./raycastExtensionService.svelte');
+    mockInvoke.mockResolvedValue({ sessionId: 'rc_mb_1', mode: 'menu-bar' });
+
+    await raycastExtensionService.startOptedInMenuBarCommands(
+      [
+        {
+          manifest: { id: 'raycast.doist.todoist' } as any,
+          enabled: true,
+          isBuiltIn: false,
+          path: '/tmp/a',
+          runtimeKind: 'raycast',
+          menuBarCommands: ['menu-bar'],
+        },
+        {
+          manifest: { id: 'raycast.nhojb.brew' } as any,
+          enabled: true,
+          isBuiltIn: false,
+          path: '/tmp/b',
+          runtimeKind: 'raycast',
+          menuBarCommands: ['services-menu'],
+        },
+        {
+          manifest: { id: 'raycast.disabled' } as any,
+          enabled: false,
+          isBuiltIn: false,
+          path: '/tmp/c',
+          runtimeKind: 'raycast',
+          menuBarCommands: ['menu-bar'],
+        },
+      ],
+      {
+        'raycast.doist.todoist': true,
+        'raycast.nhojb.brew': false,
+        'raycast.disabled': true,
+      },
+    );
+
+    expect(mockInvoke).toHaveBeenCalledTimes(1);
+    expect(mockInvoke).toHaveBeenCalledWith(
+      'raycast_launch_command',
+      expect.objectContaining({
+        request: expect.objectContaining({
+          extensionId: 'raycast.doist.todoist',
+          commandName: 'menu-bar',
+          commandMode: 'menu-bar',
+          launchType: 'background',
+        }),
+      }),
+    );
+  });
 });

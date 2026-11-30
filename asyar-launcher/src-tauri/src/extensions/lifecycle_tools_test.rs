@@ -77,6 +77,7 @@ mod lifecycle_tools_tests {
             path: format!("/tmp/{}", extension_id),
             compatibility: CompatibilityStatus::Unknown,
             runtime_kind: crate::extensions::ExtensionRuntimeKind::Native,
+            menu_bar_commands: Vec::new(),
         };
         state
             .extensions

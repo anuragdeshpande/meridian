@@ -275,6 +275,7 @@ macro_rules! extension_commands {
                 $crate::commands::get_dev_extension_paths,
                 $crate::commands::discover_extensions,
                 $crate::commands::set_extension_enabled,
+                $crate::commands::set_extension_menu_bar_enabled,
                 $crate::commands::get_extension,
                 $crate::commands::get_scheduled_tasks,
                 $crate::commands::install_extension_from_file,

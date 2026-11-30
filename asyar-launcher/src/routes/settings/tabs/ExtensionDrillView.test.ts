@@ -33,6 +33,9 @@ vi.mock('../../../services/i18n', () => ({
       'settings.extensions.no_extensions': 'No extensions installed',
       'settings.extensions.no_extensions_description': 'Extensions add new functionality',
       'settings.extensions.select_extension_or_command': 'Select an extension or command',
+      'settings.extensions.menu_bar_toggle': 'Show in menu bar',
+      'settings.extensions.menu_bar_toggle_description':
+        'Allow this extension to display items in the macOS menu bar',
     })[key] ?? key,
 }));
 
@@ -89,7 +92,14 @@ import type { SettingsHandler } from '../settingsHandlers.svelte';
 
 const handler = {
   preferencesVersion: 0,
+  settings: {
+    extensions: {
+      enabled: {},
+      menuBarEnabled: {},
+    },
+  },
   toggleExtension: vi.fn(),
+  toggleExtensionMenuBar: vi.fn(),
   requestUninstallExtension: vi.fn(),
 } as unknown as SettingsHandler;
 
@@ -182,5 +192,65 @@ describe('ExtensionDrillView commands', () => {
     renderDrill(clipboard, { oncommandselect });
     await fireEvent.click(screen.getByText('Clear History'));
     expect(oncommandselect).not.toHaveBeenCalled();
+  });
+
+  it('omits the Show in menu bar toggle when extension has no menu-bar commands', () => {
+    renderDrill(clipboard);
+    expect(screen.queryByText('Show in menu bar')).toBeNull();
+  });
+
+  it('renders an unchecked Show in menu bar toggle by default when menuBarCommands exist', async () => {
+    const toggleExtensionMenuBar = vi.fn();
+    const ext = {
+      ...clipboard,
+      id: 'raycast.doist.todoist',
+      isBuiltIn: false,
+      menuBarCommands: ['menu-bar'],
+    };
+    renderDrill(ext, {
+      handler: {
+        ...handler,
+        toggleExtensionMenuBar,
+      } as unknown as SettingsHandler,
+    });
+    const label = screen.getByText('Show in menu bar');
+    expect(label).toBeTruthy();
+    const row = label.closest('.settings-row')!;
+    expect(row).toBeTruthy();
+    const checkbox = row.querySelector('input[type="checkbox"]') as HTMLInputElement | null;
+    expect(checkbox).toBeTruthy();
+    expect(checkbox!.checked).toBe(false);
+
+    await fireEvent.click(checkbox!);
+    expect(toggleExtensionMenuBar).toHaveBeenCalledTimes(1);
+    expect(toggleExtensionMenuBar).toHaveBeenCalledWith(expect.objectContaining({ id: ext.id }));
+  });
+
+  it('renders a checked Show in menu bar toggle when explicitly opted in', () => {
+    renderDrill(
+      {
+        ...clipboard,
+        id: 'raycast.doist.todoist',
+        isBuiltIn: false,
+        menuBarCommands: ['menu-bar'],
+      },
+      {
+        handler: {
+          ...handler,
+          settings: {
+            extensions: {
+              enabled: {},
+              menuBarEnabled: { 'raycast.doist.todoist': true },
+            },
+          },
+        } as unknown as SettingsHandler,
+      },
+    );
+    const label = screen.getByText('Show in menu bar');
+    const row = label.closest('.settings-row')!;
+    expect(row).toBeTruthy();
+    const checkbox = row.querySelector('input[type="checkbox"]') as HTMLInputElement | null;
+    expect(checkbox).toBeTruthy();
+    expect(checkbox!.checked).toBe(true);
   });
 });

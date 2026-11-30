@@ -347,6 +347,8 @@
       "table_alias": "别名",
       "table_hotkey": "快捷键",
       "table_enabled": "已启用",
+      "menu_bar_toggle": "在菜单栏中显示",
+      "menu_bar_toggle_description": "允许此扩展在菜单栏中显示项目",
       "update_all": "全部更新",
       "updating": "更新中……",
       "loading_extensions": "正在加载扩展……",

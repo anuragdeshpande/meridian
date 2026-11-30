@@ -571,6 +571,19 @@ pub(crate) fn discover_all(
         match discovery::read_manifest(&actual_path) {
             Ok(manifest) => {
                 let compatibility = discovery::validate_compatibility(&manifest);
+                let runtime_kind = if Path::new(path).join("raycast-meta.json").exists() {
+                    crate::extensions::ExtensionRuntimeKind::Raycast
+                } else {
+                    crate::extensions::ExtensionRuntimeKind::Native
+                };
+                let menu_bar_commands =
+                    if runtime_kind == crate::extensions::ExtensionRuntimeKind::Raycast {
+                        crate::raycast_extensions::manifest::read_raycast_menu_bar_commands(
+                            Path::new(path),
+                        )
+                    } else {
+                        Vec::new()
+                    };
                 upsert_extension_record(
                     &mut all_records,
                     ExtensionRecord {
@@ -581,11 +594,8 @@ pub(crate) fn discover_all(
                         disableable: true,
                         path: path.clone(),
                         compatibility,
-                        runtime_kind: if Path::new(path).join("raycast-meta.json").exists() {
-                            crate::extensions::ExtensionRuntimeKind::Raycast
-                        } else {
-                            crate::extensions::ExtensionRuntimeKind::Native
-                        },
+                        runtime_kind,
+                        menu_bar_commands,
                     },
                 );
             }
@@ -609,10 +619,21 @@ pub(crate) fn discover_all(
     sort_extension_records(&mut all_records);
 
     // 6. Update registry
-    let mut reg = registry.extensions.lock().map_err(|_| AppError::Lock)?;
-    reg.clear();
-    for record in &all_records {
-        reg.insert(record.manifest.id.clone(), record.clone());
+    {
+        let mut reg = registry.extensions.lock().map_err(|_| AppError::Lock)?;
+        reg.clear();
+        for record in &all_records {
+            reg.insert(record.manifest.id.clone(), record.clone());
+        }
+    }
+
+    if let Some(search_state) = crate::search_engine::try_managed_search_state(app_handle) {
+        let names = all_records
+            .iter()
+            .filter(|r| r.enabled && !r.manifest.name.trim().is_empty())
+            .map(|r| (r.manifest.id.clone(), r.manifest.name.clone()))
+            .collect();
+        search_state.set_extension_names(names);
     }
 
     info!(
@@ -746,6 +767,7 @@ mod tests {
             compatibility: CompatibilityStatus::Unknown,
             first_view_component: None,
             runtime_kind: crate::extensions::ExtensionRuntimeKind::Native,
+            menu_bar_commands: Vec::new(),
         }
     }
 

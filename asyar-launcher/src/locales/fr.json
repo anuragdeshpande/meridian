@@ -347,6 +347,8 @@
       "table_alias": "Alias",
       "table_hotkey": "Raccourci",
       "table_enabled": "Activé",
+      "menu_bar_toggle": "Afficher dans la barre des menus",
+      "menu_bar_toggle_description": "Autoriser cette extension à afficher des éléments dans la barre des menus",
       "update_all": "Tout mettre à jour",
       "updating": "Mise à jour…",
       "loading_extensions": "Chargement des extensions…",

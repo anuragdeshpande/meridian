@@ -88,6 +88,22 @@ fn is_typo_of_start(candidate: &[char], query: &[char]) -> bool {
         .any(|len| edit_distance(query, &candidate[..len]) <= slips)
 }
 
+const MIN_PREFIX_PROMOTE_CHARS: usize = 3;
+
+/// `true` when `query` is at least [`MIN_PREFIX_PROMOTE_CHARS`] long and strictly
+/// prefixes `name` or one of its word boundaries (without typo tolerance).
+pub fn is_prefix_match(name: &str, query: &str) -> bool {
+    let query = normalize(query);
+    if query.chars().count() < MIN_PREFIX_PROMOTE_CHARS {
+        return false;
+    }
+    let name = normalize(name);
+    name.match_indices(' ')
+        .map(|(i, _)| i + 1)
+        .chain(std::iter::once(0))
+        .any(|start| name[start..].starts_with(&query))
+}
+
 /// `true` when `query` starts at the beginning of `name` or of any word in it,
 /// allowing a slip or two in longer queries. `cup` and `world cup` match
 /// "World Cup"; `ld` and `rld` do not; `cofee` matches "Coffee".
@@ -1006,5 +1022,61 @@ mod tests {
         let state = coffee_state();
         let found = ids(state.search("@coffee").unwrap());
         assert_eq!(sorted(found), sorted(coffee_ids()));
+    }
+
+    #[test]
+    fn prefix_extension_name_commands_outrank_scattered_fuzzy_noise() {
+        let state = SearchState::new_for_test();
+        state
+            .index_one(SearchableItem::Application(
+                crate::search_engine::models::Application {
+                    id: "app_Todoist__Applications_Todoist.app".into(),
+                    name: "Todoist".into(),
+                    path: "/Applications/Todoist.app".into(),
+                    bundle_id: None,
+                    exe_name: None,
+                    usage_count: 0,
+                    icon: None,
+                    last_used_at: None,
+                },
+            ))
+            .unwrap();
+        for (id, title) in [
+            ("cmd_raycast.doist.todoist_home", "My Tasks"),
+            ("cmd_raycast.doist.todoist_create-task", "Create Task"),
+            ("cmd_raycast.doist.todoist_quick-add-task", "Quick Add Task"),
+        ] {
+            state
+                .index_one(command(id, title, "raycast.doist.todoist", 0))
+                .unwrap();
+        }
+        // 25 unrelated commands containing t..o..d..o as a scattered subsequence
+        for i in 0..25 {
+            state
+                .index_one(command(
+                    &format!("cmd_noise_{i}"),
+                    &format!("Strip Clipboard Formatting {i}"),
+                    "org.noise",
+                    0,
+                ))
+                .unwrap();
+        }
+        state.set_extension_names(names(&[
+            ("raycast.doist.todoist", "Todoist"),
+            ("org.noise", "Noise"),
+        ]));
+
+        let found = ids(state.merged_search("todo", vec![], 10, &[]).unwrap());
+        assert_eq!(found[0], "app_Todoist__Applications_Todoist.app");
+        for cmd_id in [
+            "cmd_raycast.doist.todoist_home",
+            "cmd_raycast.doist.todoist_create-task",
+            "cmd_raycast.doist.todoist_quick-add-task",
+        ] {
+            assert!(
+                found[1..=3].contains(&cmd_id.to_string()),
+                "expected {cmd_id} before fuzzy noise, got {found:?}"
+            );
+        }
     }
 }

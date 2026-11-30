@@ -1776,6 +1776,7 @@ mod tests {
             compatibility: crate::extensions::CompatibilityStatus::Unknown,
             first_view_component: None,
             runtime_kind: crate::extensions::ExtensionRuntimeKind::Native,
+            menu_bar_commands: Vec::new(),
         }
     }
 
