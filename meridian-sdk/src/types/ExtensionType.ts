@@ -158,8 +158,6 @@ export interface ExtensionManifest {
   icon?: ManifestIcon;
   commands: ExtensionCommand[];
   meridianSdk?: string;
-  /** @deprecated Use meridianSdk. */
-  meridianSdk?: string;
   minAppVersion?: string;
   platforms?: string[];
   permissions?: string[];
