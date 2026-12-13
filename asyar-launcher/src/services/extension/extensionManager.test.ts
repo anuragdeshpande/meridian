@@ -146,7 +146,10 @@ vi.mock('../walkthrough/walkthroughService.svelte', () => ({
 }));
 vi.mock('../walkthrough/probeSources', () => ({ walkthroughProbeSources: {} }));
 vi.mock('../action/actionService.svelte', () => ({
-  actionService: { setExtensionForwarder: vi.fn() },
+  actionService: {
+    setExtensionForwarder: vi.fn(),
+    clearActionsForExtension: vi.fn(),
+  },
 }));
 vi.mock('../statusBar/statusBarService.svelte', () => ({
   statusBarService: { clearItemsForExtension: vi.fn() },
@@ -174,7 +177,7 @@ vi.mock('../notification/notificationService', () => ({
   notificationService: { notify: vi.fn() },
 }));
 vi.mock('../clipboard/clipboardHistoryService', () => ({
-  clipboardHistoryService: { getHistory: vi.fn() },
+  clipboardHistoryService: { getHistory: vi.fn(), forceRemoveConsumer: vi.fn() },
 }));
 vi.mock('../../lib/ipc/commands', async () => {
   const { invoke } = await import('@tauri-apps/api/core');
@@ -195,6 +198,9 @@ vi.mock('../../lib/ipc/commands', async () => {
 // aiService.svelte removed with AI Chat feature; no mock needed.
 vi.mock('../../built-in-features/agents/dispatch', () => ({
   dispatchAgentCommand: vi.fn(async () => {}),
+}));
+vi.mock('../../lib/ipc/iframeLifecycleCommands', () => ({
+  restoreWorkers: vi.fn().mockResolvedValue([]),
 }));
 
 // Import dependencies that we need to use vi.mocked on
@@ -886,6 +892,42 @@ describe('ExtensionManager Characterization Tests', () => {
       await extensionManager.unloadExtensions();
 
       expect(unlistenSpy).toHaveBeenCalled();
+    });
+
+    it('preserves actions owned by a running worker during unloadExtensions', async () => {
+      const { workerHost } = await import('./workerHost.svelte');
+      const hasWorkerSpy = vi
+        .spyOn(workerHost, 'hasWorker')
+        .mockImplementation((id) => id === 'ext.live-worker');
+
+      extensionManager.manifestsById.set('ext.live-worker', {
+        id: 'ext.live-worker',
+        name: 'Live Worker',
+        version: '1.0.0',
+        description: 'Live worker',
+        author: 'Test',
+        commands: [],
+      });
+      extensionManager.manifestsById.set('ext.view-only', {
+        id: 'ext.view-only',
+        name: 'View Only',
+        version: '1.0.0',
+        description: 'View only',
+        author: 'Test',
+        commands: [],
+      });
+
+      await extensionManager.unloadExtensions();
+
+      expect(actionService.clearActionsForExtension).not.toHaveBeenCalledWith('ext.live-worker');
+      expect(actionService.clearActionsForExtension).toHaveBeenCalledWith('ext.view-only');
+      hasWorkerSpy.mockRestore();
+    });
+
+    it('restores workers after reloadExtensions so newly installed background extensions mount', async () => {
+      const { restoreWorkers } = await import('../../lib/ipc/iframeLifecycleCommands');
+      await extensionManager.reloadExtensions();
+      expect(restoreWorkers).toHaveBeenCalled();
     });
   });
 

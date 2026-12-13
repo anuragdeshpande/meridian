@@ -2,6 +2,7 @@ import type { IconSource } from '../../lib/icon';
 import { setWorkerEntryProvider, setWorkerEntryFallbackProvider } from './workerRegistry.svelte';
 import { settingsService } from '../settings/settingsService.svelte';
 import * as commands from '../../lib/ipc/commands';
+import { restoreWorkers } from '../../lib/ipc/iframeLifecycleCommands';
 import type {
   Extension,
   ExtensionManifest,
@@ -49,6 +50,7 @@ import { extensionSearchAggregator } from './extensionSearchAggregator';
 import { extensionStateManager } from './extensionStateManager.svelte';
 import { legacyIconUrl } from './legacyIconUrl';
 import { extensionIframeManager } from './extensionIframeManager.svelte';
+import { workerHost } from './workerHost.svelte';
 import {
   getBuiltinDynamicDispatcher,
   isBuiltinDynamicExtension,
@@ -459,6 +461,9 @@ export class ExtensionManager implements IExtensionManager {
       await this.loadExtensions();
       await this.syncCommandIndex();
       await this.syncWalkthroughTasks();
+      void restoreWorkers().catch((err) => {
+        logService.warn(`[ExtensionManager] restoreWorkers after reload failed: ${err}`);
+      });
     });
   }
 
@@ -485,6 +490,9 @@ export class ExtensionManager implements IExtensionManager {
           'PERF',
           'green',
         );
+        void restoreWorkers().catch((err) => {
+          logService.warn(`[ExtensionManager] restoreWorkers after reload failed: ${err}`);
+        });
       } catch (e) {
         logService.error(`Failed to reload extensions: ${e}`);
         throw e;
@@ -502,7 +510,9 @@ export class ExtensionManager implements IExtensionManager {
       if (manifest && manifest.id) {
         // Check manifest and id exist
         commandService.clearCommandsForExtension(manifest.id);
-        actionService.clearActionsForExtension(manifest.id);
+        if (!workerHost.hasWorker(manifest.id)) {
+          actionService.clearActionsForExtension(manifest.id);
+        }
         void clipboardHistoryService.forceRemoveConsumer(manifest.id);
       }
     });

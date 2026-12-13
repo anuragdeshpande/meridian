@@ -9,6 +9,7 @@ events while the panel is closed.
 **Permissions required:**
 
 - `application:read` — for the query surface (`getFrontmostApplication`, `listApplications`, `syncApplicationIndex`, `isRunning`) **and** the `onApplicationsChanged` index-watch subscription (same data class — index events carry the same information `listApplications` returns)
+- `application:quit` — for quitting or force-quitting running applications (`quit`, `forceQuit`). Asyar itself and OS-critical system processes are refused in Rust.
 - `app:frontmost-watch` — for the three app-presence `on*` push subscriptions (`onApplicationLaunched`, `onApplicationTerminated`, `onFrontmostApplicationChanged`)
 
 `ApplicationService` combines three related surfaces:
@@ -26,6 +27,10 @@ interface IApplicationService {
   ): Promise<{ added: number; removed: number; total: number }>;
   listApplications(extraPaths?: string[]): Promise<InstalledApplication[]>;
   isRunning(bundleId: string): Promise<boolean>;
+
+  // ── lifecycle control surface (permission: application:quit) ──
+  quit(target: AppQuitTarget): Promise<QuitApplicationResult>;
+  forceQuit(target: AppQuitTarget): Promise<QuitApplicationResult>;
 
   // ── presence push surface (permission: app:frontmost-watch) ──
   onApplicationLaunched(cb: (e: Extract<AppPresenceEvent, { type: 'launched' }>) => void): Disposer;

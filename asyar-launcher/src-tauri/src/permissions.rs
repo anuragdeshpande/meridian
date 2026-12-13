@@ -280,6 +280,8 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         "asyar:api:application:getFrontmostApplication" => Some("application:read"),
         "asyar:api:application:syncApplicationIndex" => Some("application:read"),
         "asyar:api:application:listApplications" => Some("application:read"),
+        "asyar:api:application:quit" => Some("application:quit"),
+        "asyar:api:application:forceQuit" => Some("application:quit"),
         // Window Management
         "asyar:api:window:getWindowBounds" => Some("window:manage"),
         "asyar:api:window:setWindowBounds" => Some("window:manage"),
@@ -1560,6 +1562,14 @@ mod tests {
         assert_eq!(
             get_required_permission("asyar:api:application:isRunning"),
             Some("application:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:application:quit"),
+            Some("application:quit")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:application:forceQuit"),
+            Some("application:quit")
         );
     }
 

@@ -2498,4 +2498,58 @@ describe('ExtensionIpcRouter — action owner identity', () => {
 
     expect(registerAction).not.toHaveBeenCalled();
   });
+
+  it('records originRole for actions:registerAction from worker or view frames', async () => {
+    const registerAction = vi.fn();
+    const recordActionRole = vi.fn();
+    const registry = {
+      actions: { registerAction, recordActionRole },
+    } as unknown as ServiceRegistry;
+    const router = new ExtensionIpcRouter(registry, vi.fn(), vi.fn(), vi.fn());
+
+    await (
+      router as unknown as {
+        dispatchApiCall: (
+          t: string,
+          p: unknown,
+          ext: string | undefined,
+          priv: boolean,
+          role?: 'view' | 'worker',
+        ) => Promise<unknown>;
+      }
+    ).dispatchApiCall(
+      'asyar:api:actions:registerAction',
+      { action: { id: 'quit-app', title: 'Quit App' } },
+      'com.example.quit',
+      false,
+      'worker',
+    );
+
+    expect(recordActionRole).toHaveBeenCalledWith('quit-app', 'worker');
+    expect(registerAction).toHaveBeenCalledWith({
+      id: 'quit-app',
+      title: 'Quit App',
+      extensionId: 'com.example.quit',
+    });
+  });
+
+  it('passes caller extensionId (or null for host) to application:quit and application:forceQuit', async () => {
+    const quit = vi.fn().mockResolvedValue({ terminated: true, pids: [101] });
+    const forceQuit = vi.fn().mockResolvedValue({ terminated: true, pids: [102] });
+    const registry = {
+      application: { quit, forceQuit },
+    } as unknown as ServiceRegistry;
+    const router = new ExtensionIpcRouter(registry, vi.fn(), vi.fn(), vi.fn());
+
+    const target = {
+      bundleId: 'com.apple.Safari',
+      path: '/Applications/Safari.app',
+      name: 'Safari',
+    };
+    await dispatchAs(router)('asyar:api:application:quit', { target }, 'com.example.quit', false);
+    expect(quit).toHaveBeenCalledWith(target, 'com.example.quit');
+
+    await dispatchAs(router)('asyar:api:application:forceQuit', { target }, undefined, true);
+    expect(forceQuit).toHaveBeenCalledWith(target, null);
+  });
 });

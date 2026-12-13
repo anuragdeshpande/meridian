@@ -3,7 +3,12 @@ import { untrack } from 'svelte';
 import { t } from '../i18n';
 import { logService } from '../log/logService';
 import { toFullActionId } from './actionId';
-import type { ExtensionAction, IActionService } from 'asyar-sdk/contracts';
+import type {
+  ActionTarget,
+  ExtensionAction,
+  IActionService,
+  SelectedItemPayload,
+} from 'asyar-sdk/contracts';
 import { ActionContext } from 'asyar-sdk/contracts';
 import * as commands from '../../lib/ipc/commands';
 import { searchService } from '../search/SearchService';
@@ -107,6 +112,8 @@ export interface ApplicationAction {
   visible?: () => boolean;
   /** Rows of a nested list the ⌘K panel drills into; null while they load. */
   children?: () => ApplicationAction[] | null;
+  /** Declarative root-search selection filter for Tier 2 extension actions. */
+  target?: ActionTarget;
 }
 
 function sameActionMetadata(a: ApplicationAction, b: ApplicationAction): boolean {
@@ -125,7 +132,9 @@ function sameActionMetadata(a: ApplicationAction, b: ApplicationAction): boolean
     a.placement === b.placement &&
     a.primary === b.primary &&
     a.shortcut === b.shortcut &&
-    a.disabled === b.disabled
+    a.disabled === b.disabled &&
+    a.target?.itemType === b.target?.itemType &&
+    a.target?.isRunning === b.target?.isRunning
   );
 }
 
@@ -246,6 +255,14 @@ export class ActionService implements IActionService {
     this.handlerRoles.set(toFullActionId(extensionId, actionId), role);
   }
 
+  /**
+   * Stamp which iframe/worker role registered a `registerAction()` action so
+   * `executeAction` forwards `asyar:action:execute` to the owning context.
+   */
+  recordActionRole(actionId: string, role: 'view' | 'worker'): void {
+    this.handlerRoles.set(actionId, role);
+  }
+
   getActionHandlerRole(fullActionId: string): 'view' | 'worker' | undefined {
     return this.handlerRoles.get(fullActionId);
   }
@@ -299,6 +316,7 @@ export class ActionService implements IActionService {
       disabled: 'disabled' in action ? action.disabled : undefined,
       visible: 'visible' in action ? (action as any).visible : undefined,
       children: 'children' in action ? (action as ApplicationAction).children : undefined,
+      target: 'target' in action ? action.target : undefined,
     };
 
     const prev = this.allActions.get(appAction.id);
@@ -379,7 +397,8 @@ export class ActionService implements IActionService {
       );
     }
     const visible = 'visible' in action ? (action as ApplicationAction).visible : undefined;
-    if (visible) return;
+    const target = 'target' in action ? action.target : undefined;
+    if (visible || target) return;
     const scope = (a: { context?: ActionContext; extensionId?: string }) =>
       `${a.context ?? ActionContext.EXTENSION_VIEW}|${a.extensionId ?? ''}`;
     const mine = scope({
@@ -429,6 +448,7 @@ export class ActionService implements IActionService {
     for (const [id, action] of this.allActions) {
       if (action.extensionId === extensionId) {
         this.allActions.delete(id);
+        this.handlerRoles.delete(id);
         changed = true;
       }
     }
@@ -524,6 +544,20 @@ export class ActionService implements IActionService {
       return false;
     }
 
+    if (action.target) {
+      const selected = this.getSelectedSearchItem();
+      if (!selected || selected.type !== action.target.itemType) {
+        return false;
+      }
+      if (
+        action.target.itemType === 'application' &&
+        action.target.isRunning !== undefined &&
+        Boolean(selected.isRunning) !== action.target.isRunning
+      ) {
+        return false;
+      }
+    }
+
     // Handle EXTENSION_VIEW context specifically
     if (this.currentContext === ActionContext.EXTENSION_VIEW) {
       if (action.context === ActionContext.EXTENSION_VIEW) {
@@ -581,10 +615,29 @@ export class ActionService implements IActionService {
       if (typeof action.execute === 'function') {
         await action.execute();
       } else if (action.extensionId && this.sendToExtension) {
-        // Forward the stored role (if any) so the iframe manager can target
-        // the correct iframe. undefined = legacy/unknown — let the forwarder
-        // fall back to view-prefer default.
-        this.sendToExtension(action.extensionId, actionId, this.handlerRoles.get(actionId));
+        // Forward the stored role (if any) so the iframe/worker manager can
+        // target the correct execution context. undefined = legacy/unknown.
+        const role = this.handlerRoles.get(actionId);
+        if (action.target) {
+          const selected = this.getSelectedSearchItem();
+          const bundleId = (selected as { bundleId?: string | null } | undefined)?.bundleId;
+          const payload: SelectedItemPayload | undefined =
+            selected && selected.type !== 'scope'
+              ? {
+                  type: selected.type,
+                  objectId: selected.objectId,
+                  name: selected.name,
+                  ...(selected.path ? { path: selected.path } : {}),
+                  ...(bundleId ? { bundleId } : {}),
+                  ...(selected.type === 'application'
+                    ? { isRunning: Boolean(selected.isRunning) }
+                    : {}),
+                }
+              : undefined;
+          this.sendToExtension(action.extensionId, actionId, role, payload);
+        } else {
+          this.sendToExtension(action.extensionId, actionId, role);
+        }
       } else {
         throw new Error(`Action execute is not a function: ${actionId}`);
       }

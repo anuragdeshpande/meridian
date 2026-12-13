@@ -66,6 +66,8 @@ export type {
   IInteropService,
   IApplicationService,
   FrontmostApplication,
+  AppQuitTarget,
+  QuitApplicationResult,
   AppPresenceEvent,
   AppPresenceEventKind,
   ICacheService,
@@ -248,7 +250,12 @@ export { ExtensionRpc, extensionRpc } from './services/ExtensionRpc';
 export { ExtensionManagerProxy, StatusBarServiceProxy } from './services';
 
 export { ActionContext, ActionCategory } from './types/ActionType';
-export type { ActionCategoryValue } from './types/ActionType';
+export type {
+  ActionCategoryValue,
+  ActionTarget,
+  ActionTargetItemType,
+  SelectedItemPayload,
+} from './types/ActionType';
 
 export { PreferencesFacade } from './PreferencesFacade';
 export type { PreferencesSnapshot } from './PreferencesFacade';

@@ -10,6 +10,7 @@
 export const GATED_PERMISSIONS = [
   "ai",
   "app:frontmost-watch",
+  "application:quit",
   "application:read",
   "browser:bookmarks.read",
   "browser:history.read",

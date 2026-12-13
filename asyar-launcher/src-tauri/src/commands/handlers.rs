@@ -367,6 +367,7 @@ macro_rules! system_commands {
                 $crate::commands::reveal_application,
                 $crate::commands::run_application_as_admin,
                 $crate::commands::uninstall_application,
+                $crate::commands::application_quit,
                 $crate::commands::scan_uninstall_targets,
                 $crate::commands::set_application_scan_paths,
                 $crate::commands::application_index_subscribe,

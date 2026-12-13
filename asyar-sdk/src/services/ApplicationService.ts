@@ -8,6 +8,17 @@ export interface FrontmostApplication {
   windowTitle?: string;
 }
 
+export interface AppQuitTarget {
+  bundleId?: string;
+  path?: string;
+  name?: string;
+}
+
+export interface QuitApplicationResult {
+  terminated: boolean;
+  pids: number[];
+}
+
 /**
  * Push event delivered by the app-events service. The `type` discriminant
  * matches the Rust wire format (kebab-case).
@@ -88,6 +99,20 @@ export interface IApplicationService {
    * Requires 'application:read' permission.
    */
   isRunning(bundleId: string): Promise<boolean>;
+
+  /**
+   * Gracefully quits a running application (`NSRunningApplication.terminate`
+   * on macOS, `WM_CLOSE` / `SIGTERM` elsewhere). Refuses Asyar itself and
+   * OS-critical system processes. Requires 'application:quit' permission.
+   */
+  quit(target: AppQuitTarget): Promise<QuitApplicationResult>;
+
+  /**
+   * Force-quits a running application immediately (`forceTerminate` on macOS,
+   * `TerminateProcess` / `SIGKILL` elsewhere). Refuses Asyar itself and
+   * OS-critical system processes. Requires 'application:quit' permission.
+   */
+  forceQuit(target: AppQuitTarget): Promise<QuitApplicationResult>;
 
   /**
    * Register a callback fired every time a GUI application is launched.
@@ -190,6 +215,14 @@ export class ApplicationServiceProxy extends BaseServiceProxy implements IApplic
 
   async isRunning(bundleId: string): Promise<boolean> {
     return await this.broker.invoke<boolean>('application:isRunning', { bundleId });
+  }
+
+  async quit(target: AppQuitTarget): Promise<QuitApplicationResult> {
+    return await this.broker.invoke<QuitApplicationResult>('application:quit', { target });
+  }
+
+  async forceQuit(target: AppQuitTarget): Promise<QuitApplicationResult> {
+    return await this.broker.invoke<QuitApplicationResult>('application:forceQuit', { target });
   }
 
   onApplicationLaunched(

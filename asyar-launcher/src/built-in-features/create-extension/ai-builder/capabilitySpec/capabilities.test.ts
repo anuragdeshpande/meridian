@@ -23,6 +23,7 @@ import capabilities from './capabilities.json';
 const GET_REQUIRED_PERMISSIONS = [
   'app:frontmost-watch',
   'application:read',
+  'application:quit',
   'browser:bookmarks.read',
   'browser:history.read',
   'browser:page.read',

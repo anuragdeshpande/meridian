@@ -1,5 +1,9 @@
 import { invokeSafe, invokeSafeVoid } from './invokeSafe';
-import type { FrontmostApplication } from 'asyar-sdk/contracts';
+import type {
+  AppQuitTarget,
+  FrontmostApplication,
+  QuitApplicationResult,
+} from 'asyar-sdk/contracts';
 
 export interface AppDataPath {
   path: string;
@@ -20,6 +24,18 @@ export async function getFrontmostApplication(): Promise<FrontmostApplication | 
 
 export async function appIsRunning(bundleId: string): Promise<boolean> {
   return invokeSafe<boolean>('app_is_running', { bundleId });
+}
+
+export async function quitApplication(
+  target: AppQuitTarget,
+  force: boolean,
+  extensionId?: string | null,
+): Promise<QuitApplicationResult> {
+  return invokeSafe<QuitApplicationResult>('application_quit', {
+    extensionId: extensionId ?? null,
+    target,
+    force,
+  });
 }
 
 // `uninstall_application`/`set_application_scan_paths` are `Result<(), AppError>`

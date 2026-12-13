@@ -613,4 +613,5 @@ export type {
   ManifestAiModel,
   ManifestAiProvider,
 } from './contracts/aiProvider';
+export { ActionContext, ActionCategory } from './types/ActionType';
 export * from './errors';

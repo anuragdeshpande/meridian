@@ -304,6 +304,8 @@ export const METHOD_PARAM_SCHEMAS: Record<string, string[]> = {
   'application:syncApplicationIndex': ['extraPaths'],
   'application:listApplications': ['extraPaths'],
   'application:isRunning': ['bundleId'],
+  'application:quit': ['target'],
+  'application:forceQuit': ['target'],
 
   // calculator
   'calculator:evaluate': ['query'],
@@ -539,7 +541,15 @@ export class ExtensionIpcRouter {
         : Array.isArray(source?.args)
           ? source.args[0]
           : source?.action;
-      const action = { ...(claimed as Record<string, unknown> | undefined), extensionId };
+      const action: Record<string, unknown> = {
+        ...(claimed as Record<string, unknown> | undefined),
+        extensionId,
+      };
+      if ((originRole === 'worker' || originRole === 'view') && typeof action.id === 'string') {
+        const actionsSvc = this.serviceRegistry.actions as
+          { recordActionRole?: (actionId: string, role: IframeRole) => void } | undefined;
+        actionsSvc?.recordActionRole?.(action.id, originRole);
+      }
       payload = { action };
     }
 
@@ -625,6 +635,8 @@ export class ExtensionIpcRouter {
       args = [extensionId, ...args];
     } else if (ALWAYS_INJECTS_CALLER_ID.has(ns)) {
       args = [isPrivilegedHostContext ? null : (extensionId ?? null), ...args];
+    } else if (ns === 'application' && (methodName === 'quit' || methodName === 'forceQuit')) {
+      args = [...args, isPrivilegedHostContext ? null : (extensionId ?? null)];
     }
     if (
       ((ns === 'shell' && (methodName === 'spawn' || methodName === 'attach')) ||

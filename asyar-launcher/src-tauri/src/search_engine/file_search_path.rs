@@ -88,6 +88,7 @@ pub fn exact_path_row(path: &Path, home: Option<&Path>) -> Option<SearchResult> 
         alias: None,
         tier: Tier::ExactTitle as u8,
         is_running: false,
+        bundle_id: None,
     })
 }
 
@@ -228,6 +229,7 @@ mod tests {
             alias: None,
             tier: Tier::ExactTitle as u8,
             is_running: false,
+            bundle_id: None,
         }
     }
 

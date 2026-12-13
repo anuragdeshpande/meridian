@@ -517,6 +517,7 @@ fn command_result(cmd: &Command, score: f32, favorites: &HashSet<String>) -> Sea
         alias: None,
         tier: ranker::Tier::FrecencyOnly as u8,
         is_running: false,
+        bundle_id: None,
     }
 }
 
@@ -645,6 +646,7 @@ impl SearchState {
                         alias: None,
                         tier: ranker::Tier::ExactTitle as u8,
                         is_running: false,
+                        bundle_id: None,
                     });
                 }
                 return Ok(results);
@@ -734,6 +736,7 @@ impl SearchState {
                             alias: None,
                             tier: ranker::Tier::ExactTitle as u8,
                             is_running: false,
+                            bundle_id: None,
                         });
                     }
                 }
@@ -785,6 +788,7 @@ impl SearchState {
                             alias: None,
                             tier: ranker::Tier::ExactTitle as u8,
                             is_running: false,
+                            bundle_id: None,
                         });
                     }
                 }
@@ -852,6 +856,7 @@ impl SearchState {
                             alias: None,
                             tier: ranker::Tier::ExactTitle as u8,
                             is_running: false,
+                            bundle_id: None,
                         });
                     }
                 }
@@ -900,6 +905,10 @@ impl SearchState {
                     // honest placeholder for "not tier-ranked".
                     tier: ranker::Tier::FrecencyOnly as u8,
                     is_running: false,
+                    bundle_id: match item {
+                        SearchableItem::Application(app) => app.bundle_id.clone(),
+                        SearchableItem::Command(_) => None,
+                    },
                 });
             }
         } else {
@@ -954,6 +963,10 @@ impl SearchState {
                         // Untiered: see comment on the empty-query branch above.
                         tier: ranker::Tier::FrecencyOnly as u8,
                         is_running: false,
+                        bundle_id: match item {
+                            SearchableItem::Application(app) => app.bundle_id.clone(),
+                            SearchableItem::Command(_) => None,
+                        },
                     });
                 }
             }
@@ -1354,6 +1367,7 @@ impl SearchState {
                         ranker::Tier::FrecencyOnly as u8
                     },
                     is_running: false,
+                    bundle_id: None,
                 };
                 if is_pinned {
                     pinned.push(result);
@@ -1451,6 +1465,7 @@ impl SearchState {
                         alias: None,
                         tier: ranker::Tier::ExactTitle as u8,
                         is_running: false,
+                        bundle_id: None,
                     });
                 }
             }
@@ -1624,6 +1639,7 @@ impl SearchState {
                 alias: None,
                 tier: key.tier as u8,
                 is_running: false,
+                bundle_id: None,
             };
             combined.push((result, key));
         }
@@ -1714,6 +1730,10 @@ impl SearchState {
                 alias: None,
                 tier: ranker::Tier::FrecencyOnly as u8,
                 is_running: false,
+                bundle_id: match item {
+                    SearchableItem::Application(app) => app.bundle_id.clone(),
+                    SearchableItem::Command(_) => None,
+                },
             }))
     }
 
@@ -1747,13 +1767,17 @@ impl SearchState {
             .iter_mut()
             .filter(|r| r.result_type == "application")
         {
-            result.is_running = items.iter().any(|item| match item {
-                SearchableItem::Application(app) => {
-                    app.id == result.object_id
-                        && app.presence_key().is_some_and(|key| running.contains(key))
+            if let Some(app) = items.iter().find_map(|item| match item {
+                SearchableItem::Application(app) if app.id == result.object_id => Some(app),
+                _ => None,
+            }) {
+                result.is_running = app.presence_key().is_some_and(|key| running.contains(key));
+                if result.bundle_id.is_none() {
+                    result.bundle_id = app.bundle_id.clone();
                 }
-                SearchableItem::Command(_) => false,
-            });
+            } else {
+                result.is_running = false;
+            }
         }
         Ok(())
     }
@@ -3789,6 +3813,7 @@ mod service_tests {
             alias: None,
             tier: ranker::Tier::Files as u8,
             is_running: false,
+            bundle_id: None,
         }
     }
 

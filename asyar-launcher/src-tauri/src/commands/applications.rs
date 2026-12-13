@@ -2,6 +2,7 @@
 //!
 //! Thin Tauri command wrappers delegating to `crate::application::service`.
 
+use crate::application::quit::{self, AppQuitTarget, QuitApplicationResult};
 use crate::application::service::{self, FrontmostApplication, SyncResult};
 #[cfg(target_os = "macos")]
 use crate::application::uninstall::UninstallScanResult;
@@ -44,6 +45,33 @@ pub async fn list_applications(
         .collect();
 
     service::list_applications(&app, paths)
+}
+
+const QUIT_APPLICATION_PERMISSION: &str = "application:quit";
+
+/// Permission gate for `application_quit`. Separated so the command remains a
+/// thin async wrapper and the gate is directly unit-testable.
+pub(crate) fn ensure_can_quit(
+    permissions: &ExtensionPermissionRegistry,
+    extension_id: &Option<String>,
+) -> Result<(), AppError> {
+    permissions.check(extension_id, QUIT_APPLICATION_PERMISSION)
+}
+
+/// Gracefully quits (`force = false`) or force-quits (`force = true`) a
+/// running application. Offloaded to the blocking pool because OS enumeration
+/// and window/process signaling may block briefly.
+#[tauri::command]
+pub async fn application_quit(
+    permissions: tauri::State<'_, ExtensionPermissionRegistry>,
+    extension_id: Option<String>,
+    target: AppQuitTarget,
+    force: bool,
+) -> Result<QuitApplicationResult, AppError> {
+    ensure_can_quit(&permissions, &extension_id)?;
+    tauri::async_runtime::spawn_blocking(move || quit::quit_application(&target, force))
+        .await
+        .map_err(|e| AppError::Other(format!("application quit task failed: {e}")))?
 }
 
 /// Retrieves metadata about the currently focused application.
@@ -365,5 +393,43 @@ mod tests {
         )
         .unwrap_err();
         assert!(matches!(err, AppError::NotFound(_)), "got: {err:?}");
+    }
+
+    #[test]
+    fn quit_without_permission_is_rejected() {
+        let perms = ExtensionPermissionRegistry::new();
+        let err = ensure_can_quit(&perms, &Some("ext-a".into())).unwrap_err();
+        assert!(matches!(err, AppError::Permission(_)), "got: {err:?}");
+    }
+
+    #[test]
+    fn quit_with_read_only_permission_is_rejected() {
+        let perms = ExtensionPermissionRegistry::new();
+        {
+            let mut inner = perms.inner.lock().unwrap();
+            let mut set = std::collections::HashSet::new();
+            set.insert("application:read".to_string());
+            inner.insert("ext-a".to_string(), set);
+        }
+        let err = ensure_can_quit(&perms, &Some("ext-a".into())).unwrap_err();
+        assert!(matches!(err, AppError::Permission(_)), "got: {err:?}");
+    }
+
+    #[test]
+    fn quit_with_permission_is_allowed() {
+        let perms = ExtensionPermissionRegistry::new();
+        {
+            let mut inner = perms.inner.lock().unwrap();
+            let mut set = std::collections::HashSet::new();
+            set.insert(QUIT_APPLICATION_PERMISSION.to_string());
+            inner.insert("ext-a".to_string(), set);
+        }
+        assert!(ensure_can_quit(&perms, &Some("ext-a".into())).is_ok());
+    }
+
+    #[test]
+    fn quit_core_caller_bypasses_gate() {
+        let perms = ExtensionPermissionRegistry::new();
+        assert!(ensure_can_quit(&perms, &None).is_ok());
     }
 }

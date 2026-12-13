@@ -54,6 +54,12 @@ export type AliasMatch = {
 	autoExecute: boolean,
 };
 
+export type AppQuitTarget = {
+	bundleId: string | null,
+	path: string | null,
+	name: string | null,
+};
+
 export type AppWindowInfo = {
 	id: string,
 	pid: number,
@@ -572,6 +578,11 @@ export type ProviderConfig = {
 	customHeaders: { [key in string]: string } | null,
 };
 
+export type QuitApplicationResult = {
+	terminated: boolean,
+	pids: number[],
+};
+
 /**
  *  A frontend-supplied item to be ranked against a query. The `id` is opaque
  *  to Rust — it is returned verbatim, best-match first, so the caller can map
@@ -642,6 +653,11 @@ export type SearchResult = {
 	tier: number,
 	// Set by `merged_search` for application rows whose app is running.
 	isRunning?: boolean,
+	/**
+	 *  Platform-native bundle identifier (`CFBundleIdentifier` on macOS,
+	 *  `StartupWMClass` / exe stem on Linux) for application rows.
+	 */
+	bundleId?: string | null,
 };
 
 export type SearchableItem = { category: "application" } & Application | { category: "command" } & Command;

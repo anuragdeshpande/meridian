@@ -15,6 +15,10 @@ vi.mock('../../lib/ipc/iframeLifecycleCommands', () => ({
 vi.mock('../log/logService', () => ({
   logService: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
+const mockClearActionsForExtension = vi.hoisted(() => vi.fn());
+vi.mock('../action/actionService.svelte', () => ({
+  actionService: { clearActionsForExtension: mockClearActionsForExtension },
+}));
 
 import { iframeUnmountAck } from '../../lib/ipc/iframeLifecycleCommands';
 import { BUILT_IN_FEATURE_IDS, builtInManifestContext } from './extensionDiscovery';
@@ -64,6 +68,7 @@ describe('workerRegistry', () => {
     await workerRegistry.handleUnmount({ extensionId: 'ext.a', reason: 'idle', role: 'worker' });
     expect(workerRegistry.entries).toEqual([]);
     expect(iframeUnmountAck).toHaveBeenCalledWith('ext.a', 'worker');
+    expect(mockClearActionsForExtension).toHaveBeenCalledWith('ext.a');
   });
 
   it('handleUnmount with role=view is a no-op (does not remove or ack)', async () => {

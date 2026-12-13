@@ -70,6 +70,8 @@ export { InteropServiceProxy } from './InteropServiceProxy';
 export type {
   IApplicationService,
   FrontmostApplication,
+  AppQuitTarget,
+  QuitApplicationResult,
   AppPresenceEvent,
   AppPresenceEventKind,
   Disposer as AppPresenceDisposer,

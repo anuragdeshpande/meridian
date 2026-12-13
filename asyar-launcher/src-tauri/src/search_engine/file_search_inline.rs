@@ -104,6 +104,7 @@ pub fn append_inline_file_results(
                 alias: None,
                 tier: Tier::Files as u8,
                 is_running: false,
+                bundle_id: None,
             }
         })
         .collect();
@@ -257,6 +258,7 @@ mod tests {
             alias: None,
             tier: Tier::ExactTitle as u8,
             is_running: false,
+            bundle_id: None,
         }
     }
 

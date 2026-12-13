@@ -1628,5 +1628,37 @@ describe('manifest validation — runtimes', () => {
         expect(errors.some((e) => e.field === 'category')).toBe(true);
       });
     });
+
+    describe('background-only action extensions and application:quit', () => {
+      it('accepts application:quit permission', () => {
+        expect(
+          validateManifest({ ...backgroundOnly, permissions: ['application:quit'] }, './'),
+        ).toEqual([]);
+      });
+
+      it('accepts commands: [] when background.main is declared', () => {
+        expect(
+          validateManifest(
+            {
+              ...backgroundOnly,
+              commands: [],
+              permissions: ['application:quit'],
+            },
+            './',
+          ),
+        ).toEqual([]);
+      });
+
+      it('still rejects commands: [] when neither background.main nor searchable is set', () => {
+        const errors = validateManifest(
+          {
+            ...viewOnly,
+            commands: [],
+          },
+          './',
+        );
+        expect(errors.some((e) => e.field === 'commands')).toBe(true);
+      });
+    });
   });
 });

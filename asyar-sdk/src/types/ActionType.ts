@@ -33,6 +33,32 @@ export enum ActionContext {
   COMMAND_RESULT = 'command_result',
 }
 
+export type ActionTargetItemType = 'application' | 'file' | 'command';
+
+/**
+ * Declarative predicate evaluated synchronously on the launcher host against
+ * the currently selected root search row. Allows Tier 2 extensions to attach
+ * ⌘K actions to specific item types without IPC round-trips on arrow-key moves.
+ */
+export interface ActionTarget {
+  itemType: ActionTargetItemType;
+  /** When `itemType === 'application'`, matches `selected.isRunning`. */
+  isRunning?: boolean;
+}
+
+/**
+ * Serializable snapshot of the selected root search item passed to a targeted
+ * action's `execute(payload)` handler when invoked.
+ */
+export interface SelectedItemPayload {
+  type: ActionTargetItemType;
+  objectId: string;
+  name: string;
+  path?: string;
+  bundleId?: string;
+  isRunning?: boolean;
+}
+
 export interface ExtensionAction {
   id: string;
   title: string;
@@ -60,6 +86,12 @@ export interface ExtensionAction {
   disabled?: boolean;
   /** Renders in the launcher's danger color. Independent of `confirm`. */
   destructive?: boolean;
+  /**
+   * Optional declarative target predicate. When set, the action is shown only
+   * when the actively selected root search item matches `target`, and its
+   * `execute` handler receives the matching [`SelectedItemPayload`].
+   */
+  target?: ActionTarget;
 }
 
 /**

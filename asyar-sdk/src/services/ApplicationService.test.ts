@@ -116,6 +116,36 @@ describe('ApplicationServiceProxy (query surface)', () => {
     const result = await proxy.isRunning('com.nope.NotHere');
     expect(result).toBe(false);
   });
+
+  it('quit() calls broker on application:quit with target', async () => {
+    const quitResult = { terminated: true, pids: [4242] };
+    mockBroker.invoke.mockResolvedValueOnce(quitResult);
+
+    const target = {
+      bundleId: 'com.apple.Safari',
+      path: '/Applications/Safari.app',
+      name: 'Safari',
+    };
+    const result = await proxy.quit(target);
+
+    expect(mockBroker.invoke).toHaveBeenCalledWith('application:quit', { target });
+    expect(result).toEqual(quitResult);
+  });
+
+  it('forceQuit() calls broker on application:forceQuit with target', async () => {
+    const quitResult = { terminated: true, pids: [5150] };
+    mockBroker.invoke.mockResolvedValueOnce(quitResult);
+
+    const target = {
+      bundleId: 'com.apple.Safari',
+      path: '/Applications/Safari.app',
+      name: 'Safari',
+    };
+    const result = await proxy.forceQuit(target);
+
+    expect(mockBroker.invoke).toHaveBeenCalledWith('application:forceQuit', { target });
+    expect(result).toEqual(quitResult);
+  });
 });
 
 describe('ApplicationServiceProxy (push-event surface)', () => {

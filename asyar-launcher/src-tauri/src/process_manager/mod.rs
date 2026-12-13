@@ -85,7 +85,7 @@ fn enumerate() -> Vec<RawProcess> {
 /// sleep that `enumerate` pays. `cpu_percent`/`memory_bytes` come back as 0 here
 /// (unused by `classify`), keeping the kill path fast without weakening the
 /// guardrail.
-fn enumerate_snapshot() -> Vec<RawProcess> {
+pub(crate) fn enumerate_snapshot() -> Vec<RawProcess> {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, RefreshKind, System, Users};
     let mut sys = System::new_with_specifics(
         RefreshKind::new().with_processes(ProcessRefreshKind::everything()),

@@ -1,8 +1,13 @@
 import { settingsService } from '../settings/settingsService.svelte';
-import type { FrontmostApplication } from 'asyar-sdk/contracts';
+import type {
+  AppQuitTarget,
+  FrontmostApplication,
+  QuitApplicationResult,
+} from 'asyar-sdk/contracts';
 import {
   getFrontmostApplication,
   appIsRunning,
+  quitApplication,
   uninstallApplication,
   revealApplication,
   runApplicationAsAdmin,
@@ -48,6 +53,25 @@ export class ApplicationService {
    */
   async isRunning(bundleId: string): Promise<boolean> {
     return appIsRunning(bundleId);
+  }
+
+  /**
+   * Gracefully quits a running application. Requires 'application:quit'
+   * permission for Tier 2 callers; core callers pass `null` / `undefined`.
+   */
+  async quit(target: AppQuitTarget, extensionId?: string | null): Promise<QuitApplicationResult> {
+    return quitApplication(target, false, extensionId);
+  }
+
+  /**
+   * Force-quits a running application. Requires 'application:quit' permission
+   * for Tier 2 callers; core callers pass `null` / `undefined`.
+   */
+  async forceQuit(
+    target: AppQuitTarget,
+    extensionId?: string | null,
+  ): Promise<QuitApplicationResult> {
+    return quitApplication(target, true, extensionId);
   }
 
   /**

@@ -146,6 +146,10 @@ export const PERMISSION_CATALOG: Record<string, PermissionInfo> = {
     title: 'Read installed apps',
     description: 'List installed applications and query the frontmost or running apps.',
   },
+  'application:quit': {
+    title: 'Quit applications',
+    description: 'Gracefully quit or force-quit running applications on your computer.',
+  },
   'window:manage': {
     title: 'Manage windows',
     description:

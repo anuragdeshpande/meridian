@@ -310,6 +310,7 @@ export const VALID_PERMISSIONS = [
   'screen:capture',
   'calculator:evaluate',
   'application:read',
+  'application:quit',
   'entitlements:read',
   'power:inhibit',
   'media:control',
@@ -632,8 +633,15 @@ export function validateManifest(manifest: AsyarManifest, cwd: string): Validati
       errors.push({ field: 'theme.json', message: 'required for theme extensions' });
     }
   } else {
+    const declaresBackground = !!manifest.background?.main;
     if (!manifest.commands || manifest.commands.length === 0) {
-      errors.push({ field: 'commands', message: 'at least one command is required' });
+      if (!declaresBackground && manifest.searchable !== true) {
+        errors.push({
+          field: 'commands',
+          message:
+            'at least one command is required (unless background.main or searchable is declared)',
+        });
+      }
     } else {
       const seenCommandIds = new Set<string>();
       manifest.commands.forEach((cmd, i) => {
@@ -653,7 +661,6 @@ export function validateManifest(manifest: AsyarManifest, cwd: string): Validati
 
     const hasBackgroundCommand = (manifest.commands ?? []).some((c) => c.mode === 'background');
     const hasViewCommand = (manifest.commands ?? []).some((c) => c.mode === 'view');
-    const declaresBackground = !!manifest.background?.main;
 
     if ((hasBackgroundCommand || manifest.searchable === true) && !declaresBackground) {
       errors.push({

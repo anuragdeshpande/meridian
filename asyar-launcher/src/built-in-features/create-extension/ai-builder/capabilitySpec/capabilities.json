@@ -2,6 +2,7 @@
   "permissions": [
     "app:frontmost-watch",
     "application:read",
+    "application:quit",
     "browser:bookmarks.read",
     "browser:history.read",
     "browser:page.read",

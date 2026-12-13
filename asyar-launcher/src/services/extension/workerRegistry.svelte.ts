@@ -1,6 +1,7 @@
 import { bridgeListen } from '../../lib/ipc/bridgeEvents';
 import { iframeUnmountAck } from '../../lib/ipc/iframeLifecycleCommands';
 import { logService } from '../log/logService';
+import { actionService } from '../action/actionService.svelte';
 import { isBuiltInFeature } from './extensionDiscovery';
 import { workerHost } from './workerHost.svelte';
 
@@ -104,6 +105,7 @@ class WorkerRegistry {
     const idx = this._entries.findIndex((e) => e.extensionId === p.extensionId);
     if (idx >= 0) this._entries.splice(idx, 1);
     workerHost.unmount(p.extensionId, p.reason);
+    actionService.clearActionsForExtension(p.extensionId);
     try {
       await iframeUnmountAck(p.extensionId, 'worker');
     } catch (err) {

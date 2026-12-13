@@ -150,4 +150,35 @@ describe('ApplicationService', () => {
       expect(invoke).toHaveBeenCalledWith('list_applications', { extraPaths: ['/custom/path'] });
     });
   });
+
+  describe('quit and forceQuit', () => {
+    it('quit invokes application_quit with force=false and extensionId', async () => {
+      vi.mocked(invoke).mockResolvedValueOnce({ terminated: true, pids: [1234] });
+
+      const result = await service.quit(
+        { bundleId: 'com.apple.Safari', path: '/Applications/Safari.app', name: 'Safari' },
+        'com.example.ext',
+      );
+
+      expect(invoke).toHaveBeenCalledWith('application_quit', {
+        extensionId: 'com.example.ext',
+        target: { bundleId: 'com.apple.Safari', path: '/Applications/Safari.app', name: 'Safari' },
+        force: false,
+      });
+      expect(result).toEqual({ terminated: true, pids: [1234] });
+    });
+
+    it('forceQuit invokes application_quit with force=true and null extensionId for core callers', async () => {
+      vi.mocked(invoke).mockResolvedValueOnce({ terminated: true, pids: [5678] });
+
+      const result = await service.forceQuit({ name: 'Safari' });
+
+      expect(invoke).toHaveBeenCalledWith('application_quit', {
+        extensionId: null,
+        target: { name: 'Safari' },
+        force: true,
+      });
+      expect(result).toEqual({ terminated: true, pids: [5678] });
+    });
+  });
 });

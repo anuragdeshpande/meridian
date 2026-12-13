@@ -1410,3 +1410,145 @@ describe('setActionExecutor', () => {
     expect(() => svc.setActionExecutor('non_existent_action', vi.fn())).not.toThrow();
   });
 });
+
+// ── Tier 2 ActionTarget + SelectedItemPayload ─────────────────────────────────
+
+describe('ActionTarget and SelectedItemPayload', () => {
+  it('shows targeted running-app action only when selected item is a running application', () => {
+    const svc = freshService();
+    svc.setContext(ActionContext.CORE);
+    svc.registerAction({
+      id: 'com.example.quit:quit',
+      label: 'Quit Application',
+      extensionId: 'com.example.quit',
+      context: ActionContext.CORE,
+      shortcut: 'Mod+Shift+Q',
+      target: { itemType: 'application', isRunning: true },
+      execute: undefined as any,
+    });
+
+    mockSearchOrchestrator.items = [
+      {
+        objectId: 'app_safari',
+        name: 'Safari',
+        type: 'application',
+        path: '/Applications/Safari.app',
+        bundleId: 'com.apple.Safari',
+        isRunning: true,
+        score: 1,
+        tier: 1,
+      },
+    ];
+    mockSearchStores.selectedIndex = 0;
+    svc.refreshFiltered();
+    expect(svc.filteredActions.map((a) => a.id)).toContain('com.example.quit:quit');
+
+    // Stopped application should hide the action
+    mockSearchOrchestrator.items = [{ ...mockSearchOrchestrator.items[0], isRunning: false }];
+    svc.refreshFiltered();
+    expect(svc.filteredActions.map((a) => a.id)).not.toContain('com.example.quit:quit');
+
+    // Non-application item should hide the action
+    mockSearchOrchestrator.items = [
+      {
+        objectId: 'file_1',
+        name: 'notes.txt',
+        type: 'file',
+        path: '/tmp/notes.txt',
+        score: 1,
+        tier: 5,
+      },
+    ];
+    svc.refreshFiltered();
+    expect(svc.filteredActions.map((a) => a.id)).not.toContain('com.example.quit:quit');
+
+    // No selection should hide the action
+    mockSearchStores.selectedIndex = -1;
+    svc.refreshFiltered();
+    expect(svc.filteredActions.map((a) => a.id)).not.toContain('com.example.quit:quit');
+  });
+
+  it('hides CORE targeted action when inside an EXTENSION_VIEW context', () => {
+    const svc = freshService();
+    svc.registerAction({
+      id: 'com.example.quit:quit',
+      label: 'Quit Application',
+      extensionId: 'com.example.quit',
+      context: ActionContext.CORE,
+      target: { itemType: 'application', isRunning: true },
+      execute: undefined as any,
+    });
+    mockSearchOrchestrator.items = [
+      {
+        objectId: 'app_safari',
+        name: 'Safari',
+        type: 'application',
+        isRunning: true,
+        score: 1,
+        tier: 1,
+      },
+    ];
+    mockSearchStores.selectedIndex = 0;
+    svc.setContext(ActionContext.EXTENSION_VIEW, 'other.ext');
+    expect(svc.filteredActions.map((a) => a.id)).not.toContain('com.example.quit:quit');
+  });
+
+  it('forwards SelectedItemPayload and worker role when executing a targeted action', async () => {
+    const svc = freshService();
+    const forwarder = vi.fn();
+    svc.setExtensionForwarder(forwarder);
+
+    svc.registerAction({
+      id: 'com.example.quit:quit',
+      label: 'Quit Application',
+      extensionId: 'com.example.quit',
+      context: ActionContext.CORE,
+      target: { itemType: 'application', isRunning: true },
+      execute: undefined as any,
+    });
+    svc.recordActionRole('com.example.quit:quit', 'worker');
+
+    mockSearchOrchestrator.items = [
+      {
+        objectId: 'app_safari',
+        name: 'Safari',
+        type: 'application',
+        path: '/Applications/Safari.app',
+        bundleId: 'com.apple.Safari',
+        isRunning: true,
+        score: 1,
+        tier: 1,
+      },
+    ];
+    mockSearchStores.selectedIndex = 0;
+
+    await svc.executeAction('com.example.quit:quit');
+    expect(forwarder).toHaveBeenCalledWith('com.example.quit', 'com.example.quit:quit', 'worker', {
+      type: 'application',
+      objectId: 'app_safari',
+      name: 'Safari',
+      path: '/Applications/Safari.app',
+      bundleId: 'com.apple.Safari',
+      isRunning: true,
+    });
+  });
+
+  it('clears both actions and direct action roles in clearActionsForExtension', async () => {
+    const svc = freshService();
+    const forwarder = vi.fn();
+    svc.setExtensionForwarder(forwarder);
+
+    svc.registerAction({
+      id: 'com.example.quit:quit',
+      label: 'Quit Application',
+      extensionId: 'com.example.quit',
+      context: ActionContext.CORE,
+      execute: undefined as any,
+    });
+    svc.recordActionRole('com.example.quit:quit', 'worker');
+    svc.clearActionsForExtension('com.example.quit');
+
+    expect(svc.getActionHandlerRole('com.example.quit:quit')).toBeUndefined();
+    expect(svc.getAllActions().some((a) => a.id === 'com.example.quit:quit')).toBe(false);
+  });
+});

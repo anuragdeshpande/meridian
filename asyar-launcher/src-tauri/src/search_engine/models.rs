@@ -117,6 +117,10 @@ pub struct SearchResult {
     /// Set by `merged_search` for application rows whose app is running.
     #[serde(default)]
     pub is_running: bool,
+    /// Platform-native bundle identifier (`CFBundleIdentifier` on macOS,
+    /// `StartupWMClass` / exe stem on Linux) for application rows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bundle_id: Option<String>,
 }
 
 /// Result-level priority hint. `Top` pins the result above all tier 1–5
@@ -532,6 +536,8 @@ mod bindings_export {
             .register::<Application>()
             .register::<Command>()
             .register::<SearchableItem>()
+            .register::<crate::application::quit::AppQuitTarget>()
+            .register::<crate::application::quit::QuitApplicationResult>()
             .register::<SearchResult>()
             .register::<ExternalSearchResult>()
             .register::<ResultPriority>()
