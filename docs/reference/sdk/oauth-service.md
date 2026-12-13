@@ -57,7 +57,7 @@ interface IOAuthService {
 **Minimal usage:**
 
 ```typescript
-import type { IOAuthService } from 'asyar-sdk';
+import type { IOAuthService } from 'meridian-sdk';
 
 const oauth = context.getService<IOAuthService>('oauth');
 
@@ -78,7 +78,7 @@ const response = await network.fetch('https://api.github.com/user', {
 **Typical "connect and use" pattern:**
 
 ```typescript
-import type { IOAuthService, INetworkService, IFeedbackService } from 'asyar-sdk';
+import type { IOAuthService, INetworkService, IFeedbackService } from 'meridian-sdk';
 
 const oauth = context.getService<IOAuthService>('oauth');
 const network = context.getService<INetworkService>('network');
@@ -128,7 +128,7 @@ Extension iframe                        Host (SvelteKit + Rust)
 ──────────────────────────────────────────────────────────────────────────
 1. SDK generates flowId
 2. window.addEventListener('message', …)   ← registered BEFORE invoke
-3. broker.invoke('asyar:service:OAuthService:authorize',
+3. broker.invoke('meridian:service:OAuthService:authorize',
      { providerId, clientId, authorizationUrl, tokenUrl, scopes, flowId })
                                            ────────────────────────────►
                                            4. IpcRouter: permission check (oauth:use)
@@ -147,8 +147,8 @@ Extension iframe                        Host (SvelteKit + Rust)
    SDK keeps window listener active…
 
    [User authorizes in browser]
-   Provider → asyar://oauth/callback?code=X&state=Y
-                                           Tauri deep-link → 'asyar:deep-link' event
+   Provider → meridian://oauth/callback?code=X&state=Y
+                                           Tauri deep-link → 'meridian:deep-link' event
                                            _handleCallback():
                                              Rust: POST tokenUrl
                                                    { code, code_verifier, client_id, … }
@@ -156,7 +156,7 @@ Extension iframe                        Host (SvelteKit + Rust)
                                              AES-256-GCM encrypt tokens
                                              Store in SQLite oauth_tokens table
                                            ◄────────────────────────────
-{ type: 'asyar:oauth:result', flowId, token }   (postMessage push)
+{ type: 'meridian:oauth:result', flowId, token }   (postMessage push)
 
 7. window listener fires, flowId matches
 8. authorize() Promise resolves with OAuthToken ✓

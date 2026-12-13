@@ -94,7 +94,7 @@ onPageChanged(handler: (e: PageChangedEvent) => void): () => void;  // browser:p
 Both return a **synchronous disposer** — call it to unsubscribe. Listeners are ref-counted: the first listener opens one subscription over the bridge and later listeners reuse it; the last disposer tears it down. Disposers are idempotent. Because these fire while the panel is closed, register them from the **worker**.
 
 ```typescript
-import type { IBrowserService } from 'asyar-sdk/contracts';
+import type { IBrowserService } from 'meridian-sdk/contracts';
 
 const browser = context.getService<IBrowserService>('browser');
 

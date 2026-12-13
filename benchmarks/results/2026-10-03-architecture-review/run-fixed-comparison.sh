@@ -12,6 +12,6 @@ for revision in main fixed; do
   bash "$HARNESS/bench.sh" --yes --asyar-app "$app" "$@"
   mkdir -p "$RUN/$revision"
   ditto "$HARNESS/results" "$RUN/$revision"
-  printf '\nSource: `%s`\nCompiler: Rust 1.97.0. Dev identity/profile/keychain: org.asyar.dev. Release symbol stripping disabled; sizes differ from normal releases. Fixed build bypasses Tauri version guard; see fixed/README.md.\n' "$sha" >> "$RUN/$revision/latest.md"
+  printf '\nSource: `%s`\nCompiler: Rust 1.97.0. Dev identity/profile/keychain: com.archipelago.meridian.dev. Release symbol stripping disabled; sizes differ from normal releases. Fixed build bypasses Tauri version guard; see fixed/README.md.\n' "$sha" >> "$RUN/$revision/latest.md"
 done
 echo "Saved fresh reports to $RUN"

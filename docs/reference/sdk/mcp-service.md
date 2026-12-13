@@ -69,7 +69,7 @@ export interface IMcpService {
 **Usage (Discovering servers and tools):**
 
 ```typescript
-import type { IMcpService } from 'asyar-sdk/contracts';
+import type { IMcpService } from 'meridian-sdk/contracts';
 
 // Using context.mcp or context.getService<IMcpService>('mcp')
 const mcp = context.mcp;

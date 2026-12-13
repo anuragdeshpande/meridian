@@ -20,7 +20,7 @@ The fastest path to a running extension is the **built-in "Create Extension" too
 
 Asyar will:
 
-- Resolve the latest `asyar-sdk` version from npm
+- Resolve the latest `meridian-sdk` version from npm
 - Write all project files from templates
 - Run `pnpm install`
 - Run `pnpm run build`

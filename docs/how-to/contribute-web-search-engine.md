@@ -64,8 +64,8 @@ Add `"network"` and `"ai:web-search"` to your `permissions` array, declare a bac
 In your background entrypoint (`src/worker.ts`), register your handler using `context.ai.registerWebSearchEngine` inside your extension's `initialize` method:
 
 ```typescript
-import type { ExtensionContext } from 'asyar-sdk/worker';
-import type { INetworkService, WebSearchQuery, WebSearchResult } from 'asyar-sdk/contracts';
+import type { ExtensionContext } from 'meridian-sdk/worker';
+import type { INetworkService, WebSearchQuery, WebSearchResult } from 'meridian-sdk/contracts';
 
 export default class KeenableExtension {
   async initialize(context: ExtensionContext): Promise<void> {

@@ -61,7 +61,7 @@ function readSignatureFor(bundlePath) {
  *
  * @param {object} options
  * @param {string} options.artifactsDir Root directory containing built release artifacts.
- * @param {string} options.repo GitHub `owner/repo` slug (e.g. `anuragdeshpande/asyar`).
+ * @param {string} options.repo GitHub `owner/repo` slug (e.g. `anuragdeshpande/meridian`).
  * @param {string} options.tag Release git tag (e.g. `v0.1.2-5`).
  * @param {string} [options.version] Optional semver version; defaults to `tag` without leading `v`.
  * @param {string} [options.notes] Release notes markdown text.

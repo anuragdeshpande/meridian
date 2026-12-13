@@ -7,8 +7,8 @@ Thank you for your interest in contributing to Asyar! Whether you're fixing a bu
 ## Community & Questions
 
 - **Discord**: Join our [Discord Server](https://discord.gg/vvYRXrs7Xa) for live discussions, brainstorming, and developer support.
-- **GitHub Discussions**: Use [Discussions](https://github.com/Xoshbin/asyar/discussions) for Q&A, general inquiries, and feature proposals.
-- **GitHub Issues**: Use [Issues](https://github.com/Xoshbin/asyar/issues) to report bugs and track roadmap items.
+- **GitHub Discussions**: Use [Discussions](https://github.com/anuragdeshpande/meridian/discussions) for Q&A, general inquiries, and feature proposals.
+- **GitHub Issues**: Use [Issues](https://github.com/anuragdeshpande/meridian/issues) to report bugs and track roadmap items.
 - **Code of Conduct**: We expect all community members to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
@@ -30,7 +30,7 @@ Thank you for your interest in contributing to Asyar! Whether you're fixing a bu
 Clone the repository and run the setup script:
 
 ```bash
-git clone https://github.com/Xoshbin/asyar.git
+git clone https://github.com/anuragdeshpande/meridian.git
 cd asyar
 node setup.mjs
 ```
@@ -39,7 +39,7 @@ node setup.mjs
 
 1. Installs workspace dependencies with `pnpm install`
 2. Generates required code artifacts and type definitions
-3. Builds the `asyar-sdk` package
+3. Builds the `meridian-sdk` package
 4. Clones sample/optional extensions
 5. Runs `asyar doctor` to verify system requirements
 
@@ -49,11 +49,11 @@ node setup.mjs
 
 Asyar is organized as a pnpm monorepo:
 
-- **`asyar-launcher/`**: The core desktop launcher application.
+- **`meridian-launcher/`**: The core desktop launcher application.
   - `src/`: Svelte 5 frontend UI, services, and built-in features.
   - `src-tauri/`: Rust backend (window management, search indexing, native OS integration, usage DB).
-- **`asyar-sdk/`**: The developer SDK and contracts used by extensions (`view`, `worker`, `contracts`, and `cli`).
-- **`asyar-ext-builder/`**: The extension packaging and build toolchain.
+- **`meridian-sdk/`**: The developer SDK and contracts used by extensions (`view`, `worker`, `contracts`, and `cli`).
+- **`meridian-ext-builder/`**: The extension packaging and build toolchain.
 - **`extensions/`**: Tier 2 sample and community extensions.
 - **`docs/`**: Full developer documentation organized under the [Diátaxis framework](https://diataxis.fr/).
 
@@ -71,10 +71,10 @@ pnpm dev
 pnpm --filter asyar test:run
 
 # Run i18n static analysis & translation enforcement tests
-pnpm --dir asyar-launcher test:run src/services/i18n/noHardcodedStrings.test.ts
+pnpm --dir meridian-launcher test:run src/services/i18n/noHardcodedStrings.test.ts
 
 # Run Rust unit tests
-cd asyar-launcher/src-tauri && cargo test
+cd meridian-launcher/src-tauri && cargo test
 
 # Verify design system token usage
 pnpm check:design
@@ -98,21 +98,21 @@ Asyar enforces a strict **Zero-Hardcoded-Strings** policy across the entire laun
    - In Svelte 5 runes: For arrays containing translated strings, use `$derived([...])` to maintain reactivity when the active locale changes. For module-level constants, expose translated text as getters (a constant is otherwise evaluated once, before the system locale resolves).
    - Don't translate strings the code matches against, internal ids, or seed data stored in the user's database.
 2. **Translation Catalogs**:
-   - Base English translations live in [`asyar-launcher/src/locales/en.json`](asyar-launcher/src/locales/en.json).
+   - Base English translations live in [`meridian-launcher/src/locales/en.json`](meridian-launcher/src/locales/en.json).
    - When adding new keys, append them under the appropriate namespace (`search`, `actions`, `settings`, `features.<feature>`, `common`, or `components`).
    - Never delete or reorder existing keys in `en.json`.
 3. **AST Static Analysis Enforcement**:
-   - Svelte files are statically analyzed by an AST test suite ([`noHardcodedStrings.test.ts`](asyar-launcher/src/services/i18n/noHardcodedStrings.test.ts)), and `catalogs.test.ts` requires every locale to have exactly the keys and placeholders of `en.json`.
+   - Svelte files are statically analyzed by an AST test suite ([`noHardcodedStrings.test.ts`](meridian-launcher/src/services/i18n/noHardcodedStrings.test.ts)), and `catalogs.test.ts` requires every locale to have exactly the keys and placeholders of `en.json`.
    - An invalid `t()` key, a missing or extra catalog key, or a hardcoded literal in a covered position fails local CI and pull request checks.
    - The suite does not scan `.ts` files, every attribute, or plain text in non-interactive elements, so review your diff for literals there yourself. See [Static AST Translation Enforcement](docs/explanation/locale-and-internationalization.md#8-static-ast-translation-enforcement).
 4. **Contributing New Language Translations (Step-by-Step)**:
-   - **Step 1 (Create file)**: Copy [`asyar-launcher/src/locales/en.json`](asyar-launcher/src/locales/en.json) to `asyar-launcher/src/locales/<locale>.json` using your language's ISO / BCP-47 code (e.g. `ckb.json` for Central Kurdish, `de.json` for German, `fr.json` for French, `ar.json` for Arabic, `es.json` for Spanish, `ja.json` for Japanese).
+   - **Step 1 (Create file)**: Copy [`meridian-launcher/src/locales/en.json`](meridian-launcher/src/locales/en.json) to `meridian-launcher/src/locales/<locale>.json` using your language's ISO / BCP-47 code (e.g. `ckb.json` for Central Kurdish, `de.json` for German, `fr.json` for French, `ar.json` for Arabic, `es.json` for Spanish, `ja.json` for Japanese).
    - **Step 2 (Translate)**: Translate the string values into your target language. Keep the JSON object keys and hierarchy identical to `en.json`.
    - **Step 3 (Verify)**: Run the catalog verification test to ensure all keys and structures match:
      ```bash
-     pnpm --dir asyar-launcher test:run src/services/i18n/
+     pnpm --dir meridian-launcher test:run src/services/i18n/
      ```
-   - **Step 4 (Native strings)**: The tray menu and a few window titles are rendered by Rust, not the frontend. Add your language to [`asyar-launcher/src-tauri/src/locale/native.rs`](asyar-launcher/src-tauri/src/locale/native.rs) (the `match` is exhaustive, so the compiler lists what is missing) and run `cargo test --lib locale` from `asyar-launcher/src-tauri`.
+   - **Step 4 (Native strings)**: The tray menu and a few window titles are rendered by Rust, not the frontend. Add your language to [`meridian-launcher/src-tauri/src/locale/native.rs`](meridian-launcher/src-tauri/src/locale/native.rs) (the `match` is exhaustive, so the compiler lists what is missing) and run `cargo test --lib locale` from `meridian-launcher/src-tauri`.
    - For complete documentation on candidate fallbacks, manifest localization, and UI reactivity, see **[How to Add and Maintain Translations](docs/how-to/add-translations.md)**.
 
 ---
@@ -133,7 +133,7 @@ Before diving deep into code, explore the developer documentation in [`docs/`](d
 If you want to contribute but aren't sure where to start:
 
 1. **Translate Asyar into Your Language**:
-   - Help make Asyar accessible worldwide by contributing locale catalogs for your native language in `asyar-launcher/src/locales/`.
+   - Help make Asyar accessible worldwide by contributing locale catalogs for your native language in `meridian-launcher/src/locales/`.
 2. **Build or Improve an Extension**:
    - Creating a new extension or adding features to existing extensions in `extensions/` is the fastest, safest way to contribute without modifying core launcher internals.
    - You can test extensions locally using `asyar dev` or sideload them directly into your development build.
@@ -141,7 +141,7 @@ If you want to contribute but aren't sure where to start:
    - Clarify developer guides or tutorials in `docs/`.
    - Improve error messages or help text.
 4. **Check Open Issues & Discussions**:
-   - Browse [open issues](https://github.com/Xoshbin/asyar/issues) and [discussions](https://github.com/Xoshbin/asyar/discussions).
+   - Browse [open issues](https://github.com/anuragdeshpande/meridian/issues) and [discussions](https://github.com/anuragdeshpande/meridian/discussions).
    - If an issue seems interesting, leave a comment asking for context or confirmation before starting significant work.
 
 ---
@@ -149,7 +149,7 @@ If you want to contribute but aren't sure where to start:
 ## Proposing Features & UI Changes
 
 1. **Discuss Before Implementing**:
-   - For any new feature, major architectural change, or cross-cutting functionality, open a [GitHub Issue](https://github.com/Xoshbin/asyar/issues) or [Discussion](https://github.com/Xoshbin/asyar/discussions) first to agree on scope and direction.
+   - For any new feature, major architectural change, or cross-cutting functionality, open a [GitHub Issue](https://github.com/anuragdeshpande/meridian/issues) or [Discussion](https://github.com/anuragdeshpande/meridian/discussions) first to agree on scope and direction.
 2. **Prototype-First for UI & View Changes**:
    - If you are proposing a redesign, new layout, or visual change to an existing view, share a mockup, wireframe, or prototype first. Aligning on UX upfront ensures the design fits Asyar's design system before anyone spends time writing code.
 

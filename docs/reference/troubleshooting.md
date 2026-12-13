@@ -12,7 +12,7 @@ Yes. Any framework that builds to static HTML/JS/CSS works. Install the framewor
 
 **Q: Can I use `localStorage` for storage?**
 
-Yes, `localStorage` is scoped to the `asyar-extension://` origin within your extension's iframe. Data persists across sessions and is completely isolated from other extensions. Use it freely for transient local state. For data that should survive extension updates and be backed by SQLite, use `StorageService` instead (requires `storage:read`/`storage:write` permissions). Use `SettingsService` when you need reactive subscription support.
+Yes, `localStorage` is scoped to the `meridian-extension://` origin within your extension's iframe. Data persists across sessions and is completely isolated from other extensions. Use it freely for transient local state. For data that should survive extension updates and be backed by SQLite, use `StorageService` instead (requires `storage:read`/`storage:write` permissions). Use `SettingsService` when you need reactive subscription support.
 
 **Q: Can I open a URL in the system browser?**
 
@@ -21,7 +21,7 @@ Yes, declare `"shell:open-url"` in your permissions and send a raw postMessage:
 ```typescript
 window.parent.postMessage(
   {
-    type: 'asyar:api:opener:open',
+    type: 'meridian:api:opener:open',
     url: 'https://example.com',
   },
   '*',
@@ -38,10 +38,10 @@ For larger or more complex state, use `localStorage`, `StorageService`, or `Sett
 
 1. Open DevTools (right-click → Inspect Element in your extension's panel area).
 2. Check the Console for JavaScript errors.
-3. Confirm `window.parent.postMessage({ type: 'asyar:extension:loaded', extensionId }, '*')` is called in `main.ts`. Without this signal, the host will not consider the iframe initialized.
+3. Confirm `window.parent.postMessage({ type: 'meridian:extension:loaded', extensionId }, '*')` is called in `main.ts`. Without this signal, the host will not consider the iframe initialized.
 4. Check that `index.html` has `<div id="app"></div>` and the `<script>` tag pointing to `src/main.ts`.
 
-**Q: The `asyar:extension:loaded` signal — is it required?**
+**Q: The `meridian:extension:loaded` signal — is it required?**
 
 Yes. The host waits for this specific postMessage before routing any service calls or action triggers to your iframe. Without it, your extension appears loaded in the panel but service calls from the host (like search queries or command invocations) never arrive.
 
@@ -77,7 +77,7 @@ Or open the folder manually in your IDE. The `dev_extensions.json` registration 
 
 **Q: Does `asyar link` work with production release builds of Asyar?**
 
-Yes. When you run `asyar link`, the CLI both creates a symlink in `$APPDATA/extensions/<id>` and registers your extension's absolute source directory in `$APPDATA/dev_extensions.json`. Asyar's custom protocol handler (`asyar-extension://`) reads this registry to allow local file access on production release builds without 403 access violations. To clean up the registration and symlink, run `asyar unlink`.
+Yes. When you run `asyar link`, the CLI both creates a symlink in `$APPDATA/extensions/<id>` and registers your extension's absolute source directory in `$APPDATA/dev_extensions.json`. Asyar's custom protocol handler (`meridian-extension://`) reads this registry to allow local file access on production release builds without 403 access violations. To clean up the registration and symlink, run `asyar unlink`.
 
 **Q: How do I test my extension the way users install it?**
 
@@ -122,4 +122,4 @@ Check the Asyar developer log for these messages.
 
 ---
 
-_This document is maintained alongside the `asyar-sdk` package. For bug reports, feature requests, or corrections, open an issue in the Asyar project repository._
+_This document is maintained alongside the `meridian-sdk` package. For bug reports, feature requests, or corrections, open an issue in the Asyar project repository._

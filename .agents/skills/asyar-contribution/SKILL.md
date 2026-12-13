@@ -11,10 +11,10 @@ Follow this workflow before opening or updating a pull request in `Asyar-Project
 
 Run `git status` and `git diff --stat main...HEAD` (or against the base branch) to see every modified file and classify the PR:
 
-- **Launcher UI / UX**: `asyar-launcher/src/**` (Svelte components, CSS/tokens, shortcuts, settings, i18n)
-- **SDK / Extensions**: `asyar-sdk/**`, `asyar-ext-builder/**`, `extensions/**`, or IPC contracts
-- **Rust Backend / Platform**: `asyar-launcher/src-tauri/**`
-- **Docs / Tooling / Other**: `docs/**`, `scripts/**`, `.github/**`, `asyar-launcher/src/locales/**`
+- **Launcher UI / UX**: `meridian-launcher/src/**` (Svelte components, CSS/tokens, shortcuts, settings, i18n)
+- **SDK / Extensions**: `meridian-sdk/**`, `meridian-ext-builder/**`, `extensions/**`, or IPC contracts
+- **Rust Backend / Platform**: `meridian-launcher/src-tauri/**`
+- **Docs / Tooling / Other**: `docs/**`, `scripts/**`, `.github/**`, `meridian-launcher/src/locales/**`
 
 ## 2. Run Verification
 

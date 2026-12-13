@@ -29,7 +29,7 @@ test('generates full 6-platform manifest from CI artifact subdirs', () => {
 
     const manifest = generateUpdaterManifest({
       artifactsDir: dir,
-      repo: 'anuragdeshpande/asyar',
+      repo: 'anuragdeshpande/meridian',
       tag: 'v0.1.3',
       notes: 'Release notes',
       pubDate: '2026-11-29T18:00:00Z',
@@ -39,11 +39,11 @@ test('generates full 6-platform manifest from CI artifact subdirs', () => {
     assert.equal(manifest.notes, 'Release notes');
     assert.equal(manifest.pub_date, '2026-11-29T18:00:00Z');
     assert.deepEqual(manifest.platforms['darwin-aarch64'], {
-      url: 'https://github.com/anuragdeshpande/asyar/releases/download/v0.1.3/asyar_arm64.app.tar.gz',
+      url: 'https://github.com/anuragdeshpande/meridian/releases/download/v0.1.3/asyar_arm64.app.tar.gz',
       signature: 'sig-mac-arm',
     });
     assert.deepEqual(manifest.platforms['darwin-x86_64'], {
-      url: 'https://github.com/anuragdeshpande/asyar/releases/download/v0.1.3/asyar_x64.app.tar.gz',
+      url: 'https://github.com/anuragdeshpande/meridian/releases/download/v0.1.3/asyar_x64.app.tar.gz',
       signature: 'sig-mac-x64',
     });
     assert.equal(Object.keys(manifest.platforms).length, 6);
@@ -61,7 +61,7 @@ test('supports flat macOS-only local release directory layout', () => {
 
     const manifest = generateUpdaterManifest({
       artifactsDir: dir,
-      repo: 'anuragdeshpande/asyar',
+      repo: 'anuragdeshpande/meridian',
       tag: 'v0.1.2-5',
       pubDate: '2026-11-29T18:00:00Z',
     });
@@ -69,7 +69,7 @@ test('supports flat macOS-only local release directory layout', () => {
     assert.equal(manifest.version, '0.1.2-5');
     assert.deepEqual(manifest.platforms, {
       'darwin-aarch64': {
-        url: 'https://github.com/anuragdeshpande/asyar/releases/download/v0.1.2-5/asyar_arm64.app.tar.gz',
+        url: 'https://github.com/anuragdeshpande/meridian/releases/download/v0.1.2-5/asyar_arm64.app.tar.gz',
         signature: 'sig-local-arm',
       },
     });
@@ -88,7 +88,7 @@ test('throws when an updater bundle is missing its .sig file', () => {
       () =>
         generateUpdaterManifest({
           artifactsDir: dir,
-          repo: 'anuragdeshpande/asyar',
+          repo: 'anuragdeshpande/meridian',
           tag: 'v0.1.3',
         }),
       /Missing signature file/,
@@ -105,7 +105,7 @@ test('throws when no updater bundles exist in artifactsDir', () => {
       () =>
         generateUpdaterManifest({
           artifactsDir: dir,
-          repo: 'anuragdeshpande/asyar',
+          repo: 'anuragdeshpande/meridian',
           tag: 'v0.1.3',
         }),
       /No updater bundles found/,

@@ -162,7 +162,7 @@ The launcher action panel exposes a built-in **Uninstall Application** action. I
 
 - The `application:*` namespace today is read-only (frontmost metadata, installed-app listing, presence queries). Adding a destructive file-system write to it would be a capability jump that every extension using the namespace would inherit.
 - The UX belongs in the launcher shell. Confirmation, trash/uninstaller feedback, and the action-panel gating are all shell responsibilities.
-- The backing Tauri command rejects any Tier 2 caller with `AppError::Permission`. Even `asyar:api:invoke` pass-through can't reach it.
+- The backing Tauri command rejects any Tier 2 caller with `AppError::Permission`. Even `meridian:api:invoke` pass-through can't reach it.
 
 Extensions that need to react to uninstalls — for example to invalidate cached bundle metadata — should subscribe to `onApplicationsChanged`; the index watcher fires automatically when the bundle disappears from a scanned directory.
 

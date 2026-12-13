@@ -49,7 +49,7 @@ Two built-in dispatch sites set it:
 
 Ad-hoc runs started via `RunService.start()` from a Tier 2 extension leave `subjectId` undefined — the public `RunStartInput` type has no such field, so third-party extensions cannot set it. Only built-in dispatch sites produce the join.
 
-The `subjectId` travels the full stack: `Run.subject_id` as `Option<String>` in Rust, persisted in the `runs_history.subject_id` TEXT column in SQLite, serialised as camelCase `subjectId` on the wire, and typed as `subjectId?: string` on the `Run` interface in `asyar-sdk/contracts/runs.ts`.
+The `subjectId` travels the full stack: `Run.subject_id` as `Option<String>` in Rust, persisted in the `runs_history.subject_id` TEXT column in SQLite, serialised as camelCase `subjectId` on the wire, and typed as `subjectId?: string` on the `Run` interface in `meridian-sdk/contracts/runs.ts`.
 
 ## Section routing — Scripts, Agents, Commands
 

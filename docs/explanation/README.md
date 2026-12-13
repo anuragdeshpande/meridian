@@ -13,14 +13,14 @@ Understanding-oriented background. These pages describe how Asyar works and why 
 - **[Two-tier model](./two-tier-model.md)** — Built-in features vs installed extensions. Why the two-tier split exists.
 - **[Extension UI philosophy](./extension-ui-philosophy.md)** — Why `mode: "view"` uses open webviews (VS Code model) instead of a bundled widget kit or declarative JSON UI.
 - **[IPC bridge](./ipc-bridge.md)** — How service calls travel from an iframe to the host and back.
-- **[asyar-extension:// protocol](./asyar-extension-protocol.md)** — How iframe URLs resolve to files on disk.
+- **[meridian-extension:// protocol](./meridian-extension-protocol.md)** — How iframe URLs resolve to files on disk.
 - **[Permission system](./permission-system.md)** — Iframe sandbox, CSP, and the two-layer permission check.
 - **[Lifecycle](./lifecycle.md)** — Discovery → initialize → activate → active → deactivate.
 
 ### Launcher internals (for contributors)
 
 - **[System overview](./system-overview.md)** — The Rust host, SvelteKit WebView, and the custom protocol.
-- **[Technology stack](./technology-stack.md)** — Tauri 2, SvelteKit, asyar-sdk, the custom protocol.
+- **[Technology stack](./technology-stack.md)** — Tauri 2, SvelteKit, meridian-sdk, the custom protocol.
 - **[Host startup, installation & view rendering](./host-startup-and-installation.md)** — What happens from app launch to a rendered view.
 - **[Host OS integration & data flow](./host-os-integration.md)** — OS-level hooks and cross-layer data flow diagrams.
 - **[Launcher rendering lifecycle](./launcher-rendering-lifecycle.md)** — How the launcher stays flicker-free on macOS: the pinned webview, the parked panel, and paint-synchronized resizes.

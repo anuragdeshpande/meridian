@@ -30,8 +30,8 @@ When the extension is enabled, Asyar materialises **two execution contexts** for
   (automatically generated from `src/view.ts` by `defineExtensionConfig`, or
   provided manually). Hosts UI rendering only.
 
-Both contexts are sandboxed at `asyar-extension://<id>/` (macOS/Linux) or
-`http://asyar-extension.localhost/<id>/` (Windows). They communicate with
+Both contexts are sandboxed at `meridian-extension://<id>/` (macOS/Linux) or
+`http://meridian-extension.localhost/<id>/` (Windows). They communicate with
 each other through a launcher-brokered state mailbox and an RPC primitive.
 
 For the lifecycle state machine, mailbox semantics, and the view↔worker RPC
@@ -85,12 +85,12 @@ For the full schema, see [`manifest.md`](../manifest.md).
 The worker bundle runs in a headless Web Worker (`background.main`).
 For entry detection, `defineExtensionConfig` checks `worker.html` before
 `src/worker.ts` and selects `worker.html` when both exist; `worker.html` is optional. It must import from
-`asyar-sdk/worker`, never from `asyar-sdk/view` — the `/worker` entry asserts
-`self.__ASYAR_ROLE__ === "worker"` at load time and exposes the worker-safe
+`meridian-sdk/worker`, never from `meridian-sdk/view` — the `/worker` entry asserts
+`self.__MERIDIAN_ROLE__ === "worker"` at load time and exposes the worker-safe
 proxy bag (no DOM-dependent helpers).
 
 ```typescript
-import { ExtensionContext, extensionBridge } from 'asyar-sdk/worker';
+import { ExtensionContext, extensionBridge } from 'meridian-sdk/worker';
 import manifest from '../manifest.json';
 
 const context = new ExtensionContext();
@@ -121,14 +121,14 @@ context.onRequest<{}, { rounds: number }>('getStats', async () => {
 
 ## View entry — `src/view.ts`
 
-The view bundle imports from `asyar-sdk/view`, which asserts
-`window.__ASYAR_ROLE__ === "view"` and exposes the full proxy bag plus DOM
+The view bundle imports from `meridian-sdk/view`, which asserts
+`window.__MERIDIAN_ROLE__ === "view"` and exposes the full proxy bag plus DOM
 helpers (icon custom element, theme injector, `onSearch`, `onKey`). Both
 `view.html` and `worker.html` are optional — `defineExtensionConfig`
 auto-detects `src/view.ts` and generates `view.html` automatically.
 
 ```typescript
-import { ExtensionContext, extensionBridge, registerIconElement } from 'asyar-sdk/view';
+import { ExtensionContext, extensionBridge, registerIconElement } from 'meridian-sdk/view';
 import PomodoroView from './PomodoroView.svelte';
 import { mount } from 'svelte';
 import manifest from '../manifest.json';
@@ -157,7 +157,7 @@ Inside the view component, call worker handlers with `context.request`:
 
 ```svelte
 <script lang="ts">
-  import type { ExtensionContext } from 'asyar-sdk/view';
+  import type { ExtensionContext } from 'meridian-sdk/view';
   let { context }: { context: ExtensionContext } = $props();
   let stats = $state<{ rounds: number } | null>(null);
 
@@ -176,7 +176,7 @@ opened, a command fired) rather than leaving the launcher floating.
 
 ```svelte
 <script lang="ts">
-  import type { ExtensionContext } from 'asyar-sdk/view';
+  import type { ExtensionContext } from 'meridian-sdk/view';
   let { context }: { context: ExtensionContext } = $props();
 
   async function killAndDismiss(pids: number[]) {
@@ -187,7 +187,7 @@ opened, a command fired) rather than leaving the launcher floating.
 ```
 
 It is **synchronous, fire-and-forget, and ungated** — no permission, no
-return value. Under the hood it posts `asyar:window:hide` to the host frame;
+return value. Under the hood it posts `meridian:window:hide` to the host frame;
 calling it outside a view iframe is a no-op.
 
 ## Searchable extensions
@@ -198,7 +198,7 @@ for `search()` is the **worker** — it stays mounted while the user types, so
 results are instant. Register the search handler in `src/worker.ts`:
 
 ```typescript
-import { ExtensionContext, extensionBridge } from 'asyar-sdk/worker';
+import { ExtensionContext, extensionBridge } from 'meridian-sdk/worker';
 
 extensionBridge.registerExtensionImplementation(extensionId, {
   async search(query: string) {

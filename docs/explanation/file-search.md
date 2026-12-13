@@ -11,7 +11,7 @@ work is bounded by construction, not by how many files exist on disk.
 
 ## 1. Rust module map
 
-All of it lives under `asyar-launcher/src-tauri/src/file_index/`:
+All of it lives under `meridian-launcher/src-tauri/src/file_index/`:
 
 | File                                                  | Responsibility                                                                                                     |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -29,7 +29,7 @@ All of it lives under `asyar-launcher/src-tauri/src/file_index/`:
 | `provider.rs` + `deep/{mdfind,everything,plocate}.rs` | On-demand "Deep Search" escalation to the OS-native search tool                                                    |
 | `commands.rs`                                         | Thin `#[tauri::command]` wrappers — no logic beyond extract/delegate/map-error                                     |
 
-`asyar-launcher/src-tauri/src/thumbnail/` is a separate, related subsystem
+`meridian-launcher/src-tauri/src/thumbnail/` is a separate, related subsystem
 (§7).
 
 Two SQLite tables back learning/pins: `storage/file_search_selections.rs`,
@@ -101,7 +101,7 @@ load snapshot (instant, if present)
 A manual or config-triggered rebuild (`file_index_rebuild` /
 `file_index_set_config`) calls `FileIndexState::mark_rescanning()`
 **synchronously** — before the actual scan is spawned — and emits
-`asyar:file-index-status` immediately. This matters: the scan itself runs
+`meridian:file-index-status` immediately. This matters: the scan itself runs
 on a `spawn_blocking` task and can take several seconds on a large
 `$HOME`; without the synchronous status flip, the UI would show stale
 `Ready` data with no indication anything was happening until the scan
@@ -170,13 +170,13 @@ flips status to `CapReached` rather than growing unbounded.
 
 ## 7. Thumbnails — a separate, related subsystem
 
-`asyar-launcher/src-tauri/src/thumbnail/` generates and caches file preview
+`meridian-launcher/src-tauri/src/thumbnail/` generates and caches file preview
 thumbnails, served the same way application icons already are:
 
 ```
 get_file_thumbnail(path, maxDim)
   → cache key = hash(path, mtime, size, maxDim)   // an edit produces a new key automatically
-  → cache hit?  → return asyar-thumb://<key>.png instantly
+  → cache hit?  → return meridian-thumb://<key>.png instantly
   → cache miss  → generate (bounded to 3 concurrent generations), cache, return
 ```
 
@@ -229,7 +229,7 @@ every write once over budget.
 | `file_search_clear_history`             | `{}`                           | `()`                                          |
 | `deep_search_availability`              | `{}`                           | `string \| null` (provider id)                |
 | `deep_search`                           | `{query, limit?}`              | `FileHit[]`                                   |
-| `get_file_thumbnail`                    | `{path, maxDim?}`              | `string \| null` (an `asyar-thumb://` URL)    |
+| `get_file_thumbnail`                    | `{path, maxDim?}`              | `string \| null` (an `meridian-thumb://` URL) |
 | `read_text_preview`                     | `{pathStr, maxBytes?}`         | `string` (bounded, lossy-UTF8)                |
 | `open_in_terminal` / `quick_look_path`  | `{pathStr}`                    | `()`                                          |
 
@@ -241,7 +241,7 @@ Rust command instead, which isn't subject to that scope at all. This is
 also why thumbnails are generated Rust-side rather than read via
 `plugin-fs` in the frontend.
 
-Event: `asyar:file-index-status` — emitted on every state transition
+Event: `meridian:file-index-status` — emitted on every state transition
 (startup, rebuild start/end, config change). A rebuild's only visible
 milestones are the synchronous `Rescanning` flip and the final
 `Ready`/`CapReached` emission (§4); there is no mid-scan progress event.
@@ -261,7 +261,7 @@ File search integrates with root search through a decoupled two-pass architectur
    - `append_inline_file_results` checks `FileIndexConfig::root_search_enabled` and requires a $\ge 3$ character query.
    - Candidates are queried from the in-memory index, capped at 4 results, and assigned `Tier::Files` (tier 5).
    - Normalized cross-platform path deduplication prevents file hits from duplicating `.app` bundles or executables already returned by application search.
-   - On the frontend, file rows display parent-folder subtitles (`~/Documents`), render native OS icons via `asyar-thumb://`, and support `⌘Y` Quick Look and `⌘K` file actions.
+   - On the frontend, file rows display parent-folder subtitles (`~/Documents`), render native OS icons via `meridian-thumb://`, and support `⌘Y` Quick Look and `⌘K` file actions.
 
 3. **No synthetic "Search files for …" row.** Like Raycast, matching files show inline and the dedicated **Search Files** command is the way into the full view. Root search hands every command the text in the search bar, but for `show-files` that text was only used to _find_ the command (a prefix like "sea", an alias, a typo), so `FileSearchExtension.executeCommand` ignores it and the view opens empty. (An earlier variant that kept a seeding fallback row on its own `cmd_file-search_dyn_search-for` id is preserved in `.agents/variants/892-fallback-row-dispatcher.patch` for A/B comparison.)
 

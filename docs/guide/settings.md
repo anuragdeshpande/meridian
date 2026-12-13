@@ -122,7 +122,7 @@ This section is split across two related tabs.
 
 - **Sign in** — Sign in with GitHub or Google to get access to cloud sync, AI conversation history sync, and premium features. See [Sync & Backup](./sync-and-backup.md) for full details.
 - **Features** — Shows which subscription features are active on your account.
-- **Subscription** — Opens your subscription management page on asyar.org.
+- **Subscription** — Opens your subscription management page on github.com/anuragdeshpande/meridian.
 - **Cloud Sync** — Shows the last sync time and lets you trigger a manual sync. Requires an active subscription.
 - **Encrypted Sync** — Toggle end-to-end encryption for synced data. See [Sync & Backup](./sync-and-backup.md) for details.
 

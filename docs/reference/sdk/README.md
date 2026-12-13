@@ -10,8 +10,8 @@ own `ExtensionContext`. Services are accessed through
 
 ```typescript
 // Web Worker — src/worker.ts
-import { ExtensionContext } from 'asyar-sdk/worker';
-import type { IFeedbackService } from 'asyar-sdk/contracts';
+import { ExtensionContext } from 'meridian-sdk/worker';
+import type { IFeedbackService } from 'meridian-sdk/contracts';
 import manifest from '../manifest.json';
 
 const context = new ExtensionContext();
@@ -22,8 +22,8 @@ const feedback = context.getService<IFeedbackService>('feedback');
 
 ```typescript
 // View iframe — src/view.ts
-import { ExtensionContext } from 'asyar-sdk/view';
-import type { IFeedbackService } from 'asyar-sdk/contracts';
+import { ExtensionContext } from 'meridian-sdk/view';
+import type { IFeedbackService } from 'meridian-sdk/contracts';
 import manifest from '../manifest.json';
 
 const context = new ExtensionContext();
@@ -32,8 +32,8 @@ context.setExtensionId(manifest.id);
 const feedback = context.getService<IFeedbackService>('feedback');
 ```
 
-The role assertion (`self.__ASYAR_ROLE__` / `window.__ASYAR_ROLE__`) is checked
-at module load — importing `asyar-sdk/view` from a worker bundle (or
+The role assertion (`self.__MERIDIAN_ROLE__` / `window.__MERIDIAN_ROLE__`) is checked
+at module load — importing `meridian-sdk/view` from a worker bundle (or
 vice-versa) fails fast with a clear error.
 
 > ⚠️ **Create exactly one `ExtensionContext` per context.** The view constructor attaches `focusin`/`focusout` listeners for input-focus tracking. Creating a second context (e.g. inside a Svelte component's `onMount`) attaches duplicate listeners, causes double IPC calls, and can break the ⌘K shortcut detection. Worker and view each get their own — that's expected — but each role should only ever instantiate one.

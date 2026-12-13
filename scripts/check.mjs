@@ -16,7 +16,7 @@ let hasErrors = false;
 console.log('Running asyar doctor...\n');
 try {
   execSync('node dist/cli/index.js doctor', {
-    cwd: resolve(root, 'asyar-sdk'),
+    cwd: resolve(root, 'meridian-sdk'),
     stdio: 'inherit',
   });
 } catch {
@@ -35,7 +35,7 @@ try {
 console.log('\nRunning type checks (svelte-check)...\n');
 try {
   execSync('pnpm run check', {
-    cwd: resolve(root, 'asyar-launcher'),
+    cwd: resolve(root, 'meridian-launcher'),
     stdio: 'inherit',
   });
   console.log('\n✓ Type checks passed');

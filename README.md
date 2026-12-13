@@ -1,23 +1,22 @@
 <div align="center">
-  <img src="./docs/images/app-icon.png" width="112" height="112" alt="Asyar app icon">
-  <h1>Asyar</h1>
-  <p><strong>The power of Raycast. The speed of Alfred. Privacy by design.</strong></p>
-  <p>A fast, native Rust & Tauri launcher for macOS, Windows, and Linux.</p>
+  <img src="./docs/images/app-icon.png" width="112" height="112" alt="Meridian app icon">
+  <h1>Meridian</h1>
+  <p><strong>Archipelago’s native desktop launcher. Privacy by design.</strong></p>
+  <p>A fast, local-first Rust & Tauri launcher themed for Archipelago — derived from <a href="https://github.com/Xoshbin/asyar">Asyar</a>.</p>
   <p>
-    <a href="https://www.reddit.com/r/asyarapp/"><img alt="Reddit" src="https://img.shields.io/badge/Reddit-r%2Fasyarapp-FF4500?logo=reddit&logoColor=white"></a>
-    <a href="https://discord.gg/vvYRXrs7Xa"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white"></a>
-    <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-AGPL_v3-blue.svg"></a>
+    <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-GPL--3.0--only-blue.svg"></a>
+    <a href="NOTICE.md"><img alt="Upstream Notice" src="https://img.shields.io/badge/Based%20on-Asyar-111317"></a>
   </p>
   <p>
-    <a href="https://asyar.org/download"><strong>Download</strong></a>
+    <a href="https://github.com/anuragdeshpande/meridian/releases"><strong>Download</strong></a>
     ·
-    <a href="https://asyar.org/release-notes">Release Notes</a>
-    ·
-    <a href="https://discord.gg/vvYRXrs7Xa">Community</a>
+    <a href="NOTICE.md">Notices & Attribution</a>
     ·
     <a href="docs/">Documentation</a>
   </p>
 </div>
+
+> **Modification & License Notice (GPL-3.0 §5):** Meridian is a modified derivative of [Asyar](https://github.com/Xoshbin/asyar) (Copyright (c) 2026 Khoshbin Ali), modified by Anurag Deshpande / Archipelago on 2026-12-13. The core launcher (`meridian-launcher`, `meridian-raycast-runtime`, and Rust crates) is licensed under **`GPL-3.0-only`** with NO WARRANTY; `meridian-sdk` and `meridian-ext-builder` remain under **`MIT`**. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
 https://github.com/user-attachments/assets/ad0e51f5-9b1c-4674-9021-4204aa85ecce
 
@@ -92,28 +91,28 @@ Don't take my word for it: [`benchmarks/bench.sh`](benchmarks/README.md) measure
 **macOS / Linux:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Xoshbin/asyar/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/anuragdeshpande/meridian/main/install.sh | sh
 ```
 
 **macOS, via Homebrew:**
 
 ```bash
-brew tap Xoshbin/asyar
+brew tap anuragdeshpande/meridian
 brew trust --tap xoshbin/asyar   # one-time — Homebrew 6+ requires trusting third-party taps
 brew install --cask asyar
 ```
 
 **Windows, or a manual download for any OS:** grab the installer for your platform from
-[Releases](https://github.com/Xoshbin/asyar/releases).
+[Releases](https://github.com/anuragdeshpande/meridian/releases).
 
 **Linux (Wayland) Shortcut Setup:**
 
-The Linux installer places the AppImage at `~/.local/bin/asyar` and a lightweight summon command beside it at `~/.local/bin/asyar-summon`. Wayland protocol security prevents background applications from intercepting global keyboard shortcuts directly, so bind your preferred shortcut in your desktop environment or window manager to execute `asyar-summon`:
+The Linux installer places the AppImage at `~/.local/bin/asyar` and a lightweight summon command beside it at `~/.local/bin/meridian-summon`. Wayland protocol security prevents background applications from intercepting global keyboard shortcuts directly, so bind your preferred shortcut in your desktop environment or window manager to execute `meridian-summon`:
 
-- **GNOME:** Open **Settings** → **Keyboard** → **View and Customize Shortcuts** → **Custom Shortcuts**, click **+**, set Name to `Asyar`, Command to `asyar-summon`, and assign your shortcut (e.g. `Ctrl+Space` or `Super+Space`).
-- **KDE Plasma:** Open **System Settings** → **Shortcuts** → **Custom Shortcuts** (or **Command/URL**), add a new global shortcut for `asyar-summon`, and set your trigger key (e.g. `Alt+Space` or `Meta+Space`).
-- **Hyprland:** Add `bind = ALT, SPACE, exec, asyar-summon` to `~/.config/hypr/hyprland.conf`.
-- **Sway:** Add `bindsym Mod1+space exec asyar-summon` to `~/.config/sway/config`.
+- **GNOME:** Open **Settings** → **Keyboard** → **View and Customize Shortcuts** → **Custom Shortcuts**, click **+**, set Name to `Asyar`, Command to `meridian-summon`, and assign your shortcut (e.g. `Ctrl+Space` or `Super+Space`).
+- **KDE Plasma:** Open **System Settings** → **Shortcuts** → **Custom Shortcuts** (or **Command/URL**), add a new global shortcut for `meridian-summon`, and set your trigger key (e.g. `Alt+Space` or `Meta+Space`).
+- **Hyprland:** Add `bind = ALT, SPACE, exec, meridian-summon` to `~/.config/hypr/hyprland.conf`.
+- **Sway:** Add `bindsym Mod1+space exec meridian-summon` to `~/.config/sway/config`.
 
 ---
 
@@ -173,13 +172,13 @@ If you are moving over from Raycast, you don't have to rebuild your configuratio
 - **Window Management** — 17 built-in layout presets (halves, quarters, thirds, maximize, center) plus custom saved layouts; undo the last move with "Restore Previous"; works on macOS, Windows, and Linux
 - **Context Modes** — Type prefixes (`ask ai`, a URL, etc.) to switch the launcher into a specialized mode; visual chips indicate the active context
 - **Create Extension** — Scaffold a new extension from a template without leaving the launcher
-- **AI Extension Builder** — Describe an extension in plain language (_"build an extension for Notion"_) and an AI agent scaffolds, codes, builds, and verifies it for you — gating feasibility up front, asking clarifying questions via notifications, and dropping a working extension into `~/AsyarExtensions`. Uses your own Anthropic key (BYOK, no Asyar account). Browse and one-click-publish everything you've built from the **My Extensions** view.
+- **AI Extension Builder** — Describe an extension in plain language (_"build an extension for Notion"_) and an AI agent scaffolds, codes, builds, and verifies it for you — gating feasibility up front, asking clarifying questions via notifications, and dropping a working extension into `~/MeridianExtensions`. Uses your own Anthropic key (BYOK, no Asyar account). Browse and one-click-publish everything you've built from the **My Extensions** view.
 - **Themes** — Customize the launcher's appearance with built-in themes or create your own
 - **Backup & Restore** — Export and import your data locally; optional password encryption for sensitive fields
 - **Privacy by Default** — Clipboard items the OS or source app marks private (NSPasteboard concealed/transient/auto-generated, Windows clipboard-history opt-out) are never stored; password managers (1Password, Bitwarden, KeePassXC, Dashlane, Enpass, LastPass, Apple Keychain Access) are denylisted by default. Known secret formats (AWS keys, GitHub/GitLab/Stripe/Slack/OpenAI/Anthropic tokens, JWTs, PEM private keys, Luhn-validated credit cards) are redacted in place across clipboard, snippets, and AI conversations — including before the AI provider sees them.
-- **Extension Store** — Browse and install extensions from [asyar.org](https://asyar.org)
+- **Extension Store** — Browse and install extensions from [github.com/anuragdeshpande/meridian](https://github.com/anuragdeshpande/meridian)
 - **Root-Search Extension Actions** — Extensions declare ⌘K actions directly in `manifest.json` at two scopes: extension-level (any command selected) and command-level (only that command). Both scopes stack automatically.
-- **Deep Link Integration** — Trigger any extension command from a browser, terminal, or script via `asyar://extensions/{extensionId}/{commandId}?param=value` URLs
+- **Deep Link Integration** — Trigger any extension command from a browser, terminal, or script via `meridian://extensions/{extensionId}/{commandId}?param=value` URLs
 - **Reactive Live Subtitles** — Extensions push real-time data into search result subtitles without re-running a search; used by the built-in calculator and available to any extension via `updateCommandMetadata()`
 - **Background Scheduling** — Commands declare a `schedule` interval in `manifest.json` (1 min – 24 h) to run background tasks automatically, even when the launcher is closed
 - **HUD Notifications** — Lightweight, auto-dismissing heads-up messages for instant feedback (e.g., layout name after a window move, "Copied" after a snippet paste)
@@ -326,12 +325,12 @@ _(Asyar is fully tested and verified on **macOS**, **Windows 11**, and **Debian*
 
 ## Tech Stack
 
-| Layer           | Technology                     | Why It Matters                                                      |
-| --------------- | ------------------------------ | ------------------------------------------------------------------- |
-| Backend         | Rust (Tauri v2)                | Native OS integration, memory safety, no Electron overhead          |
-| Frontend        | Svelte 5                       | Fine-grained reactivity, minimal bundle size, instant renders       |
-| Extensions      | TypeScript + any web framework | Build with Svelte, React, Vue, or vanilla JS — sandboxed in iframes |
-| Extension Store | [asyar.org](https://asyar.org) | Browse, publish, and install community extensions                   |
+| Layer           | Technology                                                                         | Why It Matters                                                      |
+| --------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Backend         | Rust (Tauri v2)                                                                    | Native OS integration, memory safety, no Electron overhead          |
+| Frontend        | Svelte 5                                                                           | Fine-grained reactivity, minimal bundle size, instant renders       |
+| Extensions      | TypeScript + any web framework                                                     | Build with Svelte, React, Vue, or vanilla JS — sandboxed in iframes |
+| Extension Store | [github.com/anuragdeshpande/meridian](https://github.com/anuragdeshpande/meridian) | Browse, publish, and install community extensions                   |
 
 ---
 
@@ -341,7 +340,7 @@ Asyar's power comes from its extension system. Extensions add commands to the la
 
 - **Built-in extensions** run natively alongside the app for maximum speed
 - **Installed extensions** run in secure sandboxes — they can't crash the app or access other extensions' data
-- **Build your own** with the [Asyar SDK](asyar-sdk/) using any web framework (Svelte, React, Vue, or vanilla JS)
+- **Build your own** with the [Asyar SDK](meridian-sdk/) using any web framework (Svelte, React, Vue, or vanilla JS)
 
 ---
 
@@ -501,7 +500,7 @@ Cloud sync and account-based backup are intentionally out of scope — they will
 ## Build an Extension
 
 ```bash
-npm install -g asyar-sdk
+npm install -g meridian-sdk
 ```
 
 The `asyar` CLI handles the full workflow — scaffolding, development, building, and publishing:
@@ -533,7 +532,7 @@ Contributions are always welcome! Check out the [Contributing Guide](CONTRIBUTIN
 To set up the full development environment:
 
 ```bash
-git clone https://github.com/Xoshbin/asyar.git
+git clone https://github.com/anuragdeshpande/meridian.git
 cd asyar
 node setup.mjs
 ```
@@ -546,9 +545,9 @@ Asyar no longer bundles `bun`, `uv`, or `claude` at build time. Instead, each is
 downloaded on demand the first time a feature actually needs it (an MCP server
 without a system Node.js/Python, or the AI Extension Builder), behind a consent
 dialog, verified against a pinned sha256. See
-[`asyar-launcher/src-tauri/src/runtimes/`](asyar-launcher/src-tauri/src/runtimes/)
+[`meridian-launcher/src-tauri/src/runtimes/`](meridian-launcher/src-tauri/src/runtimes/)
 for the download/verify/install machinery, and
-[`asyar-launcher/src-tauri/binaries/README.md`](asyar-launcher/src-tauri/binaries/README.md)
+[`meridian-launcher/src-tauri/binaries/README.md`](meridian-launcher/src-tauri/binaries/README.md)
 if you want to place a runtime manually for local `tauri dev` testing.
 
 For architecture details, see the [explanation docs](docs/explanation/).
@@ -562,4 +561,4 @@ For release procedures (both launcher and SDK), see [`RELEASING.md`](RELEASING.m
 
 ## Licensing
 
-This repository uses a split-licensing model. The core application (`asyar-launcher`) is licensed under the GPL-3.0 license. The SDK and extension tooling (`asyar-sdk`, `asyar-ext-builder`) are licensed under the MIT license. See the respective directories for full details.
+This repository uses a split-licensing model matching upstream Asyar. The core application (`meridian-launcher`, `meridian-raycast-runtime`, and Rust crates) is licensed under the `GPL-3.0-only` license. The SDK and extension tooling (`meridian-sdk`, `meridian-ext-builder`) are licensed under the `MIT` license. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for full details.

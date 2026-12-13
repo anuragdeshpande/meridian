@@ -2,18 +2,18 @@
 # Installs the latest Asyar launcher release for macOS or Linux.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/Xoshbin/asyar/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/anuragdeshpande/meridian/main/install.sh | sh
 #
 # Install a specific version instead of the newest one:
-#   ASYAR_VERSION=0.1.1-38 curl -fsSL https://raw.githubusercontent.com/Xoshbin/asyar/main/install.sh | sh
+#   MERIDIAN_VERSION=0.1.1-38 curl -fsSL https://raw.githubusercontent.com/anuragdeshpande/meridian/main/install.sh | sh
 #
-# Windows: use `winget install Xoshbin.Asyar` (once a stable release ships) or
-# grab the MSI directly from https://github.com/Xoshbin/asyar/releases.
+# Windows: use `winget install Archipelago.Meridian` (once a stable release ships) or
+# grab the MSI directly from https://github.com/anuragdeshpande/meridian/releases.
 set -eu
 
-REPO="Xoshbin/asyar"
-INSTALL_DIR="${ASYAR_INSTALL_DIR:-$HOME/.local/bin}"
-VERSION="${ASYAR_VERSION:-${1:-}}"
+REPO="anuragdeshpande/meridian"
+INSTALL_DIR="${MERIDIAN_INSTALL_DIR:-$HOME/.local/bin}"
+VERSION="${MERIDIAN_VERSION:-${1:-}}"
 
 log() { printf '%s\n' "$*"; }
 err() {
@@ -28,14 +28,14 @@ case "$os" in
   Darwin) platform=macos ;;
   Linux) platform=linux ;;
   MINGW* | MSYS* | CYGWIN*)
-    err "Windows isn't supported by this script. Use 'winget install Xoshbin.Asyar' (once a stable release ships) or download the MSI from https://github.com/${REPO}/releases."
+    err "Windows isn't supported by this script. Use 'winget install Archipelago.Meridian' (once a stable release ships) or download the MSI from https://github.com/${REPO}/releases."
     ;;
   *)
     err "Unsupported OS: $os"
     ;;
 esac
 
-TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/asyar-install.XXXXXX")
+TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/meridian-install.XXXXXX")
 MOUNTED=0
 mount_point="$TMP_DIR/mnt"
 linux_app_tmp=""
@@ -84,11 +84,11 @@ case "$platform" in
     case "$arch" in
       aarch64)
         asset_url=$(find_asset_url '_aarch64\.AppImage"')
-        helper_url=$(find_asset_url 'asyar-summon_aarch64"')
+        helper_url=$(find_asset_url 'meridian-summon_aarch64"')
         ;;
       x86_64)
         asset_url=$(find_asset_url '_amd64\.AppImage"')
-        helper_url=$(find_asset_url 'asyar-summon_amd64"')
+        helper_url=$(find_asset_url 'meridian-summon_amd64"')
         ;;
       *) err "Unsupported Linux architecture: $arch" ;;
     esac
@@ -133,7 +133,7 @@ case "$platform" in
     ;;
   linux)
     target="$INSTALL_DIR/asyar"
-    helper_target="$INSTALL_DIR/asyar-summon"
+    helper_target="$INSTALL_DIR/meridian-summon"
     [ ! -d "$target" ] || err "Installation target is a directory: ${target}"
     [ ! -d "$helper_target" ] || err "Summon helper target is a directory: ${helper_target}"
     if [ -e "$target" ]; then
@@ -145,7 +145,7 @@ case "$platform" in
 
     mkdir -p "$INSTALL_DIR"
     linux_app_tmp=$(mktemp "$INSTALL_DIR/.asyar.XXXXXX")
-    linux_helper_tmp=$(mktemp "$INSTALL_DIR/.asyar-summon.XXXXXX")
+    linux_helper_tmp=$(mktemp "$INSTALL_DIR/.meridian-summon.XXXXXX")
 
     curl -fsSL -o "$linux_app_tmp" "$asset_url"
     curl -fsSL -o "$linux_helper_tmp" "$helper_url"
@@ -168,6 +168,6 @@ case "$platform" in
         ;;
     esac
     log "Run it with: asyar"
-    log "Use asyar-summon for a lightweight Linux global shortcut."
+    log "Use meridian-summon for a lightweight Linux global shortcut."
     ;;
 esac

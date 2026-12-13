@@ -21,10 +21,10 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
-const SRC = resolve(root, 'asyar-launcher/src');
+const SRC = resolve(root, 'meridian-launcher/src');
 const TOKENS_FILE = resolve(SRC, 'resources/styles/style.css');
 const BARREL = resolve(SRC, 'components/index.ts');
-const ICON_DATA_FILE = resolve(root, 'asyar-sdk/src/icons/iconData.ts');
+const ICON_DATA_FILE = resolve(root, 'meridian-sdk/src/icons/iconData.ts');
 
 /* ── File discovery ─────────────────────────────────────────────────────── */
 
@@ -414,7 +414,7 @@ for (const file of files) {
       {
         id: 'unknown-icon',
         message: 'Icon name is not in ICON_DATA — it renders as a blank placeholder',
-        fix: 'Use a name exported from asyar-sdk/src/icons/iconData.ts, or add the icon there.',
+        fix: 'Use a name exported from meridian-sdk/src/icons/iconData.ts, or add the icon there.',
       },
       match[1],
     );

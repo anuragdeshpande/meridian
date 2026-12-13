@@ -50,9 +50,9 @@ com.yourname.hello-world/
 ```typescript
 import { mount } from 'svelte';
 import DefaultView from './DefaultView.svelte';
-import { ExtensionContext, type ILogService } from 'asyar-sdk';
+import { ExtensionContext, type ILogService } from 'meridian-sdk';
 
-// The hostname of the asyar-extension:// URL is always your extension ID.
+// The hostname of the meridian-extension:// URL is always your extension ID.
 const extensionId = window.location.hostname || 'com.yourname.hello-world';
 
 // 1. Create ONE context for the entire iframe lifetime.
@@ -62,7 +62,7 @@ context.setExtensionId(extensionId);
 
 // 2. Signal readiness to the host. Without this, the host will not
 //    route actions or service calls to this iframe.
-window.parent.postMessage({ type: 'asyar:extension:loaded', extensionId }, '*');
+window.parent.postMessage({ type: 'meridian:extension:loaded', extensionId }, '*');
 
 // 3. Forward ⌘K to the host so the Action Drawer opens from inside the iframe.
 window.addEventListener('keydown', (event) => {
@@ -71,7 +71,7 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     window.parent.postMessage(
       {
-        type: 'asyar:extension:keydown',
+        type: 'meridian:extension:keydown',
         payload: {
           key: event.key,
           metaKey: event.metaKey,
@@ -103,7 +103,7 @@ if (viewName === 'DefaultView') {
 
 ```svelte
 <script lang="ts">
-  import type { ILogService } from 'asyar-sdk';
+  import type { ILogService } from 'meridian-sdk';
 
   interface Props {
     logger: ILogService;
@@ -164,7 +164,7 @@ if (viewName === 'DefaultView') {
 #### `src/index.ts`
 
 ```typescript
-import type { Extension, ExtensionContext, IExtensionManager } from 'asyar-sdk';
+import type { Extension, ExtensionContext, IExtensionManager } from 'meridian-sdk';
 import DefaultView from './DefaultView.svelte';
 
 class HelloWorldExtension implements Extension {
@@ -220,7 +220,7 @@ import { existsSync } from 'fs';
 import { resolve } from 'path';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const localSdkEntry = resolve(__dirname, '../../asyar-sdk/src/index.ts');
+const localSdkEntry = resolve(__dirname, '../../meridian-sdk/src/index.ts');
 
 export default defineConfig(({ mode }) => ({
   plugins: [svelte()],
@@ -229,7 +229,7 @@ export default defineConfig(({ mode }) => ({
     // In production, this alias is absent and the installed npm package is used.
     alias:
       mode === 'development' && existsSync(localSdkEntry)
-        ? { 'asyar-sdk': localSdkEntry }
+        ? { 'meridian-sdk': localSdkEntry }
         : undefined,
   },
 }));
@@ -250,7 +250,7 @@ export default defineConfig(({ mode }) => ({
     "publish": "asyar publish"
   },
   "dependencies": {
-    "asyar-sdk": "^3.1.0",
+    "meridian-sdk": "^3.1.0",
     "svelte": "^5.0.0"
   },
   "devDependencies": {

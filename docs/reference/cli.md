@@ -78,7 +78,7 @@ asyar build --skip-validate
 ```bash
 asyar dev
 
-# Target the dev flavor (org.asyar.dev) instead of production
+# Target the dev flavor (com.archipelago.meridian.dev) instead of production
 asyar dev --dev
 ```
 
@@ -89,7 +89,7 @@ asyar dev --dev
 
 Every successful rebuild is live in Asyar the next time you open the extension panel (the iframe loads fresh on each open).
 
-> **Flavors:** If you are running the **dev build** of Asyar (identifier `org.asyar.dev`), pass `--dev` so the extension is linked into the correct app data directory. Without the flag, the symlink and registration are created for the production build.
+> **Flavors:** If you are running the **dev build** of Asyar (identifier `com.archipelago.meridian.dev`), pass `--dev` so the extension is linked into the correct app data directory. Without the flag, the symlink and registration are created for the production build.
 
 > **If you used "Create Extension"** to scaffold your project, the dev path is already registered and step 3 is a no-op. Just run `pnpm dev` (which calls `vite build --watch`).
 
@@ -105,7 +105,7 @@ asyar link
 
 1. Runs `vite build` (skipped for themes).
 2. Creates a symlink from `$APPDATA/extensions/<id>/` pointing to your project root (or copies files on Windows if symlinks are unavailable).
-3. Atomically registers the extension's absolute source path in `$APPDATA/dev_extensions.json`. This ensures Asyar's custom scheme handler (`asyar-extension://`) permits serving extension assets without `403 Access Denied` errors on production release builds.
+3. Atomically registers the extension's absolute source path in `$APPDATA/dev_extensions.json`. This ensures Asyar's custom scheme handler (`meridian-extension://`) permits serving extension assets without `403 Access Denied` errors on production release builds.
 
 With a symlink in place, subsequent `vite build` runs are immediately reflected. You do not need to run `asyar link` again after each rebuild.
 
@@ -113,14 +113,14 @@ With a symlink in place, subsequent `vite build` runs are immediately reflected.
 # Watch mode: rebuild on every change
 asyar link --watch
 
-# Target the dev flavor (org.asyar.dev) instead of production
+# Target the dev flavor (com.archipelago.meridian.dev) instead of production
 asyar link --dev
 
 # Combine both flags
 asyar link --dev --watch
 ```
 
-> **Flavors:** Asyar ships two builds — production (`org.asyar.app`) and dev (`org.asyar.dev`). By default `asyar link` targets production. Pass `--dev` when testing against a locally built dev instance of Asyar.
+> **Flavors:** Asyar ships two builds — production (`com.archipelago.meridian.app`) and dev (`com.archipelago.meridian.dev`). By default `asyar link` targets production. Pass `--dev` when testing against a locally built dev instance of Asyar.
 
 ---
 
@@ -131,7 +131,7 @@ Use this to remove the symlink from the extensions directory and remove the exte
 ```bash
 asyar unlink
 
-# Target the dev flavor (org.asyar.dev) instead of production
+# Target the dev flavor (com.archipelago.meridian.dev) instead of production
 asyar unlink --dev
 ```
 
@@ -171,7 +171,7 @@ Removes an extension from `$APPDATA/dev_extensions.json`. You can identify the e
 asyar detach
 
 # Detach by extension ID
-asyar detach org.asyar.coffee
+asyar detach com.archipelago.meridian.coffee
 
 # Detach by path
 asyar detach ./extensions/asyar-coffee-extension
@@ -198,7 +198,7 @@ asyar doctor
 
 1. **Platform & Tooling:** OS architecture, Node version, and `pnpm` availability.
 2. **SDK Freshness:** When running inside or alongside the SDK source, verifies whether `dist/` is newer than `src/` and `cli/` files.
-3. **Workspace Linking:** Inspects `node_modules/asyar-sdk` to ensure it is workspace-linked rather than a frozen npm package copy.
+3. **Workspace Linking:** Inspects `node_modules/meridian-sdk` to ensure it is workspace-linked rather than a frozen npm package copy.
 4. **Extensions Directory:** Validates that `$APPDATA/extensions/` exists and reports the count of installed extensions.
 5. **Store Connectivity:** Pings the Asyar Store API to confirm reachability.
 6. **Monorepo Detection:** Confirms root workspace location and configuration.

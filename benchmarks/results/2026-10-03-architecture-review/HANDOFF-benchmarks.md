@@ -12,8 +12,8 @@ this session via manual interactive testing and a full CI pass. See
 ## Uncommitted diagnostic logging — resolved
 
 Removed. The three `[DIAG]` `log::info!`/`log::error!` additions in
-`asyar-launcher/src-tauri/src/bootstrap/windows.rs` and
-`asyar-launcher/src-tauri/src/commands/shortcuts.rs` were reverted — both
+`meridian-launcher/src-tauri/src/bootstrap/windows.rs` and
+`meridian-launcher/src-tauri/src/commands/shortcuts.rs` were reverted — both
 files now match HEAD again (`git diff` on them is empty). They were debug
 scaffolding for the hotkey mystery below, not part of the fix set.
 
@@ -30,7 +30,7 @@ it's still the first one:
    benchmark specifically, but was discovered via the same testing session.
 
 2. **`tauri-plugin-single-instance` + path-based PID tracking**: all
-   `org.asyar.dev`-identified bundle copies (main, fixed-guarded, your
+   `com.archipelago.meridian.dev`-identified bundle copies (main, fixed-guarded, your
    `/Applications` copy, anything else) share ONE OS-level singleton. Launching
    any copy while another is already running just activates the existing
    process instead of starting fresh. `benchtool.swift`'s `processGroup()`
@@ -45,7 +45,7 @@ it's still the first one:
 
 3. **The real blocker**: the app was actually **crashing** on every launch —
    `thread caused non-unwinding panic. aborting.`, root-caused via
-   `~/Library/Application Support/org.asyar.dev/last_crash.json` to a panic
+   `~/Library/Application Support/com.archipelago.meridian.dev/last_crash.json` to a panic
    inside `tao::platform_impl::platform::app_delegate::did_finish_launching`
    (very early AppKit launch callback, before Asyar's own setup/logging code
    ever runs — hence zero `[DIAG]` lines no matter what). Confirmed as **state
@@ -53,8 +53,8 @@ it's still the first one:
    successfully for hours of manual testing earlier in the session) crashed
    identically once the data dir got corrupted — almost certainly from one of
    the many `pkill` force-kills during testing interrupting a write.
-   Fixed by moving `~/Library/Application Support/org.asyar.dev` aside (backup
-   preserved at `org.asyar.dev.bak`) and restoring everything except the stale
+   Fixed by moving `~/Library/Application Support/com.archipelago.meridian.dev` aside (backup
+   preserved at `com.archipelago.meridian.dev.bak`) and restoring everything except the stale
    `*-wal`/`*-shm` SQLite sidecar files and the 62MB `file_index_snapshot.bin`
    (all three main `.db` files passed `sqlite3 ... "PRAGMA integrity_check;"`
    fine — the WAL/SHM pair specifically was the suspect, from an interrupted
@@ -63,7 +63,7 @@ it's still the first one:
    run does): same fix. Check `ps aux | grep -i "asyar dev"` for a process
    that's alive-but-unresponsive-to-hotkey (if it's genuinely crashed it won't
    show in `ps` at all — check `last_crash.json`'s mtime instead), and
-   `cat ~/Library/Application\ Support/org.asyar.dev/last_crash.json` for a
+   `cat ~/Library/Application\ Support/com.archipelago.meridian.dev/last_crash.json` for a
    fresh panic message.
 
    **It recurred twice more tonight, and the trigger is now nailed down
@@ -84,9 +84,9 @@ it's still the first one:
    leaving the just-launched process alive — if the _next_ command you run
    starts with a bare `pkill` (as the original resume recipe did, between
    phases), that hard-kills the orphaned live process. Fix applied each time:
-   confirm `asyar_data.db`/`search_index.db`/`usage.db` pass
+   confirm `meridian_data.db`/`search_index.db`/`usage.db` pass
    `PRAGMA integrity_check` (they always have — only `*-wal`/`*-shm` are the
-   casualty), move the directory aside to a fresh `org.asyar.dev.bak-<UTC
+   casualty), move the directory aside to a fresh `com.archipelago.meridian.dev.bak-<UTC
 timestamp>` (never overwrite an existing `.bak*`), restore everything
    except `*-wal`/`*-shm`/`file_index_snapshot.bin`. Confirm clean via a
    graceful-quit launch/quit cycle (WAL back to 0 bytes, no new
@@ -112,7 +112,7 @@ unless Asyar-specific symptoms return after ruling out #2 and #3 above.
 ## Open item: the `main` baseline bundle — ROOT-CAUSED, not a bug to fix
 
 Confirmed why `main` never responds to `cmd+space`, via source inspection
-(`git show 9145d66c...:asyar-launcher/src-tauri/src/lib.rs`) plus its live
+(`git show 9145d66c...:meridian-launcher/src-tauri/src/lib.rs`) plus its live
 log file, no Accessibility-gated input needed:
 
 - At boot, Rust eagerly registers the **compiled-in default** shortcut
@@ -123,11 +123,11 @@ log file, no Accessibility-gated input needed:
 - `cmd+space` only takes over once the frontend boots and
   `settingsService.syncShortcut()` reads the real persisted value from
   `settings.dat` (confirmed `{"modifier":"Super","key":"Space"}` on disk —
-  shared across all `org.asyar.dev` copies) and calls
+  shared across all `com.archipelago.meridian.dev` copies) and calls
   `initialize_shortcut_from_settings`, which logs
   `"Initializing shortcut from settings: {modifier} + {key}"`.
 - Ran the `main` bundle standalone and grepped its boot window in
-  `~/Library/Logs/org.asyar.dev/Asyar Dev.log` (times there are UTC, local is
+  `~/Library/Logs/com.archipelago.meridian.dev/Asyar Dev.log` (times there are UTC, local is
   UTC+3): **that log line never appears**. `main`'s frontend never completes
   the settings sync, so it stays on `opt+space` for its whole run. (Plausibly
   downstream of the same broken RPC/event-bridge in item 1 above, but that's
@@ -188,7 +188,7 @@ bash "$HARNESS/bench.sh" --yes \
   --asyar-hotkey opt+space --raycast-hotkey cmd+space --raycast-beta-hotkey cmd+space
 mkdir -p "$RUN/main"
 ditto "$HARNESS/results" "$RUN/main"
-printf '\nSource: `9145d66c145e9f58f824945606d0df43266dbb25`\nCompiler: Rust 1.97.0. Dev identity/profile/keychain: org.asyar.dev.\n' >> "$RUN/main/latest.md"
+printf '\nSource: `9145d66c145e9f58f824945606d0df43266dbb25`\nCompiler: Rust 1.97.0. Dev identity/profile/keychain: com.archipelago.meridian.dev.\n' >> "$RUN/main/latest.md"
 
 # Phase 2: fixed-guarded (HEAD 1e807ce8 + uncommitted diff). Confirmed to
 # pick up the real cmd+space binding from settings.dat.
@@ -199,7 +199,7 @@ bash "$HARNESS/bench.sh" --yes \
   --asyar-hotkey cmd+space --raycast-hotkey cmd+space --raycast-beta-hotkey cmd+space
 mkdir -p "$RUN/fixed-guarded"
 ditto "$HARNESS/results" "$RUN/fixed-guarded"
-printf '\nSource: `%s plus compiled-changes.patch`\nCompiler: Rust 1.97.0. Dev identity/profile/keychain: org.asyar.dev. Release symbol stripping disabled; sizes differ from normal releases. Built through the normal guarded `pnpm tauri build` path — no --ignore-version-mismatches, no bypass. See fixed-guarded/compiled-changes.patch for the exact diff.\n' "$(cat "$OUT/fixed-guarded/source-head.txt")" >> "$RUN/fixed-guarded/latest.md"
+printf '\nSource: `%s plus compiled-changes.patch`\nCompiler: Rust 1.97.0. Dev identity/profile/keychain: com.archipelago.meridian.dev. Release symbol stripping disabled; sizes differ from normal releases. Built through the normal guarded `pnpm tauri build` path — no --ignore-version-mismatches, no bypass. See fixed-guarded/compiled-changes.patch for the exact diff.\n' "$(cat "$OUT/fixed-guarded/source-head.txt")" >> "$RUN/fixed-guarded/latest.md"
 
 echo "Saved fresh reports to $RUN"
 ```

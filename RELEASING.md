@@ -2,24 +2,24 @@
 
 This monorepo contains two independently-released packages. Each has its own flow:
 
-| Package                          | Trigger             | Destination                                                                   |
-| -------------------------------- | ------------------- | ----------------------------------------------------------------------------- |
-| **Launcher** (`asyar-launcher/`) | Push a `v*` tag     | GitHub Releases + asyar.org updater feed                                      |
-| **SDK** (`asyar-sdk/`)           | Push a `sdk-v*` tag | npm: [`asyar-sdk`](https://www.npmjs.com/package/asyar-sdk) + GitHub Releases |
+| Package                             | Trigger             | Destination                                                                         |
+| ----------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
+| **Launcher** (`meridian-launcher/`) | Push a `v*` tag     | GitHub Releases + github.com/anuragdeshpande/meridian updater feed                  |
+| **SDK** (`meridian-sdk/`)           | Push a `sdk-v*` tag | npm: [`meridian-sdk`](https://www.npmjs.com/package/meridian-sdk) + GitHub Releases |
 
 ## Ordering: release the SDK first
 
 When a release carries changes to **both** packages, **publish the SDK before the
-launcher.** The launcher's release script pins its `asyar-sdk` dependency to
-whatever version sits in `asyar-sdk/package.json` **on disk** — it never asks npm.
+launcher.** The launcher's release script pins its `meridian-sdk` dependency to
+whatever version sits in `meridian-sdk/package.json` **on disk** — it never asks npm.
 So bumping the SDK locally and then releasing the launcher first would pin the
 launcher to a version that does not exist on npm yet, and every extension install
-that resolves `asyar-sdk` would fail.
+that resolves `meridian-sdk` would fail.
 
 Check whether the SDK actually changed since its last published tag:
 
 ```bash
-git diff --stat "sdk-v$(node -p "require('./asyar-sdk/package.json').version")"..HEAD -- asyar-sdk/
+git diff --stat "sdk-v$(node -p "require('./meridian-sdk/package.json').version")"..HEAD -- meridian-sdk/
 ```
 
 Empty output means the published SDK is current and you can release the launcher
@@ -28,11 +28,11 @@ on its own. Any output means the SDK goes first.
 Two things in the SDK reach extension authors directly, so they are worth checking
 before deciding the order:
 
-- **`asyar-sdk/cli/`** — the `asyar` CLI that authors run to build and package.
+- **`meridian-sdk/cli/`** — the `asyar` CLI that authors run to build and package.
   A packaging fix here does nothing for them until it is on npm.
-- **`asyar-sdk/package.json` `exports`** — a new subpath (e.g. `./vite`) is
+- **`meridian-sdk/package.json` `exports`** — a new subpath (e.g. `./vite`) is
   invisible to consumers until published. `scaffoldService.ts` probes npm with
-  `npm view asyar-sdk exports` at scaffold time and falls back to an older
+  `npm view meridian-sdk exports` at scaffold time and falls back to an older
   template, so a new subpath starts being used the moment it is published — no
   launcher release required.
 
@@ -53,13 +53,13 @@ The launcher uses a release helper script (a thin wrapper over the shared `scrip
 From the monorepo root:
 
 ```bash
-pnpm --filter asyar-launcher run release <patch|minor|major|beta> [--dry-run] [--yes|-y]
+pnpm --filter meridian-launcher run release <patch|minor|major|beta> [--dry-run] [--yes|-y]
 ```
 
-Or from inside `asyar-launcher/`:
+Or from inside `meridian-launcher/`:
 
 ```bash
-cd asyar-launcher
+cd meridian-launcher
 pnpm run release <patch|minor|major|beta> [--dry-run] [--yes|-y]
 ```
 
@@ -80,21 +80,21 @@ pnpm run release <patch|minor|major|beta> [--dry-run] [--yes|-y]
 
 1. **Duplicate-tag guard**: aborts immediately if `vX.Y.Z` already exists on the remote, so a version is never released twice
 2. **Smart Beta-to-Stable guard**: when cutting a stable release, checks git history for prior beta tags (`vX.Y.Z-*`) and warns if un-tested commits were merged to `main` since the last beta or if no beta was released; prompts for confirmation before continuing (`--yes` / `-y` to bypass in CI)
-3. **Local SDK version**: reads the SDK version from `asyar-sdk/package.json` on disk — **no npm call** (the workspace always builds the local SDK, so a release can't be blocked by npm being down)
-4. **Version sync**: bumps `asyar-launcher/package.json` (its own version + the declared `asyar-sdk` dependency), `src-tauri/Cargo.toml`, `Cargo.lock`, the `scaffoldService.ts` offline fallback, and the root `pnpm-lock.yaml`
+3. **Local SDK version**: reads the SDK version from `meridian-sdk/package.json` on disk — **no npm call** (the workspace always builds the local SDK, so a release can't be blocked by npm being down)
+4. **Version sync**: bumps `meridian-launcher/package.json` (its own version + the declared `meridian-sdk` dependency), `src-tauri/Cargo.toml`, `Cargo.lock`, the `scaffoldService.ts` offline fallback, and the root `pnpm-lock.yaml`
 5. **Git operations**: commits on a new `release/vX.Y.Z` branch, opens a **PR**, and pushes the `vX.Y.Z` tag (it does _not_ push straight to `main`)
 6. **CI trigger**: the `v*` tag triggers `.github/workflows/release-launcher.yml`
 7. **Build matrix**: macOS arm64 + x64 (per-arch, not a universal binary), Windows x64/arm64, Linux amd64/arm64 — all 6 required
 8. **GitHub Release**: published directly (not a draft) with auto-generated notes
 9. **Pre-release detection**: tags with a hyphen (e.g., `v0.1.0-1`) are automatically marked "Pre-release"
-10. **Updater notification**: asyar.org `/api/releases` is notified so the auto-update feed picks up the new version
+10. **Updater notification**: github.com/anuragdeshpande/meridian `/api/releases` is notified so the auto-update feed picks up the new version
 
-> The Rust `SUPPORTED_SDK_VERSION` is **not** set by the release script — `src-tauri/build.rs` injects it at compile time from the local `asyar-sdk/package.json`, so it can never drift.
+> The Rust `SUPPORTED_SDK_VERSION` is **not** set by the release script — `src-tauri/build.rs` injects it at compile time from the local `meridian-sdk/package.json`, so it can never drift.
 
-Linux builds also publish the standalone summon helpers `asyar-summon_amd64`
-and `asyar-summon_aarch64`. `install.sh` installs the matching helper beside the
+Linux builds also publish the standalone summon helpers `meridian-summon_amd64`
+and `meridian-summon_aarch64`. `install.sh` installs the matching helper beside the
 AppImage, and re-running it refreshes both files. The versioned
-`org.asyar.Launcher1` interface and `--show-on-start` argument must remain
+`com.archipelago.meridian.Launcher1` interface and `--show-on-start` argument must remain
 backward compatible because the AppImage updater does not update the helper.
 
 ### Manual step after CI
@@ -103,7 +103,7 @@ The tag triggers the build from the `release/vX.Y.Z` branch, so the installers a
 
 1. **Merge the release PR.** This lands the version bump on `main` so the _next_ release calculates from the right number.
 
-That's it — the GitHub Release and the asyar.org updater feed are published automatically.
+That's it — the GitHub Release and the github.com/anuragdeshpande/meridian updater feed are published automatically.
 
 ---
 
@@ -117,13 +117,13 @@ From the monorepo root:
 
 ```bash
 pnpm release:sdk <patch|minor|major|beta>
-# equivalent to: pnpm --filter asyar-sdk run release <patch|minor|major|beta>
+# equivalent to: pnpm --filter meridian-sdk run release <patch|minor|major|beta>
 ```
 
-Or from inside `asyar-sdk/`:
+Or from inside `meridian-sdk/`:
 
 ```bash
-cd asyar-sdk
+cd meridian-sdk
 pnpm run release <patch|minor|major|beta>
 ```
 
@@ -141,7 +141,7 @@ Same semantics as the launcher's flow:
 ### What the release script does
 
 1. **Duplicate-tag guard**: aborts if `sdk-vX.Y.Z` already exists on the remote
-2. **Version bump**: updates `asyar-sdk/package.json`
+2. **Version bump**: updates `meridian-sdk/package.json`
 3. **Lockfile sync**: runs `pnpm install` at the monorepo root
 4. **Git operations**: commits on a new `release/sdk-vX.Y.Z` branch, opens a **PR**, and pushes the `sdk-vX.Y.Z` tag
 5. **CI trigger**: the `sdk-v*` tag fires `.github/workflows/release-sdk.yml`
@@ -152,7 +152,7 @@ After CI is green, **merge the release PR** to land the version bump on `main`.
 
 ### Required GitHub secret
 
-The SDK release workflow needs `NPM_TOKEN` configured at **Settings → Secrets and variables → Actions** with publish rights for `asyar-sdk`. Generate an "Automation" token at [npmjs.com/settings/Xoshbin/tokens](https://www.npmjs.com/settings/Xoshbin/tokens).
+The SDK release workflow needs `NPM_TOKEN` configured at **Settings → Secrets and variables → Actions** with publish rights for `meridian-sdk`. Generate an "Automation" token at [npmjs.com/settings/Xoshbin/tokens](https://www.npmjs.com/settings/Xoshbin/tokens).
 
 ---
 
@@ -162,7 +162,7 @@ Every launcher release also pushes an updated Cask to a personal tap,
 [`Xoshbin/homebrew-asyar`](https://github.com/Xoshbin/homebrew-asyar), so users can:
 
 ```bash
-brew tap Xoshbin/asyar
+brew tap anuragdeshpande/meridian
 brew trust --tap xoshbin/asyar   # required once — see note below
 brew install --cask asyar
 ```
@@ -182,7 +182,7 @@ later requires clearing Homebrew's notability bar, which isn't worth blocking on
 ### One-time setup (done — 2026-07-17)
 
 1. Create an empty public GitHub repo named exactly `homebrew-asyar` under the
-   `Xoshbin` account (the `homebrew-` prefix is what makes `brew tap Xoshbin/asyar`
+   `Xoshbin` account (the `homebrew-` prefix is what makes `brew tap anuragdeshpande/meridian`
    resolve to it).
 2. Seed it with `Casks/asyar.rb` — grab the current version of that file from the
    most recent `Update Homebrew Cask` CI run, or generate one by hand for the
@@ -190,7 +190,7 @@ later requires clearing Homebrew's notability bar, which isn't worth blocking on
    for the exact template).
 3. Generate a fine-grained GitHub PAT scoped to **only** the `homebrew-asyar` repo
    with `Contents: Read and write` permission.
-4. Add it as a secret named `HOMEBREW_TAP_TOKEN` on the `Xoshbin/asyar` repo
+4. Add it as a secret named `HOMEBREW_TAP_TOKEN` on the `anuragdeshpande/meridian` repo
    (Settings → Secrets and variables → Actions).
 
 The secret is in place, so the `Update Homebrew Cask` step in `release-launcher.yml`
@@ -205,7 +205,7 @@ failing if `HOMEBREW_TAP_TOKEN` is ever missing.
   A `livecheck` block for `brew bump-cask-pr`-style automation isn't included
   because Homebrew's `github_latest` strategy only resolves GitHub's `/releases/latest`,
   which excludes prereleases entirely — it would find nothing.
-- `auto_updates true` is set because Asyar has its own updater (the asyar.org feed).
+- `auto_updates true` is set because Asyar has its own updater (the github.com/anuragdeshpande/meridian feed).
   Brew is the _install_ channel; the app's own updater is the _stay current_ channel.
   This also means plain `brew upgrade` skips it — that's intentional, not a bug.
 - Only the two macOS `.dmg` artifacts are needed (Homebrew Cask is macOS-only);
@@ -219,7 +219,7 @@ Every **stable** launcher release also opens/updates a manifest PR against the o
 can:
 
 ```powershell
-winget install Xoshbin.Asyar
+winget install Archipelago.Meridian
 ```
 
 This targets the real community repo, not a personal fork like the Homebrew tap — there's
@@ -240,7 +240,7 @@ and winget-pkgs won't accept a package whose **only** available version is a pre
 Every Asyar release today is a numeric pre-release (`v0.1.1-N`, hyphenated). winget-pkgs
 policy requires a package's default manifest to track a stable release — pre-release-only
 packages aren't accepted as standalone entries (the convention for beta channels is a
-_separate_ identifier, e.g. `Xoshbin.Asyar.Beta`, which isn't set up). So the `Update winget
+_separate_ identifier, e.g. `Archipelago.Meridian.Beta`, which isn't set up). So the `Update winget
 manifest` step in `release-launcher.yml` checks the version and skips quietly (no failure)
 for any hyphenated tag. **The winget channel goes live automatically the first time a real
 `patch`/`minor`/`major` release ships** (a clean `vX.Y.Z` tag, no `beta` keyword) — no code
@@ -261,11 +261,11 @@ change needed when that happens.
    on a Windows machine/VM:
    ```powershell
    wingetcreate new `
-     --urls "https://github.com/Xoshbin/asyar/releases/download/v<VERSION>/asyar_<VERSION>_x64_en-US.msi|x64" "https://github.com/Xoshbin/asyar/releases/download/v<VERSION>/asyar_<VERSION>_arm64_en-US.msi|arm64" `
+     --urls "https://github.com/anuragdeshpande/meridian/releases/download/v<VERSION>/asyar_<VERSION>_x64_en-US.msi|x64" "https://github.com/anuragdeshpande/meridian/releases/download/v<VERSION>/asyar_<VERSION>_arm64_en-US.msi|arm64" `
      --version <VERSION>
    ```
    (it will prompt for the remaining fields — Publisher `Xoshbin`, PackageIdentifier
-   `Xoshbin.Asyar`, License `AGPL-3.0`, Homepage `https://asyar.org`) — or open a manifest
+   `Archipelago.Meridian`, License `AGPL-3.0`, Homepage `https://github.com/anuragdeshpande/meridian`) — or open a manifest
    PR by hand against `manifests/x/Xoshbin/Asyar/<VERSION>/` following an existing package's
    layout as a template. Either way it goes through winget-pkgs' normal validation +
    moderator review like any other new package, so budget for review turnaround time.
@@ -273,7 +273,7 @@ change needed when that happens.
    Personal access tokens → **Tokens (classic)**) with the `public_repo` scope. Fine-grained
    PATs aren't supported by `winget-releaser` (Komac can create the manifest/commit with one,
    but can't open the PR).
-5. Add it as a secret named `WINGET_TOKEN` on the `Xoshbin/asyar` repo
+5. Add it as a secret named `WINGET_TOKEN` on the `anuragdeshpande/meridian` repo
    (Settings → Secrets and variables → Actions).
 
 Once `WINGET_TOKEN` is set and a stable release exists in winget-pkgs, the `Update winget
@@ -306,11 +306,11 @@ on pre-releases and on any release before step 5 is done.
 
 ## Distributing via a CLI install script
 
-Closes the original ask in [discussion #315](https://github.com/Xoshbin/asyar/discussions/315)
+Closes the original ask in [discussion #315](https://github.com/anuragdeshpande/meridian/discussions/315)
 ("can I install Asyar from the CLI?"). macOS and Linux users can run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Xoshbin/asyar/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/anuragdeshpande/meridian/main/install.sh | sh
 ```
 
 This downloads and runs [`install.sh`](install.sh) from the repo root, which detects the
@@ -319,7 +319,7 @@ asset, and installs it — no Homebrew, no `brew trust` step, no manual `.dmg`/`
 handling. To pin a specific version instead of the newest one:
 
 ```bash
-ASYAR_VERSION=0.1.1-38 curl -fsSL https://raw.githubusercontent.com/Xoshbin/asyar/main/install.sh | sh
+MERIDIAN_VERSION=0.1.1-38 curl -fsSL https://raw.githubusercontent.com/anuragdeshpande/meridian/main/install.sh | sh
 ```
 
 ### Scope decisions
@@ -334,7 +334,7 @@ ASYAR_VERSION=0.1.1-38 curl -fsSL https://raw.githubusercontent.com/Xoshbin/asya
   install location would roughly double the script's surface for marginal gain — the
   AppImage is distro-agnostic by design (the same reason discussion #315's original answer
   picked it), needs no root, and already covers both `aarch64`/`amd64`. It's installed to
-  `~/.local/bin/asyar` (override with `ASYAR_INSTALL_DIR`), with a PATH check that prints the
+  `~/.local/bin/asyar` (override with `MERIDIAN_INSTALL_DIR`), with a PATH check that prints the
   `export PATH=...` line to add if `~/.local/bin` isn't already on it.
 - **No update-checking, always (re)installs.** Asyar already has its own auto-updater, so this
   script's job is first-install, not staying current — the same reasoning the Homebrew section
@@ -364,7 +364,7 @@ Every step is re-runnable without burning a version number. If a CI run fails
 workflow with the **same tag**: GitHub → **Actions** → the workflow →
 **Run workflow** (workflow_dispatch) → enter the existing tag. A `concurrency`
 guard prevents two runs of the same tag from colliding, npm publish is
-idempotent, and the asyar.org notify upserts by version — so re-running is always
+idempotent, and the github.com/anuragdeshpande/meridian notify upserts by version — so re-running is always
 safe.
 
 ### Symptom → recovery
@@ -373,12 +373,12 @@ safe.
 | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SDK `npm publish` fails (bad token / version exists / network)                     | Tag + bump on the release branch/PR; npm unchanged                                       | Fix the cause → re-run **release-sdk.yml** via _Run workflow_ with the same tag. Publish is idempotent: it skips if the version is already on npm.                                                                                                                                                      |
 | One launcher build target fails (flaky notarization / runner down)                 | Other artifacts built; nothing published yet                                             | Re-run **release-launcher.yml** via _Run workflow_ with the same tag — no new version. The concurrency guard prevents races.                                                                                                                                                                            |
-| Website notify fails (asyar.org down / bad token)                                  | GitHub Release already created; updater feed stale                                       | The job **fails loudly** (red). Re-run via _Run workflow_; the notify endpoint upserts by version, so it's safe to repeat.                                                                                                                                                                              |
+| Website notify fails (github.com/anuragdeshpande/meridian down / bad token)        | GitHub Release already created; updater feed stale                                       | The job **fails loudly** (red). Re-run via _Run workflow_; the notify endpoint upserts by version, so it's safe to repeat.                                                                                                                                                                              |
 | Homebrew cask push fails (bad token / tap repo down)                               | GitHub Release + website notify already done; tap just stale                             | Re-run via _Run workflow_ with the same tag — the step overwrites `Casks/asyar.rb` unconditionally, so it's safe to repeat. If `HOMEBREW_TAP_TOKEN` isn't set yet, the step no-ops instead of failing.                                                                                                  |
 | winget manifest step fails (bad token / Komac error / stale fork)                  | GitHub Release + website notify + Homebrew already done; winget-pkgs untouched or mid-PR | Check the `Xoshbin` winget-pkgs fork for an already-open PR for this version first (avoid duplicates), then re-run via _Run workflow_ with the same tag. Skips quietly (not a failure) if `WINGET_TOKEN` isn't set yet or the tag is a pre-release.                                                     |
 | `install.sh` fails for a user (asset match broken, network, GitHub API rate limit) | Not part of the release pipeline — nothing published is affected, no version to re-tag   | Fix `install.sh` directly on `main`; no tag/version bump needed, since the raw URL always serves current `main`. If it's GitHub's unauthenticated API rate limit (60 req/hr per IP), the workaround is downloading the matching asset from the Releases page directly instead of re-running the script. |
 | Tag pushed by mistake / wrong version                                              | —                                                                                        | `git push --delete origin <tag>`, delete the GitHub release, then re-release. The duplicate-tag guard otherwise blocks a duplicate version.                                                                                                                                                             |
-| Launcher release while npm is down                                                 | N/A                                                                                      | Not a failure mode — the launcher reads the SDK version from local `asyar-sdk/package.json`.                                                                                                                                                                                                            |
+| Launcher release while npm is down                                                 | N/A                                                                                      | Not a failure mode — the launcher reads the SDK version from local `meridian-sdk/package.json`.                                                                                                                                                                                                         |
 | A release script half-finished locally (Ctrl-C / error mid-run)                    | The script cleans up its leftover local branch/tag on the next run                       | Run it again (`--dry-run` first to preview); the duplicate-tag guard blocks an accidental re-release of the same version.                                                                                                                                                                               |
 
 **Notes**
@@ -390,8 +390,8 @@ safe.
 
 ## Quick reference
 
-| To release…             | Run                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| The launcher            | `pnpm --filter asyar-launcher run release patch` (or `minor` / `major` / `beta`; add `--dry-run` to preview) — tag `v*` |
-| The SDK                 | `pnpm release:sdk patch` (or `minor` / `major` / `beta`; add `--dry-run` to preview) — tag `sdk-v*`                     |
-| Re-run a failed release | GitHub → Actions → the workflow → **Run workflow** → same tag                                                           |
+| To release…             | Run                                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| The launcher            | `pnpm --filter meridian-launcher run release patch` (or `minor` / `major` / `beta`; add `--dry-run` to preview) — tag `v*` |
+| The SDK                 | `pnpm release:sdk patch` (or `minor` / `major` / `beta`; add `--dry-run` to preview) — tag `sdk-v*`                        |
+| Re-run a failed release | GitHub → Actions → the workflow → **Run workflow** → same tag                                                              |

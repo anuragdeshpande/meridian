@@ -14,10 +14,10 @@ order: 1
 
 ### Install the Asyar CLI
 
-The `asyar-sdk` npm package provides both the runtime SDK and the `asyar` CLI used throughout your entire development workflow.
+The `meridian-sdk` npm package provides both the runtime SDK and the `asyar` CLI used throughout your entire development workflow.
 
 ```bash
-npm install -g asyar-sdk
+npm install -g meridian-sdk
 ```
 
 Verify installation:
@@ -31,7 +31,7 @@ asyar --version
 Every extension project needs at minimum:
 
 ```bash
-pnpm add asyar-sdk svelte
+pnpm add meridian-sdk svelte
 pnpm add -D vite @sveltejs/vite-plugin-svelte typescript
 ```
 

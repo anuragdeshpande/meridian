@@ -16,7 +16,7 @@ The principal threats:
 
 1. **Local disk theft** — a stolen laptop or extracted disk image
    reveals the launcher's SQLite database in plaintext.
-2. **Server breach** — a compromise of `asyar.org` exposes every user's
+2. **Server breach** — a compromise of `github.com/anuragdeshpande/meridian` exposes every user's
    synced clipboard.
 3. **Malicious extension** — a Tier 2 extension reads clipboard history
    to exfiltrate secrets.
@@ -36,7 +36,7 @@ opt-out (`CanIncludeInClipboardHistory`,
 source-app denylist (default: eight common password managers + Apple
 Keychain Access).
 
-Code: [`src-tauri/src/clipboard_privacy/`](../../asyar-launcher/src-tauri/src/clipboard_privacy/).
+Code: [`src-tauri/src/clipboard_privacy/`](../../meridian-launcher/src-tauri/src/clipboard_privacy/).
 Settings UI: **Settings → Privacy → Clipboard Privacy**.
 
 Addresses threats 1 and 2 partially (secrets that opt out at the source
@@ -81,8 +81,8 @@ The user can disable redaction globally or per-category in
   default).
 - Secrets pasted as images.
 
-Code: [`src-tauri/src/secret_detection/`](../../asyar-launcher/src-tauri/src/secret_detection/),
-[`src/services/privacy/secretRedactionService.svelte.ts`](../../asyar-launcher/src/services/privacy/secretRedactionService.svelte.ts).
+Code: [`src-tauri/src/secret_detection/`](../../meridian-launcher/src-tauri/src/secret_detection/),
+[`src/services/privacy/secretRedactionService.svelte.ts`](../../meridian-launcher/src/services/privacy/secretRedactionService.svelte.ts).
 Settings UI: **Settings → Privacy → Secret Redaction**.
 
 Addresses threats 1 and 2 for the most common secret formats that
@@ -120,8 +120,8 @@ table, no carry-forward of legacy constants.
 Addresses threat 1 directly: an offline disk image alone cannot decrypt
 the data without the (locked) OS keychain.
 
-Code: [`src-tauri/src/crypto/`](../../asyar-launcher/src-tauri/src/crypto/),
-[`src/services/privacy/encryptionService.svelte.ts`](../../asyar-launcher/src/services/privacy/encryptionService.svelte.ts).
+Code: [`src-tauri/src/crypto/`](../../meridian-launcher/src-tauri/src/crypto/),
+[`src/services/privacy/encryptionService.svelte.ts`](../../meridian-launcher/src/services/privacy/encryptionService.svelte.ts).
 Settings UI: **Settings → Privacy → Encryption at Rest**.
 
 ## Layer 4a — Per-item delta cloud sync (shipped 2026-05-04)
@@ -177,12 +177,12 @@ knows their local edit was overridden by a newer version.
 
 Tombstones (deleted items) are pushed with `deleted: true` and stay
 in `cloud_sync_items` for 30 days so other devices have a chance to
-pick up the deletion; a daily `asyar:prune-cloud-sync-tombstones`
+pick up the deletion; a daily `meridian:prune-cloud-sync-tombstones`
 console command (scheduled 03:30 UTC) hard-deletes them after that.
 
-Code: [`src-tauri/src/sync/`](../../asyar-launcher/src-tauri/src/sync/),
-[`src-tauri/src/storage/cloud_sync_state.rs`](../../asyar-launcher/src-tauri/src/storage/cloud_sync_state.rs),
-[`src/services/sync/cloudSyncService.svelte.ts`](../../asyar-launcher/src/services/sync/cloudSyncService.svelte.ts).
+Code: [`src-tauri/src/sync/`](../../meridian-launcher/src-tauri/src/sync/),
+[`src-tauri/src/storage/cloud_sync_state.rs`](../../meridian-launcher/src-tauri/src/storage/cloud_sync_state.rs),
+[`src/services/sync/cloudSyncService.svelte.ts`](../../meridian-launcher/src/services/sync/cloudSyncService.svelte.ts).
 Spec: [`docs/superpowers/specs/2026-05-03-delta-sync-cloud-sync.md`](../superpowers/specs/2026-05-03-delta-sync-cloud-sync.md).
 
 ## Layer 4b/4c — Optional end-to-end encrypted sync
@@ -208,15 +208,15 @@ write it down. Asyar.org cannot reset a passphrase.
 
 Addresses threat 2 directly. A server breach reveals only ciphertext.
 
-Code paths: [`src-tauri/src/sync/e2ee/`](../../asyar-launcher/src-tauri/src/sync/e2ee/),
-[`src-tauri/src/crypto/`](../../asyar-launcher/src-tauri/src/crypto/) (`kdf.rs`, `mnemonic.rs`, `sync_envelope.rs`),
-[`src/services/sync/syncEncryptionService.svelte.ts`](../../asyar-launcher/src/services/sync/syncEncryptionService.svelte.ts),
-[`src/components/settings/EncryptionEnrolmentDialog.svelte`](../../asyar-launcher/src/components/settings/EncryptionEnrolmentDialog.svelte),
-[`src/components/settings/PassphraseDialog.svelte`](../../asyar-launcher/src/components/settings/PassphraseDialog.svelte),
-[`src/components/settings/RotatePassphraseDialog.svelte`](../../asyar-launcher/src/components/settings/RotatePassphraseDialog.svelte),
-[`src/components/settings/RecoverWithMnemonicDialog.svelte`](../../asyar-launcher/src/components/settings/RecoverWithMnemonicDialog.svelte),
-[`src/components/settings/RecoveryPhraseDialog.svelte`](../../asyar-launcher/src/components/settings/RecoveryPhraseDialog.svelte),
-[`src/components/settings/DisableE2eeDialog.svelte`](../../asyar-launcher/src/components/settings/DisableE2eeDialog.svelte).
+Code paths: [`src-tauri/src/sync/e2ee/`](../../meridian-launcher/src-tauri/src/sync/e2ee/),
+[`src-tauri/src/crypto/`](../../meridian-launcher/src-tauri/src/crypto/) (`kdf.rs`, `mnemonic.rs`, `sync_envelope.rs`),
+[`src/services/sync/syncEncryptionService.svelte.ts`](../../meridian-launcher/src/services/sync/syncEncryptionService.svelte.ts),
+[`src/components/settings/EncryptionEnrolmentDialog.svelte`](../../meridian-launcher/src/components/settings/EncryptionEnrolmentDialog.svelte),
+[`src/components/settings/PassphraseDialog.svelte`](../../meridian-launcher/src/components/settings/PassphraseDialog.svelte),
+[`src/components/settings/RotatePassphraseDialog.svelte`](../../meridian-launcher/src/components/settings/RotatePassphraseDialog.svelte),
+[`src/components/settings/RecoverWithMnemonicDialog.svelte`](../../meridian-launcher/src/components/settings/RecoverWithMnemonicDialog.svelte),
+[`src/components/settings/RecoveryPhraseDialog.svelte`](../../meridian-launcher/src/components/settings/RecoveryPhraseDialog.svelte),
+[`src/components/settings/DisableE2eeDialog.svelte`](../../meridian-launcher/src/components/settings/DisableE2eeDialog.svelte).
 Settings UI: **Settings → Account → Encrypted Sync**.
 
 ## Layer 5 — Retention & automatic eviction (shipped 2026-09-30)
@@ -266,4 +266,4 @@ not eliminate it.
 - Spec: [`docs/superpowers/specs/2026-05-01-clipboard-capture-exclusion.md`](../superpowers/specs/2026-05-01-clipboard-capture-exclusion.md)
 - Plan: [`docs/superpowers/plans/2026-05-01-clipboard-capture-exclusion.md`](../superpowers/plans/2026-05-01-clipboard-capture-exclusion.md)
 - Permissions reference: [`docs/reference/permissions.md`](../reference/permissions.md)
-- Source: [`src-tauri/src/clipboard_privacy/`](../../asyar-launcher/src-tauri/src/clipboard_privacy/), [`src/services/privacy/clipboardPrivacyService.svelte.ts`](../../asyar-launcher/src/services/privacy/clipboardPrivacyService.svelte.ts)
+- Source: [`src-tauri/src/clipboard_privacy/`](../../meridian-launcher/src-tauri/src/clipboard_privacy/), [`src/services/privacy/clipboardPrivacyService.svelte.ts`](../../meridian-launcher/src/services/privacy/clipboardPrivacyService.svelte.ts)

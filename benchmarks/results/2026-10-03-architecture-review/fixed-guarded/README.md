@@ -2,7 +2,7 @@
 
 HEAD: `1e807ce8303e1883adb77fc640510ec5f4e376f7`, plus the unstaged source patch in `compiled-changes.patch` (includes the inherited uncommitted changes present at session start plus three runtime-lifecycle fixes made this session). The signed app was copied to `/private/tmp/asyar-benchmark-apps/fixed-guarded/Asyar Dev.app`.
 
-Unlike `../fixed/`, this build went through the **normal, unbypassed** `pnpm tauri build` path (`--config src-tauri/tauri.dev.conf.json` for the local dev bundle ID only — no `--ignore-version-mismatches`). The version guard passed cleanly; see the top-level session report for root cause. Build uses pinned Rust 1.97.0, `CARGO_PROFILE_RELEASE_STRIP=none` (macOS 27 proc-macro dylib workaround, unrelated to the guard), `org.asyar.dev` identity/profile/keychain, release optimization, and the existing Developer ID signing identity. Unstripped disk sizes are not normal release sizes.
+Unlike `../fixed/`, this build went through the **normal, unbypassed** `pnpm tauri build` path (`--config src-tauri/tauri.dev.conf.json` for the local dev bundle ID only — no `--ignore-version-mismatches`). The version guard passed cleanly; see the top-level session report for root cause. Build uses pinned Rust 1.97.0, `CARGO_PROFILE_RELEASE_STRIP=none` (macOS 27 proc-macro dylib workaround, unrelated to the guard), `com.archipelago.meridian.dev` identity/profile/keychain, release optimization, and the existing Developer ID signing identity. Unstripped disk sizes are not normal release sizes.
 
 ## What changed since `fixed/`
 

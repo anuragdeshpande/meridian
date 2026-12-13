@@ -7,7 +7,7 @@ Reviewed `arch/principles-and-zero-ipc` at `3e1a94084a48cca8cecb3967bfa703c84708
 ## What is improving
 
 - Data affinity is a better rule than requiring every filter to cross IPC. `rankItems` now filters UI-resident arrays locally while native application/file ranking stays in Rust.
-- `asyar-search`, `asyar-calculator`, `asyar-storage`, and `asyar-platform` establish useful reusable boundaries. Storage no longer depends on Tauri; host adapters translate its errors.
+- `meridian-search`, `meridian-calculator`, `meridian-storage`, and `meridian-platform` establish useful reusable boundaries. Storage no longer depends on Tauri; host adapters translate its errors.
 - Bootstrap phases make initialization order more reviewable. Search persistence now shares DataStore and its configured SQLite pool.
 - Provider hooks and auth subscriptions remove several direct dependency cycles. Typed IPC rejection distinguishes failure from legitimate nullable values.
 - Separating presentation reset from daemon restoration is the right lifecycle model.
@@ -52,7 +52,7 @@ bash /Users/khoshbin/develop/Asyar-Project/benchmarks/results/2026-10-03-archite
 
 Optional matching hotkeys can be appended, for example `--raycast-hotkey cmd+space`. Leave the machine plugged in, close heavy apps, and avoid keyboard/mouse input for roughly 15 minutes. The same unchanged harness runs main first, then branch, each against installed Raycast stable and Beta. Outputs are preserved separately in main/latest.md and branch/latest.md, including raw samples.
 
-Both Asyar bundles share the existing isolated org.asyar.dev profile sequentially. These are realistic local-profile comparisons, not fresh/default-profile published numbers. Database migrations, caches, extension configuration, run order, and machine activity can affect results. Repeat in controlled conditions before attributing small differences to architecture. The harness measures window visibility and resize as proxies; it does not prove complete rendering or exercise all zero-IPC feature views. A single 15-sample p99 is not robust statistical evidence.
+Both Asyar bundles share the existing isolated com.archipelago.meridian.dev profile sequentially. These are realistic local-profile comparisons, not fresh/default-profile published numbers. Database migrations, caches, extension configuration, run order, and machine activity can affect results. Repeat in controlled conditions before attributing small differences to architecture. The harness measures window visibility and resize as proxies; it does not prove complete rendering or exercise all zero-IPC feature views. A single 15-sample p99 is not robust statistical evidence.
 
 Merge only after fixing the reproduced regressions, protecting migration failure paths, demonstrating real worker runtime operation, and covering the extracted crates in CI. Benchmark results can show performance changes; they cannot override correctness blockers.
 

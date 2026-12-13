@@ -60,8 +60,12 @@ Add `"network"` and `"files:search-provider"` to your `permissions` array, decla
 In your background entrypoint (`src/worker.ts`), register your search handler using `context.files.registerFileSearchProvider`:
 
 ```typescript
-import type { ExtensionContext } from 'asyar-sdk/worker';
-import type { FileSearchQuery, FileSearchResultItem, INetworkService } from 'asyar-sdk/contracts';
+import type { ExtensionContext } from 'meridian-sdk/worker';
+import type {
+  FileSearchQuery,
+  FileSearchResultItem,
+  INetworkService,
+} from 'meridian-sdk/contracts';
 
 export default class GoogleDriveExtension {
   async initialize(context: ExtensionContext): Promise<void> {

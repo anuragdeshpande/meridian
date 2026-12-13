@@ -19,7 +19,7 @@
 **Minimal resolver implementation.** Drop this into your extension (e.g. `src/lib/templates.ts`). It mirrors the built-in launcher's semantics: tokens are deduplicated so each is resolved once even if it appears multiple times; unknown tokens are left untouched; async tokens are resolved concurrently; service failures degrade to empty strings.
 
 ```typescript
-import type { IClipboardHistoryService, ISelectionService } from 'asyar-sdk';
+import type { IClipboardHistoryService, ISelectionService } from 'meridian-sdk';
 
 interface ResolveContext {
   query?: string;
@@ -93,7 +93,7 @@ export function createTemplateResolver(
 **Usage from a command handler:**
 
 ```typescript
-import type { ExtensionContext, IClipboardHistoryService, ISelectionService } from 'asyar-sdk';
+import type { ExtensionContext, IClipboardHistoryService, ISelectionService } from 'meridian-sdk';
 import { createTemplateResolver } from './lib/templates';
 
 let resolver: ReturnType<typeof createTemplateResolver>;

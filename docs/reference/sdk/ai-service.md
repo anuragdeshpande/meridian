@@ -60,7 +60,7 @@ export interface IAiService {
 **Usage (One-shot completion):**
 
 ```typescript
-import type { IAiService } from 'asyar-sdk/contracts';
+import type { IAiService } from 'meridian-sdk/contracts';
 
 const ai = context.getService<IAiService>('ai');
 
@@ -74,7 +74,7 @@ console.log(response);
 **Usage (Streaming with cancellation):**
 
 ```typescript
-import type { IAiService } from 'asyar-sdk/contracts';
+import type { IAiService } from 'meridian-sdk/contracts';
 
 const ai = context.getService<IAiService>('ai');
 const controller = new AbortController();
@@ -184,8 +184,8 @@ export interface WebSearchEngineRegistration {
 #### Example Worker Registration (`src/worker.ts`)
 
 ```typescript
-import type { ExtensionContext } from 'asyar-sdk/worker';
-import type { INetworkService, WebSearchQuery, WebSearchResult } from 'asyar-sdk/contracts';
+import type { ExtensionContext } from 'meridian-sdk/worker';
+import type { INetworkService, WebSearchQuery, WebSearchResult } from 'meridian-sdk/contracts';
 
 export default class KeenableExtension {
   async initialize(context: ExtensionContext): Promise<void> {
@@ -355,13 +355,13 @@ export interface AiProviderRegistration {
 #### Example Worker Registration (`src/worker.ts`)
 
 ```typescript
-import type { ExtensionContext } from 'asyar-sdk/worker';
+import type { ExtensionContext } from 'meridian-sdk/worker';
 import type {
   AiCompletionRequest,
   AiProviderConfig,
   AiStreamCallback,
   AiModelInfo,
-} from 'asyar-sdk/contracts';
+} from 'meridian-sdk/contracts';
 
 export default class GroqExtension {
   async initialize(context: ExtensionContext): Promise<void> {
@@ -508,8 +508,8 @@ registerWebReader(engine: WebReaderEngineRegistration): () => void;
 #### Example Worker Registration (`src/worker.ts`)
 
 ```typescript
-import type { ExtensionContext } from 'asyar-sdk/worker';
-import type { INetworkService, WebReaderQuery, WebReaderResult } from 'asyar-sdk/contracts';
+import type { ExtensionContext } from 'meridian-sdk/worker';
+import type { INetworkService, WebReaderQuery, WebReaderResult } from 'meridian-sdk/contracts';
 
 export default class JinaReaderExtension {
   async initialize(context: ExtensionContext): Promise<void> {

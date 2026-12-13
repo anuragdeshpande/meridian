@@ -345,7 +345,7 @@ For deeplink arguments, see [Deeplink triggering](./deeplink-triggering.md).
 ## Delivery guarantees
 
 Argument-mode submissions for Tier 2 extensions flow through the same
-lifecycle registry as every other `asyar:command:execute` delivery. If the
+lifecycle registry as every other `meridian:command:execute` delivery. If the
 extension's iframe is dormant when the user hits Enter, the host mounts
 it on demand, queues the message, and delivers it once the iframe signals
 ready. You do not need to keep the iframe alive — the launcher handles it.

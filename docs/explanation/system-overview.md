@@ -13,8 +13,8 @@ Asyar is an extensible desktop launcher and productivity tool built on the Rust-
       | Global Hotkeys        | Tray Menu       | File System       | Clipboard
 +-----------------------------------------------------------------------------------+
 |                                   Rust Host (Tauri 2)                             |
-|  - asyar_lib::run()                                                               |
-|  - Custom Protocol: asyar-extension://                                            |
+|  - meridian_lib::run()                                                               |
+|  - Custom Protocol: meridian-extension://                                            |
 |  - Global Shortcuts, Window Management, Notifications                             |
 +-----------------------------------------------------------------------------------+
       | Tauri IPC (`@tauri-apps/api/core`)
@@ -31,7 +31,7 @@ Asyar is an extensible desktop launcher and productivity tool built on the Rust-
 |  |     (Shared JS Context)               |                                        |
 |  |     e.g., Clipboard History, Store    |                                        |
 |  +---------------------------------------+                                        |
-|       | asyar-sdk proxy        ^                                                  |
+|       | meridian-sdk proxy        ^                                                  |
 |       v                        |                                                  |
 |  +---------------------------------------+    +--------------------------------+  |
 |  |        ExtensionIframe.svelte         |    |   Tier 2: Installed Extensions |  |

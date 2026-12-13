@@ -207,7 +207,7 @@ state.**
 | `--accent-success` | Succeeded, healthy, connected                                                |
 | `--accent-warning` | Needs attention, degraded, in progress                                       |
 | `--accent-danger`  | Destructive action, error, failed                                            |
-| `--asyar-brand`    | Asyar's identity. The same blue as the accent — one identity colour, not two |
+| `--meridian-brand` | Asyar's identity. The same blue as the accent — one identity colour, not two |
 
 For a **tinted background** in a state colour, mix it rather than inventing a
 second token — this is the house formula, and it uses the voice ramp for both
@@ -827,20 +827,20 @@ view. Design rules apply to the **view**.
   and JetBrains Mono files. `var(--bg-primary)`, `var(--font-ui)` etc. just
   work. **The same "never hardcode a colour" rule applies**, and so does the
   voice/fill split.
-- Icons come from the `<asyar-icon>` web component: call `registerIconElement()`
-  once in the view entry, then `<asyar-icon name="calculator" size="20">`.
+- Icons come from the `<meridian-icon>` web component: call `registerIconElement()`
+  once in the view entry, then `<meridian-icon name="calculator" size="20">`.
   Icons inherit `currentColor`.
-- **Never add interactive UI components or a widget kit to `asyar-sdk`** (no
-  `asyar-sdk/src/components/`, no `<asyar-select>` / `<asyar-button>` /
-  `<asyar-input>`): `<asyar-icon>` + `tokens.css` is the complete SDK UI
+- **Never add interactive UI components or a widget kit to `meridian-sdk`** (no
+  `meridian-sdk/src/components/`, no `<asyar-select>` / `<asyar-button>` /
+  `<asyar-input>`): `<meridian-icon>` + `tokens.css` is the complete SDK UI
   surface (`view.test.ts` enforces this). Structured platform controls belong in
   host-owned declarative APIs (`manifest.json` `preferences`/`arguments`,
   `searchBarAccessory`, `ActionService`); custom views style standard HTML with
   `tokens.css`.
-- There is **no bare `asyar-sdk` entry point** — import from `asyar-sdk/view`,
-  `asyar-sdk/worker`, or `asyar-sdk/contracts`. The icon helpers are
+- There is **no bare `meridian-sdk` entry point** — import from `meridian-sdk/view`,
+  `meridian-sdk/worker`, or `meridian-sdk/contracts`. The icon helpers are
   DOM-dependent and ship on `/view` only.
-- For IDE autocomplete outside the running app, import `asyar-sdk/tokens.css`.
+- For IDE autocomplete outside the running app, import `meridian-sdk/tokens.css`.
 
 A **theme** extension may override colour, shadow, radius, font family and
 duration tokens. It may **not** override `--space-*`, `--font-size-*`,

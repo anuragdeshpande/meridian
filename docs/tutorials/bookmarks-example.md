@@ -51,7 +51,7 @@ A complete production-ready extension demonstrating:
 ```typescript
 import { mount } from 'svelte';
 import BookmarksView from './BookmarksView.svelte';
-import { ExtensionContext, type IActionService, type IFeedbackService } from 'asyar-sdk';
+import { ExtensionContext, type IActionService, type IFeedbackService } from 'meridian-sdk';
 
 const extensionId = window.location.hostname || 'com.yourname.bookmarks';
 
@@ -60,7 +60,7 @@ const context = new ExtensionContext();
 context.setExtensionId(extensionId);
 
 // 2. Signal readiness to the host.
-window.parent.postMessage({ type: 'asyar:extension:loaded', extensionId }, '*');
+window.parent.postMessage({ type: 'meridian:extension:loaded', extensionId }, '*');
 
 // 3. Forward ⌘K to the host.
 window.addEventListener('keydown', (event) => {
@@ -68,7 +68,7 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     window.parent.postMessage(
       {
-        type: 'asyar:extension:keydown',
+        type: 'meridian:extension:keydown',
         payload: {
           key: event.key,
           metaKey: event.metaKey,
@@ -88,7 +88,7 @@ const actionService = context.getService<IActionService>('actions');
 
 // 5. Handle no-view command (add-today) invoked by the host.
 window.addEventListener('message', async (event) => {
-  if (event.data?.type !== 'asyar:invoke:command') return;
+  if (event.data?.type !== 'meridian:invoke:command') return;
   const { commandId } = event.data.payload;
 
   if (commandId === 'add-today') {
@@ -121,9 +121,9 @@ if (viewName === 'BookmarksView') {
 ```svelte
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { ActionContext, ActionCategory } from 'asyar-sdk';
-  import type { IActionService, IFeedbackService } from 'asyar-sdk';
-  import { onSearch } from 'asyar-sdk/view';
+  import { ActionContext, ActionCategory } from 'meridian-sdk';
+  import type { IActionService, IFeedbackService } from 'meridian-sdk';
+  import { onSearch } from 'meridian-sdk/view';
 
   interface Props {
     actionService: IActionService;
@@ -149,7 +149,7 @@ if (viewName === 'BookmarksView') {
     // Load from localStorage
     bookmarks = JSON.parse(localStorage.getItem('bookmarks') ?? '[]');
 
-    // Register in-view search listener via typed helper from 'asyar-sdk/view'
+    // Register in-view search listener via typed helper from 'meridian-sdk/view'
     unsubSearch = onSearch((q) => {
       query = q;
     });

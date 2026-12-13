@@ -1,5 +1,5 @@
 {
-  "id": "org.asyar.architecture-probe",
+  "id": "com.archipelago.meridian.architecture-probe",
   "name": "Architecture Worker Probe",
   "version": "1.0.0",
   "type": "extension",

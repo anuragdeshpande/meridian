@@ -12,7 +12,7 @@ When the user launches Asyar, the startup process follows a strict sequence to g
    - Tauri builder starts.
    - Core plugins are initialized (`fs`, `http`, `global_shortcut`, `clipboard_manager`, `opener`).
 2. **Custom Protocol Registration:**
-   - `uri_schemes::register(builder)` registers every custom scheme listed in `uri_schemes::schemes()`: `asyar-extension` (Tier 2 extension assets), `asyar-icon` (cached app icons) and `asyar-thumb` (cached file thumbnails). Each handler returns a `SchemeResponse`, and the shared builder adds the same `Cache-Control: no-store` and CORS headers to every response. New schemes go in that list, never straight into `lib.rs`. A test enforces this.
+   - `uri_schemes::register(builder)` registers every custom scheme listed in `uri_schemes::schemes()`: `meridian-extension` (Tier 2 extension assets), `meridian-icon` (cached app icons) and `meridian-thumb` (cached file thumbnails). Each handler returns a `SchemeResponse`, and the shared builder adds the same `Cache-Control: no-store` and CORS headers to every response. New schemes go in that list, never straight into `lib.rs`. A test enforces this.
 3. **App Setup phase (`setup_app`):**
    - System tray icon and menu are configured.
    - The main window (`SPOTLIGHT_LABEL`) is retrieved and OS-specific composition (e.g., Vibrancy on macOS, Blur on Windows) is applied.
@@ -24,7 +24,7 @@ When the user launches Asyar, the startup process follows a strict sequence to g
    - `authService.init()` is called (Tauri-only, skipped in browser mode).
    - Loads encrypted token + cached entitlements from `auth.dat` via `auth_load_cached` Tauri command.
    - If a cached session is found, `AuthState` (Rust managed state) is populated immediately — the UI can show the logged-in state before any network call.
-   - A background `auth_refresh_entitlements` call fetches fresh entitlements from `https://asyar.org/api/entitlements`. On failure, cached entitlements are used (7-day grace period). If the cache is older than 7 days and the network is unreachable, entitlements are cleared and a non-blocking notification is shown.
+   - A background `auth_refresh_entitlements` call fetches fresh entitlements from `https://github.com/anuragdeshpande/meridian/api/entitlements`. On failure, cached entitlements are used (7-day grace period). If the cache is older than 7 days and the network is unreachable, entitlements are cleared and a non-blocking notification is shown.
 6. **Theme Application (if persisted):**
    - `extensionManager.init()` reads `settings.appearance.activeTheme` immediately after `settingsService.init()`.
    - If a theme ID is stored, `applyTheme(themeId)` is called fire-and-forget (`.catch()`) so it does not block extension loading.
@@ -108,9 +108,9 @@ This flow details exactly how Asyar transitions from a user pressing `Enter` on 
 4. The `$activeView` store updates.
 5. In `src/routes/+page.svelte`, because `isBuiltIn` is false, it mounts `<ExtensionIframe extensionId="xyz-plugin" view="xyz-plugin/DefaultView" />`.
 6. `ExtensionIframe.svelte` reactively generates the `src` attribute string:
-   `asyar-extension://xyz-plugin/index.html?view=DefaultView`
+   `meridian-extension://xyz-plugin/index.html?view=DefaultView`
 7. The `<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups">` DOM node is attached.
-8. **Protocol Interception (`lib.rs`):** The network request for `asyar-extension://` is intercepted by the Tauri Rust core.
+8. **Protocol Interception (`lib.rs`):** The network request for `meridian-extension://` is intercepted by the Tauri Rust core.
 9. **Path Resolution:**
    - Rust strips query parameters (`?view=DefaultView`) using `.split('?').next().unwrap()`.
    - It iterates through paths in a strict, security-focused priority order: it checks Host bundle resources (Priority 2) **first**, and only if not found does it check the user AppData directory (Priority 3). Priority 1 is reserved exclusively for a localized development source directory and is only evaluated in debug builds.

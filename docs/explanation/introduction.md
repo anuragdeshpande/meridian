@@ -22,7 +22,7 @@ Asyar is a cross-platform launcher and productivity platform (macOS, Linux, and 
 
 ### The sandbox model
 
-Every installed extension runs inside a sandboxed `<iframe>`. The iframe loads your bundled HTML/JS/CSS through a custom `asyar-extension://` protocol — it is not a web page and has no internet origin. All communication with Asyar (firing notifications, reading the clipboard, navigating views) goes through a `postMessage` bridge that the SDK wraps for you.
+Every installed extension runs inside a sandboxed `<iframe>`. The iframe loads your bundled HTML/JS/CSS through a custom `meridian-extension://` protocol — it is not a web page and has no internet origin. All communication with Asyar (firing notifications, reading the clipboard, navigating views) goes through a `postMessage` bridge that the SDK wraps for you.
 
 **The practical consequences:**
 

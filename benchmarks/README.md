@@ -40,7 +40,7 @@ instrumentation inside Asyar that Raycast wouldn't have.
 Defaults assume `/Applications/asyar.app` and `/Applications/Raycast.app`.
 Use `--asyar dev` to build the current checkout with `pnpm build -- --local`
 and test the resulting release bundle. It is a release build, but uses the
-isolated `Asyar Dev` bundle (`org.asyar.dev`): its app name, profile, and
+isolated `Asyar Dev` bundle (`com.archipelago.meridian.dev`): its app name, profile, and
 keychain entry are separate from the installed app. The terminal and report
 label it as `local worktree <revision>` and note any compiled uncommitted
 changes. This is suitable for local comparisons against Raycast, but
@@ -94,8 +94,8 @@ To enable the privileged metrics, edit a dedicated sudoers file with
 replacing `yourusername` with the account that runs the benchmark:
 
 ```sudoers
-Cmnd_Alias ASYAR_BENCH = /usr/bin/powermetrics *, /usr/bin/fs_usage *
-yourusername ALL = (root) NOPASSWD: ASYAR_BENCH
+Cmnd_Alias MERIDIAN_BENCH = /usr/bin/powermetrics *, /usr/bin/fs_usage *
+yourusername ALL = (root) NOPASSWD: MERIDIAN_BENCH
 ```
 
 Availability is probed with a 100 ms `powermetrics` run, so no extra

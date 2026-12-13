@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local macOS release packager for Asyar fork (`anuragdeshpande/asyar`).
+ * Local macOS release packager for Asyar fork (`anuragdeshpande/meridian`).
  *
  * Builds the signed (local Apple Development cert or `--unsigned` ad-hoc) `.app` + `.dmg`,
  * generates the Tauri updater bundle (`.app.tar.gz` + `.app.tar.gz.sig`) signed with
@@ -26,14 +26,14 @@ import { generateUpdaterManifest } from './generate-updater-manifest.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
-const launcherDir = resolve(root, 'asyar-launcher');
+const launcherDir = resolve(root, 'meridian-launcher');
 const tauriDir = resolve(launcherDir, 'src-tauri');
 
 function parseArgs(argv) {
   let unsigned = false;
   let publish = false;
   let identity = null;
-  let repo = 'anuragdeshpande/asyar';
+  let repo = 'anuragdeshpande/meridian';
   let tag = null;
   let notes = null;
 
@@ -87,7 +87,7 @@ const signingKey =
 
 if (!signingKey) {
   console.error(
-    'No Tauri updater signing key found. Set TAURI_SIGNING_PRIVATE_KEY or run `pnpm --dir asyar-launcher tauri signer generate -w ~/.tauri/asyar-updater.key`.',
+    'No Tauri updater signing key found. Set TAURI_SIGNING_PRIVATE_KEY or run `pnpm --dir meridian-launcher tauri signer generate -w ~/.tauri/asyar-updater.key`.',
   );
   process.exit(1);
 }
@@ -102,10 +102,10 @@ console.log(
 );
 
 // 1. Prerequisites
-execSync('pnpm --dir asyar-sdk run build:all', { cwd: root, stdio: 'inherit' });
-execSync('pnpm --dir asyar-raycast-runtime run build', { cwd: root, stdio: 'inherit' });
+execSync('pnpm --dir meridian-sdk run build:all', { cwd: root, stdio: 'inherit' });
+execSync('pnpm --dir meridian-raycast-runtime run build', { cwd: root, stdio: 'inherit' });
 
-const sidecarDest = resolve(root, 'asyar-ext-builder', 'dist', 'sidecar.js');
+const sidecarDest = resolve(root, 'meridian-ext-builder', 'dist', 'sidecar.js');
 if (!existsSync(sidecarDest)) {
   const installedSidecar =
     '/Applications/asyar.app/Contents/Resources/resources/ext-builder/sidecar.js';
@@ -160,7 +160,7 @@ for (const entry of readdirSync(macBundleDir)) {
 // Create compressed UDZO .dmg directly from a clean staging directory (avoids HFS+ UDRW mount races).
 const dmgArch = arch === 'arm64' ? 'aarch64' : 'x64';
 const dmgPath = join(outDir, `${tauriConf.productName}_${version}_${dmgArch}.dmg`);
-const stageDir = mkdtempSync(join(tmpdir(), 'asyar-dmg-stage-'));
+const stageDir = mkdtempSync(join(tmpdir(), 'meridian-dmg-stage-'));
 try {
   const builtAppPath = join(macBundleDir, `${tauriConf.productName}.app`);
   execFileSync('ditto', [builtAppPath, join(stageDir, `${tauriConf.productName}.app`)], {
@@ -194,7 +194,7 @@ const manifest = generateUpdaterManifest({
   repo: opts.repo,
   tag,
   version,
-  notes: opts.notes || `Asyar ${tag} (${arch})`,
+  notes: opts.notes || `Meridian ${tag} (${arch})`,
 });
 const manifestPath = join(outDir, 'latest.json');
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
@@ -216,7 +216,7 @@ if (opts.publish) {
     '--repo',
     opts.repo,
     '--title',
-    `Asyar ${tag}`,
+    `Meridian ${tag}`,
     ...(isPre ? ['--prerelease'] : []),
     '--notes',
     manifest.notes,
@@ -226,6 +226,6 @@ if (opts.publish) {
   const quoted = artifactFiles.map((f) => `"${f}"`).join(' ');
   console.log('\nTo publish manually via GitHub CLI:');
   console.log(
-    `  gh release create "${tag}" ${quoted} --repo "${opts.repo}" --title "Asyar ${tag}" ${version.includes('-') ? '--prerelease ' : ''}--generate-notes`,
+    `  gh release create "${tag}" ${quoted} --repo "${opts.repo}" --title "Meridian ${tag}" ${version.includes('-') ? '--prerelease ' : ''}--generate-notes`,
   );
 }

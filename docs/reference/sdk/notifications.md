@@ -5,7 +5,7 @@ OS notifications are a private presentation child of the unified feedback servic
 **Permission required:** `notifications:send`
 
 ```ts
-import type { IFeedbackService } from 'asyar-sdk/contracts';
+import type { IFeedbackService } from 'meridian-sdk/contracts';
 
 const feedback = context.getService<IFeedbackService>('feedback');
 
@@ -28,9 +28,9 @@ Use background feedback only when no Asyar window needs to remain visible while 
 
 ## IPC contract
 
-| Facade method                   | Wire command                           | Permission           |
-| ------------------------------- | -------------------------------------- | -------------------- |
-| `sendBackground(options)`       | `asyar:api:feedback:sendBackground`    | `notifications:send` |
-| `dismissBackground(feedbackId)` | `asyar:api:feedback:dismissBackground` | `notifications:send` |
+| Facade method                   | Wire command                              | Permission           |
+| ------------------------------- | ----------------------------------------- | -------------------- |
+| `sendBackground(options)`       | `meridian:api:feedback:sendBackground`    | `notifications:send` |
+| `dismissBackground(feedbackId)` | `meridian:api:feedback:dismissBackground` | `notifications:send` |
 
 The launcher broker injects the extension identity. Rust validates the permission again before native delivery.

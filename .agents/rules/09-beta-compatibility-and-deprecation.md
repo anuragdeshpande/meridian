@@ -14,11 +14,11 @@ A change is **protected** if a published extension, built against an older SDK o
 could observe it:
 
 - Extension `manifest.json` schema: fields, values, command and preference definitions, permission names, `role`/`background` semantics.
-- Public `asyar-sdk` exports (types, services, methods, signatures, return shapes, error semantics).
-- The host↔extension wire contract: `asyar:api:<namespace>:<method>` type strings, `NAMESPACES`, envelope and payload shapes, event names and payloads delivered to extensions. Published extensions **bundle their SDK**, so the host must keep accepting old wire shapes even after the SDK moves on.
-- Extension runtime behavior: worker/view roles, `asyar-extension://` protocol, bridge/CSP behavior, the permission gate's allow/deny results for already-declared permissions.
-- Extension packaging and store contracts: archive layout, `asyar-ext-builder` output, catalog and registry formats.
-- Public deeplinks (`asyar://…`) and persisted extension-owned data (extension storage, preferences) that extensions read back.
+- Public `meridian-sdk` exports (types, services, methods, signatures, return shapes, error semantics).
+- The host↔extension wire contract: `meridian:api:<namespace>:<method>` type strings, `NAMESPACES`, envelope and payload shapes, event names and payloads delivered to extensions. Published extensions **bundle their SDK**, so the host must keep accepting old wire shapes even after the SDK moves on.
+- Extension runtime behavior: worker/view roles, `meridian-extension://` protocol, bridge/CSP behavior, the permission gate's allow/deny results for already-declared permissions.
+- Extension packaging and store contracts: archive layout, `meridian-ext-builder` output, catalog and registry formats.
+- Public deeplinks (`meridian://…`) and persisted extension-owned data (extension storage, preferences) that extensions read back.
 
 **Not protected (break freely, cleanly, no shims):** Tier 1 built-ins and their internals, Tauri
 commands used only by the launcher frontend, internal Rust/TS module boundaries, launcher-private
@@ -38,14 +38,14 @@ shim.
 
 ## 3. How to mark something deprecated
 
-| Layer                                          | Required marking                                                                                                                                                                                           |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TypeScript / SDK                               | JSDoc `@deprecated Use <replacement>. Remove in 0.2.0.` on the symbol                                                                                                                                      |
-| Rust                                           | `#[deprecated(since = "<ver>", note = "Use <replacement>; remove in 0.2.0")]` where the item is not a specta/wire type, otherwise a doc comment with the same text                                         |
-| Manifest field / value                         | Validator accepts it and emits a **deprecation warning** (never an error) naming the replacement. Surfaced by `asyar-ext-builder` and dev tooling. The runtime logs it once per extension, never per call. |
-| IPC type string / payload shape                | Router accepts it, normalizes to the new shape, and logs a once-per-extension deprecation notice                                                                                                           |
-| Compat code (any adapter, branch, or fallback) | Marker comment `// COMPAT(remove in 0.2.0): <what, and which published extensions need it>`. Follow the exact `remove in X.Y.Z` form used in `workerHost.svelte.ts`, so a deadline guard can parse it.     |
-| Docs                                           | Add the deprecation to `docs/` extension-author docs (migration note: old to new) in the same change                                                                                                       |
+| Layer                                          | Required marking                                                                                                                                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript / SDK                               | JSDoc `@deprecated Use <replacement>. Remove in 0.2.0.` on the symbol                                                                                                                                         |
+| Rust                                           | `#[deprecated(since = "<ver>", note = "Use <replacement>; remove in 0.2.0")]` where the item is not a specta/wire type, otherwise a doc comment with the same text                                            |
+| Manifest field / value                         | Validator accepts it and emits a **deprecation warning** (never an error) naming the replacement. Surfaced by `meridian-ext-builder` and dev tooling. The runtime logs it once per extension, never per call. |
+| IPC type string / payload shape                | Router accepts it, normalizes to the new shape, and logs a once-per-extension deprecation notice                                                                                                              |
+| Compat code (any adapter, branch, or fallback) | Marker comment `// COMPAT(remove in 0.2.0): <what, and which published extensions need it>`. Follow the exact `remove in X.Y.Z` form used in `workerHost.svelte.ts`, so a deadline guard can parse it.        |
+| Docs                                           | Add the deprecation to `docs/` extension-author docs (migration note: old to new) in the same change                                                                                                          |
 
 Every compat adapter also gets a **deadline guard test** modeled on
 `services/extension/workerFallbackDeadline.test.ts`. It fails once the launcher `package.json`
@@ -73,4 +73,4 @@ Add each new deprecation to the ledger in §5 in the same change.
 | Iframe compatibility fallback for published HTML-built worker bundles  | JS-entry worker bundles (Web Worker)                       | `services/extension/workerHost.svelte.ts`                                                                        | 0.2.0     |
 | Pre-#860 `free` launcher anchor (fractions of the monitor's extent)    | `freeTravel` anchor (fractions of available window travel) | `launcher_placement/{types,resolve,classify,service}.rs`, `services/launcher/launcherPlacementService.svelte.ts` | 0.2.0     |
 | Undeclared `iconUrl` string in `getAllExtensionsWithState()` responses | `icon` (`ResolvedIcon`)                                    | `services/extension/legacyIconUrl.ts`                                                                            | 0.2.0     |
-| `setActiveViewActionLabel(label)` view primary label setter            | `primary: true` on `ExtensionAction`                       | `asyar-sdk/src/services/IExtensionManager.ts`, `services/extension/extensionManager.svelte.ts`                   | 0.2.0     |
+| `setActiveViewActionLabel(label)` view primary label setter            | `primary: true` on `ExtensionAction`                       | `meridian-sdk/src/services/IExtensionManager.ts`, `services/extension/extensionManager.svelte.ts`                | 0.2.0     |

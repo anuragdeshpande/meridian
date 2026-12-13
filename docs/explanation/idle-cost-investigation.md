@@ -51,12 +51,12 @@ a ranked cause list. Everything here is reproducible with the commands given.
   number quoted in this report was captured on AC power with
   `caffeinate -dims` holding the machine awake, display on.
 - Profiles. Three states, never touching the real user profile beyond reads:
-  - **realistic**: the real `org.asyar.app` profile in place (2,228 clipboard
+  - **realistic**: the real `com.archipelago.meridian.app` profile in place (2,228 clipboard
     items, 86 MB `file_index_snapshot.bin`, 7 extensions incl. one with an
     `fs:watch` grant and one with a 10 s scheduled command, 0 MCP servers).
   - **enriched**: a copy seeded to 10,000 clipboard items (real rows
     duplicated with fresh ids/timestamps) plus one enabled stdio MCP server,
-    run by a `org.asyar.bench`-identifier build so it reads its own profile
+    run by a `com.archipelago.meridian.bench`-identifier build so it reads its own profile
     dir and keychain item.
   - **clean**: the bench-identifier build with a fresh empty profile.
 - Core commands (exact invocations, all logged with raw output in the branch
@@ -160,7 +160,7 @@ the same timer census would bite harder. Flagged per finding in the census.
 ### Idle disk I/O (the most surprising finding)
 
 At deep idle, fs_usage over 60 s recorded ~**250 write ops**: repeated
-open→pwrite→fsync cycles on `asyar_data.db-wal` and `search_index.db-wal`
+open→pwrite→fsync cycles on `meridian_data.db-wal` and `search_index.db-wal`
 (~23 WAL opens/min). Stack captured mid-write:
 
 ```
@@ -170,7 +170,7 @@ webview IPC → commands::extension_state::state_set
 ```
 
 Writer identified by diffing `extension_state.updated_at`: the
-**org.asyar.sdk-playground** extension rewrites a ~5 KB `logs.scheduling`
+**com.archipelago.meridian.sdk-playground** extension rewrites a ~5 KB `logs.scheduling`
 blob **every 10 seconds** — a scheduled extension command running at the
 schedule floor (`intervalSeconds` minimum is 10). Because worker iframes
 never idle-unmount and the webview is unthrottled, this continues forever
@@ -355,7 +355,7 @@ path: no regression.
   11.0. Not an Asyar bug.
 - Webviews die in GUI-launched builds unless signed with a real identity plus
   the repo's entitlements.plist (`--deep` ad-hoc re-signing strips them).
-- `KEYCHAIN_SERVICE` is hardcoded to `org.asyar.app` (keystore.rs:25): any
+- `KEYCHAIN_SERVICE` is hardcoded to `com.archipelago.meridian.app` (keystore.rs:25): any
   differently-signed build hangs **forever, pre-window, on the main thread**
   in `SecKeychainFindGenericPassword` waiting for an authorization dialog.
   The bench build was patched (uncommitted) to its own service name. A

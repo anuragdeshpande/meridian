@@ -89,8 +89,8 @@ The `args` object includes `{ scheduledTick: true }` so you can tell the differe
 ## Complete example — deploy monitor
 
 ```typescript
-import type { Extension, ExtensionContext } from 'asyar-sdk';
-import type { INetworkService, IFeedbackService } from 'asyar-sdk';
+import type { Extension, ExtensionContext } from 'meridian-sdk';
+import type { INetworkService, IFeedbackService } from 'meridian-sdk';
 
 class DeployMonitor implements Extension {
   private network!: INetworkService;
@@ -192,7 +192,7 @@ Open **Settings → Extensions** and scroll to the **Scheduled Tasks** section. 
 Rust (tokio)                          TS host                    Extension (worker)
 ─────────────────────────────────────────────────────────────────────────────────
 Timer fires (tokio::time::interval)
-emit "asyar:scheduler:tick"
+emit "meridian:scheduler:tick"
   { extensionId, commandId }
                                       extensionManager listens
                                       handleScheduledTick():
@@ -205,7 +205,7 @@ emit "asyar:scheduler:tick"
                                         ─────────────────────────────────────►
                                         for Tier 2 extensions:
                                           postMessage to the worker:
-                                          { type: 'asyar:command:execute',
+                                          { type: 'meridian:command:execute',
                                             payload: { commandId, args } }
                                                                              ExtensionBridge
                                                                              calls extension

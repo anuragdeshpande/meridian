@@ -48,7 +48,7 @@ interface ISelectionService {
 **Typical "act on selection" pattern:**
 
 ```typescript
-import type { ISelectionService, SelectionError } from 'asyar-sdk';
+import type { ISelectionService, SelectionError } from 'meridian-sdk';
 
 const selection = context.getService<ISelectionService>('selection');
 const feedback = context.getService<IFeedbackService>('feedback');

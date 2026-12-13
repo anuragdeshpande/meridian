@@ -241,5 +241,5 @@ size_mb=184
 
 Source: `1e807ce8303e1883adb77fc640510ec5f4e376f7 plus compiled-changes.patch`
 Bundle: `/Applications/asyar.app` (version 0.1.1-49)
-Identity/profile/keychain: `org.asyar.app`; app-data `~/Library/Application Support/org.asyar.app` held 201 search_items before this run.
+Identity/profile/keychain: `com.archipelago.meridian.app`; app-data `~/Library/Application Support/com.archipelago.meridian.app` held 201 search_items before this run.
 Compiler: Rust 1.97.0. Built through the normal guarded `pnpm tauri build` path — no --ignore-version-mismatches, no bypass.

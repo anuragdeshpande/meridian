@@ -12,7 +12,7 @@ Asyar is a platform, not an app. Every decision — features, bug fixes, refacto
 Asyar is in Beta. This changes everything about how you approach code:
 
 - **Internals: break freely.** Internal module boundaries, Tier 1 built-ins, frontend-only Tauri commands, launcher-private stores and schemas: no shims, no legacy hacks. If a clean design requires a breaking change, make it.
-- **The third-party extension contract is protected until launcher 0.2.0.** Extensions already published in the Asyar Store must keep working. This covers the manifest schema, the public `asyar-sdk` API, host↔extension IPC wire shapes (extensions bundle their own SDK), runtime behavior, and packaging/store formats. Never break these in place. Add the clean new contract, mark the old one **deprecated** (remove in 0.2.0), and keep it alive through a single boundary adapter. Full policy: `.agents/rules/09-beta-compatibility-and-deprecation.md`.
+- **The third-party extension contract is protected until launcher 0.2.0.** Extensions already published in the Asyar Store must keep working. This covers the manifest schema, the public `meridian-sdk` API, host↔extension IPC wire shapes (extensions bundle their own SDK), runtime behavior, and packaging/store formats. Never break these in place. Add the clean new contract, mark the old one **deprecated** (remove in 0.2.0), and keep it alive through a single boundary adapter. Full policy: `.agents/rules/09-beta-compatibility-and-deprecation.md`.
 - **Compatibility never shapes the core.** The core sees only the new, clean design. Old shapes are normalized at ingress (manifest parsing, IPC router, SDK re-export), tested with an old-format fixture, guarded by a deadline test, and deleted before 0.2.0.
 - **Security/privacy outrank compatibility**, and if you can't stay compatible cleanly, stop and ask the user rather than silently breaking or hacking.
 - **Prioritize clean code over legacy internal contracts.** If an internal interface is wrong, redesign it. Do not patch around it.
@@ -32,7 +32,7 @@ Asyar already implements this with its **Two-Tier Extension Model**:
 - **Tier 1 (Built-in features)** run in the privileged host context at `src/built-in-features/*/`. They share the main JS execution context with full Tauri API access.
 - **Tier 2 (Installed extensions)** follow the **Separation of Headless Compute and Visual Canvas**:
   - **Headless Worker (`role: 'worker'`)**: Executes in an **off-main-thread compute environment** (e.g. Web Worker / dedicated worker host) completely decoupled from the launcher window's DOM and main renderer thread. Always-on (push subscriptions, schedules, timers, tray, RPC handlers). Heavy compute or interval polling in background workers can never drop launcher UI frames, micro-stutter the search bar, or block input handling.
-  - **Visual View (`role: 'view'`)**: Executes in a **sandboxed visual `<iframe>`** at the `asyar-extension://` custom protocol, mounted on-demand strictly when the user navigates to an extension view and unmounted when dismissed.
+  - **Visual View (`role: 'view'`)**: Executes in a **sandboxed visual `<iframe>`** at the `meridian-extension://` custom protocol, mounted on-demand strictly when the user navigates to an extension view and unmounted when dismissed.
   - **Multi-Engine Horizon**: Web Workers off the main thread today $\rightarrow$ pluggable isolated native runtimes (QuickJS / Wasm component hosts with direct Rust IPC) for high-throughput extensions tomorrow.
   - They communicate exclusively via typed IPC envelopes. A misbehaving Tier 2 extension cannot crash the host or degrade the UI event loop. See [`docs/explanation/extension-runtime.md`](../../../docs/explanation/extension-runtime.md).
 
@@ -52,7 +52,7 @@ When building a new search engine, background task, data provider, or any capabi
 The `SearchOrchestrator` at `src/services/search/searchOrchestrator.svelte.ts` doesn't implement search. It aggregates results from the Rust search engine and from `extensionManager.searchAll(query)`. Any extension implementing the `search()` method automatically contributes results. The orchestrator doesn't care where results come from.
 
 **Good — ExtensionIpcRouter as a generic dispatcher:**
-The `ExtensionIpcRouter` at `src/services/extension/ExtensionIpcRouter.ts` routes `asyar:api:{service}:{method}` messages to service instances via a service registry. Adding a new service doesn't require changing the router — just register the service.
+The `ExtensionIpcRouter` at `src/services/extension/ExtensionIpcRouter.ts` routes `meridian:api:{service}:{method}` messages to service instances via a service registry. Adding a new service doesn't require changing the router — just register the service.
 
 **Good — sync_application_index, after the fix:**
 The `sync_application_index` Tauri command at `src-tauri/src/commands/applications.rs` used to carry 40+ lines of diffing, indexing, and state mutation directly in the handler. It now parses its arguments and delegates: `service::sync_application_index(&app, &search_state, paths)`. Copy this shape — the handler converts wire types, the service module owns the logic.
@@ -73,7 +73,7 @@ Asyar already has this through `manifest.json`:
 
 ```json
 {
-  "id": "org.asyar.pomodoro",
+  "id": "com.archipelago.meridian.pomodoro",
   "type": "extension",
   "background": { "main": "dist/worker.js" },
   "commands": [
@@ -108,7 +108,7 @@ The `syncCommandIndex()` method in `extensionManager.svelte.ts` formats all comm
 Any extension with `searchable: true` in its manifest has its `search()` method called during query execution. The Calculator, Snippets, and Shortcuts extensions all contribute search results through the same mechanism. No special-casing in the search pipeline.
 
 **Good — Extension storage as a platform service:**
-Extensions persist data via `context.proxies.storage` (SDK `IStorageService` interface). The IPC Router auto-injects the calling `extensionId`, so each extension's data is isolated at the SQL level (`WHERE extension_id = ?`). The Rust `storage::extension_kv` module stores all extensions' data in one shared `extension_storage` table in `asyar_data.db`. On uninstall, `lifecycle.rs` calls `extension_kv::clear(extension_id)` — no orphaned data. Permissions: `storage:read` / `storage:write` in `manifest.json`.
+Extensions persist data via `context.proxies.storage` (SDK `IStorageService` interface). The IPC Router auto-injects the calling `extensionId`, so each extension's data is isolated at the SQL level (`WHERE extension_id = ?`). The Rust `storage::extension_kv` module stores all extensions' data in one shared `extension_storage` table in `meridian_data.db`. On uninstall, `lifecycle.rs` calls `extension_kv::clear(extension_id)` — no orphaned data. Permissions: `storage:read` / `storage:write` in `manifest.json`.
 
 **Anti-pattern to avoid — Hardcoded settings tabs:**
 The settings page at `src/routes/settings/` uses a hardcoded tab array. If a new settings section needs adding, it requires editing the core settings component. A better approach: extensions declare settings contributions in their manifest, and the settings UI renders them dynamically.
@@ -173,16 +173,16 @@ VS Code's architecture has a strict process boundary: the renderer process (UI),
 
 ## Principle 4: Anti-Patterns to Reject
 
-### Never Pass Raw UI Components or Ship a UI Widget Kit in `asyar-sdk`
+### Never Pass Raw UI Components or Ship a UI Widget Kit in `meridian-sdk`
 
 Early extensible platforms tried passing DOM access or UI framework components directly to extensions. This tightly couples extensions to the host's internal framework and breaks constantly when the host upgrades.
 
-The inverse trap is shipping an interactive Web Component widget library (`<asyar-select>`, `<asyar-button>`, `<asyar-input>`, `asyar-sdk/src/components/`, etc.) inside `asyar-sdk`. Because Tier 2 extensions bundle `asyar-sdk` into their own build, any UI widget exported by `asyar-sdk` freezes at build time inside published Store extensions, drifts away from launcher upgrades under `09-beta-compatibility-and-deprecation.md`, creates `@vscode/webview-ui-toolkit`-style maintenance drag, and clips inside the `750 × 384` view iframe.
+The inverse trap is shipping an interactive Web Component widget library (`<asyar-select>`, `<asyar-button>`, `<asyar-input>`, `meridian-sdk/src/components/`, etc.) inside `meridian-sdk`. Because Tier 2 extensions bundle `meridian-sdk` into their own build, any UI widget exported by `meridian-sdk` freezes at build time inside published Store extensions, drifts away from launcher upgrades under `09-beta-compatibility-and-deprecation.md`, creates `@vscode/webview-ui-toolkit`-style maintenance drag, and clips inside the `750 × 384` view iframe.
 
 **Asyar's correct approach (VS Code Webview + Extension Host model):**
 
 - Tier 2 extensions get sandboxed iframes for visual presentation (`role: 'view'`) and off-main-thread worker contexts for headless compute (`role: 'worker'`), communicating through typed IPC. They cannot touch the host's DOM or internal Svelte components.
-- Inside `asyar-sdk`, extensions receive **only** typed service proxies/contracts, host-pushed CSS design tokens (`tokens.css` / `asyar:theme:variables` / fonts), and `<asyar-icon>` (the SVG icon registry wrapper — the sole custom element, and **not** an interactive form/layout widget).
+- Inside `meridian-sdk`, extensions receive **only** typed service proxies/contracts, host-pushed CSS design tokens (`tokens.css` / `meridian:theme:variables` / fonts), and `<meridian-icon>` (the SVG icon registry wrapper — the sole custom element, and **not** an interactive form/layout widget).
 - **For structured, uniform UI (lists, arguments, preferences, accessories, actions):** Use host-owned declarative data/IPC surfaces (`ExtensionResult[]`, `manifest.json` `arguments` and `preferences` → `RequiredPreferencesView`, `searchBarAccessory`, `ActionService` `primary: true` + shortcuts). Custom `role: 'view'` panels render their own HTML/framework controls styled with `tokens.css`.
 
 For the specific design tokens, components, and styling rules that apply to both host and extension UI, see the **design-language** skill.
@@ -217,8 +217,8 @@ Two problems: the class name leaked into the wire contract (renaming `LogService
 
 **The fix is a two-layer mechanical guard:**
 
-1. **`asyar-sdk/src/ipc/namespaces.ts`** is the single source of truth. The `NAMESPACES` readonly array lists every valid wire namespace; the `Namespace` union type is derived from it.
-2. **`defineServiceRegistry()`** at `asyar-launcher/src/services/extension/defineServiceRegistry.ts` is a typed identity function whose parameter extends `Partial<Record<Namespace, unknown>>`. Passing a non-canonical key is a compile error. The registry itself is composed in `asyar-launcher/src/services/extension/buildServiceRegistry.ts`.
+1. **`meridian-sdk/src/ipc/namespaces.ts`** is the single source of truth. The `NAMESPACES` readonly array lists every valid wire namespace; the `Namespace` union type is derived from it.
+2. **`defineServiceRegistry()`** at `meridian-launcher/src/services/extension/defineServiceRegistry.ts` is a typed identity function whose parameter extends `Partial<Record<Namespace, unknown>>`. Passing a non-canonical key is a compile error. The registry itself is composed in `meridian-launcher/src/services/extension/buildServiceRegistry.ts`.
 
 ```typescript
 return defineServiceRegistry({
@@ -230,7 +230,7 @@ return defineServiceRegistry({
 });
 ```
 
-The key IS the wire namespace (`asyar:api:<namespace>:<method>`). Renaming the backing class never breaks the wire. Adding a new namespace is a single edit to `NAMESPACES` followed by compile errors pointing at every place that needs updating.
+The key IS the wire namespace (`meridian:api:<namespace>:<method>`). Renaming the backing class never breaks the wire. Adding a new namespace is a single edit to `NAMESPACES` followed by compile errors pointing at every place that needs updating.
 
 ### Never Introduce Capabilities Blindly (Search First, Maintain Single Ownership)
 

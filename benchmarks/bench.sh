@@ -26,13 +26,13 @@ BUILD_DIR="$SCRIPT_DIR/.build"
 TOOL="$BUILD_DIR/benchtool"
 RESULTS_DIR="$SCRIPT_DIR/results"
 
-ASYAR_APP="/Applications/asyar.app"
-ASYAR_MODE="production"
-ASYAR_APP_EXPLICIT=0
-ASYAR_LABEL=""
+MERIDIAN_APP="/Applications/asyar.app"
+MERIDIAN_MODE="production"
+MERIDIAN_APP_EXPLICIT=0
+MERIDIAN_LABEL=""
 RAYCAST_APP="/Applications/Raycast.app"
 RAYCAST_BETA_APP="/Applications/Raycast Beta.app"
-ASYAR_HOTKEY="opt+space"        # Asyar default (Alt+Space)
+MERIDIAN_HOTKEY="opt+space"        # Asyar default (Alt+Space)
 RAYCAST_HOTKEY="opt+space"      # Raycast factory default (⌥Space)
 RAYCAST_BETA_HOTKEY="opt+space"
 RUNS=15
@@ -45,11 +45,11 @@ UPDATE_README=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --asyar) ASYAR_MODE="$2"; shift 2 ;;
-    --asyar-app) ASYAR_APP="$2"; ASYAR_APP_EXPLICIT=1; shift 2 ;;
+    --asyar) MERIDIAN_MODE="$2"; shift 2 ;;
+    --asyar-app) MERIDIAN_APP="$2"; MERIDIAN_APP_EXPLICIT=1; shift 2 ;;
     --raycast-app) RAYCAST_APP="$2"; shift 2 ;;
     --raycast-beta-app) RAYCAST_BETA_APP="$2"; shift 2 ;;
-    --asyar-hotkey) ASYAR_HOTKEY="$2"; shift 2 ;;
+    --asyar-hotkey) MERIDIAN_HOTKEY="$2"; shift 2 ;;
     --raycast-hotkey) RAYCAST_HOTKEY="$2"; shift 2 ;;
     --raycast-beta-hotkey) RAYCAST_BETA_HOTKEY="$2"; shift 2 ;;
     --runs) RUNS="$2"; shift 2 ;;
@@ -68,11 +68,11 @@ die() { echo "error: $*" >&2; exit 1; }
 
 [[ "$(uname)" == "Darwin" ]] || die "macOS only"
 
-case "$ASYAR_MODE" in
+case "$MERIDIAN_MODE" in
   production)
     ;;
   dev)
-    [[ "$ASYAR_APP_EXPLICIT" -eq 0 ]] \
+    [[ "$MERIDIAN_APP_EXPLICIT" -eq 0 ]] \
       || die "--asyar dev cannot be combined with --asyar-app"
     [[ "$UPDATE_README" -eq 0 ]] \
       || die "--update-readme is only for installed production builds"
@@ -83,15 +83,15 @@ case "$ASYAR_MODE" in
     fi
     echo "Building the local Asyar release bundle from this checkout ($LOCAL_REVISION$LOCAL_STATE)..."
     (cd "$REPO_ROOT" && pnpm build -- --local)
-    ASYAR_APP="$REPO_ROOT/asyar-launcher/src-tauri/target/release/bundle/macos/Asyar Dev.app"
-    ASYAR_LABEL="Asyar (local worktree $LOCAL_REVISION$LOCAL_STATE)"
+    MERIDIAN_APP="$REPO_ROOT/meridian-launcher/src-tauri/target/release/bundle/macos/Asyar Dev.app"
+    MERIDIAN_LABEL="Asyar (local worktree $LOCAL_REVISION$LOCAL_STATE)"
     ;;
   *)
     die "--asyar must be production or dev"
     ;;
 esac
 
-[[ -d "$ASYAR_APP" ]] || die "Asyar app not found at $ASYAR_APP (pass --asyar-app)"
+[[ -d "$MERIDIAN_APP" ]] || die "Asyar app not found at $MERIDIAN_APP (pass --asyar-app)"
 [[ -d "$RAYCAST_APP" ]] || die "Raycast app not found at $RAYCAST_APP (pass --raycast-app)"
 command -v swiftc >/dev/null || die "swiftc not found — install Xcode command-line tools"
 command -v python3 >/dev/null || die "python3 not found — install Python 3"
@@ -122,7 +122,7 @@ add_app() { # path hotkey [display-name]
   APP_LOGS+=("$RESULTS_DIR/raw-$slug.txt")
 }
 
-add_app "$ASYAR_APP" "$ASYAR_HOTKEY" "$ASYAR_LABEL"
+add_app "$MERIDIAN_APP" "$MERIDIAN_HOTKEY" "$MERIDIAN_LABEL"
 add_app "$RAYCAST_APP" "$RAYCAST_HOTKEY"
 if [[ -d "$RAYCAST_BETA_APP" ]]; then
   add_app "$RAYCAST_BETA_APP" "$RAYCAST_BETA_HOTKEY"

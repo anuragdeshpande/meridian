@@ -67,8 +67,8 @@ Add `"network"` and `"ai:web-reader"` to your `permissions` array, declare a bac
 In your background entrypoint (`src/worker.ts`), register your handler using `context.ai.registerWebReader` inside your extension's `initialize` method:
 
 ```typescript
-import type { ExtensionContext } from 'asyar-sdk/worker';
-import type { INetworkService, WebReaderQuery, WebReaderResult } from 'asyar-sdk/contracts';
+import type { ExtensionContext } from 'meridian-sdk/worker';
+import type { INetworkService, WebReaderQuery, WebReaderResult } from 'meridian-sdk/contracts';
 
 export default class JinaReaderExtension {
   async initialize(context: ExtensionContext): Promise<void> {

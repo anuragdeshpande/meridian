@@ -21,24 +21,24 @@ Or manually run the steps:
 1. **Workspace Prettier Check**: `pnpm format:check` (in repo root)
 2. **Design System Compliance**: `pnpm check:design` (in repo root)
 3. **Full Frontend & Workspace Tests**: `pnpm -r --if-present test:run` (in repo root)
-4. **Rust Formatting (if Rust touched)**: `cargo fmt --check` (in `asyar-launcher/src-tauri`)
-5. **Clippy with `-D warnings` (if Rust touched)**: `cargo clippy --workspace --all-targets -- -D warnings` (in `asyar-launcher/src-tauri`)
-6. **Rust Docs (if Rust touched)**: `RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --document-private-items` (in `asyar-launcher/src-tauri`)
-7. **Rust Test Suite (if Rust touched)**: `cargo test --workspace` (in `asyar-launcher/src-tauri`)
+4. **Rust Formatting (if Rust touched)**: `cargo fmt --check` (in `meridian-launcher/src-tauri`)
+5. **Clippy with `-D warnings` (if Rust touched)**: `cargo clippy --workspace --all-targets -- -D warnings` (in `meridian-launcher/src-tauri`)
+6. **Rust Docs (if Rust touched)**: `RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --document-private-items` (in `meridian-launcher/src-tauri`)
+7. **Rust Test Suite (if Rust touched)**: `cargo test --workspace` (in `meridian-launcher/src-tauri`)
 
 > **Always pass `--workspace` to `cargo test` and `cargo clippy`.** The Cargo workspace sets
 > `default-members = ["."]`, so the bare commands silently skip the ~610 tests in
-> `src-tauri/crates/*` (asyar-storage, asyar-search, asyar-platform, asyar-calculator) and
+> `src-tauri/crates/*` (meridian-storage, meridian-search, meridian-platform, meridian-calculator) and
 > report ~3,190 instead of the full ~3,816. `scripts/check-ci.mjs` already does this.
 
-8. **Type & Bindings Check (if bindings/types touched)**: `cargo test export_bindings -- --ignored` and check `git diff --exit-code -- asyar-launcher/src/bindings.ts`
+8. **Type & Bindings Check (if bindings/types touched)**: `cargo test export_bindings -- --ignored` and check `git diff --exit-code -- meridian-launcher/src/bindings.ts`
 
 ## 2. Formatting Enforcement
 
 - Format-on-save does not run automatically on files edited by agents.
 - Before concluding a task, ensure modified files are formatted:
   - JS/TS/Svelte/JSON/MD: `pnpm exec prettier --write <file>` or `pnpm format`
-  - Rust: `rustfmt <file>` or `cd asyar-launcher/src-tauri && cargo fmt`
+  - Rust: `rustfmt <file>` or `cd meridian-launcher/src-tauri && cargo fmt`
 
 ## 3. Architectural Invariants
 
@@ -60,7 +60,7 @@ Or manually run the steps:
   - Built-ins must not incur dynamic manifest parsing or IPC closure-stripping side-tables (`inlineActions`). Built-in providers contribute directly to search results without closure stripping.
   - Platform services (`files:search`, `screen:capture`, `calculator:evaluate`, `notes:read`) remain registered in `ServiceRegistry` (`buildServiceRegistry`) for Tier 2 extensions.
   - Disabling optional built-ins is a direct reactive settings gate suppressing UI presentation without disrupting underlying platform services or requiring synthetic extension unregistration workflows.
-- **Beta Compatibility & Deprecation (until launcher 0.2.0)**: Asyar is in beta, so internals break freely and cleanly (SOLID, DRY, root-cause fixes, no symptom patching). But the **third-party extension contract** must not break for extensions already published in the Asyar Store: manifest schema, public `asyar-sdk` API, host↔extension IPC wire shapes (published extensions bundle their own SDK), runtime behavior, packaging/store formats. Full policy in `.agents/rules/09-beta-compatibility-and-deprecation.md`:
+- **Beta Compatibility & Deprecation (until launcher 0.2.0)**: Asyar is in beta, so internals break freely and cleanly (SOLID, DRY, root-cause fixes, no symptom patching). But the **third-party extension contract** must not break for extensions already published in the Asyar Store: manifest schema, public `meridian-sdk` API, host↔extension IPC wire shapes (published extensions bundle their own SDK), runtime behavior, packaging/store formats. Full policy in `.agents/rules/09-beta-compatibility-and-deprecation.md`:
   - Additive first: add the clean new contract beside the old one; mark the old one **deprecated** (`@deprecated … Remove in 0.2.0`, `#[deprecated]`, manifest/IPC deprecation warnings, `// COMPAT(remove in 0.2.0): …`) and keep it working until 0.2.0.
   - Confine compat to **one adapter at the boundary** that normalizes old shapes into new ones. The core only sees the new shape, and there are no scattered `if (legacy)` branches.
   - Every adapter has a contract test with an old-format fixture and a deadline guard (like `workerFallbackDeadline.test.ts`). All of it is removed before 0.2.0.
@@ -89,4 +89,4 @@ Or manually run the steps:
 
 ## 7. Repositories & Upstream Sync
 
-- Remote definitions (`origin` fork and `upstream` `https://github.com/Xoshbin/asyar`) and instructions for pulling updates from `upstream/main`: [repositories.md](./repositories.md)
+- Remote definitions (`origin` fork and `upstream` `https://github.com/anuragdeshpande/meridian`) and instructions for pulling updates from `upstream/main`: [repositories.md](./repositories.md)

@@ -11,7 +11,7 @@ import { existsSync } from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
-const tauriRoot = resolve(root, 'asyar-launcher', 'src-tauri');
+const tauriRoot = resolve(root, 'meridian-launcher', 'src-tauri');
 
 function printHelp() {
   console.log(`
@@ -99,7 +99,7 @@ function getChangedFiles() {
 function isRustFile(filePath) {
   const norm = filePath.replace(/\\/g, '/');
   return (
-    norm.startsWith('asyar-launcher/src-tauri/') ||
+    norm.startsWith('meridian-launcher/src-tauri/') ||
     norm.endsWith('.rs') ||
     norm.endsWith('Cargo.toml') ||
     norm.endsWith('Cargo.lock')
@@ -170,7 +170,7 @@ if (runFrontend) {
   runStep('Prettier Format Check', 'pnpm format:check');
   runStep('Design System Compliance', 'pnpm check:design');
   runStep('Workspace CI Coverage', 'node --test scripts/workspace-ci.test.mjs');
-  runStep('Launcher Type Check', 'pnpm --dir asyar-launcher check');
+  runStep('Launcher Type Check', 'pnpm --dir meridian-launcher check');
   runStep('Workspace Frontend Tests', 'pnpm -r --if-present test:run');
 }
 
@@ -193,7 +193,7 @@ if (runRust) {
     );
     runStep('Rust Tests (cargo test)', 'cargo test --workspace', tauriRoot);
   } else {
-    console.warn('\n⚠️ asyar-launcher/src-tauri not found, skipping Rust checks.');
+    console.warn('\n⚠️ meridian-launcher/src-tauri not found, skipping Rust checks.');
   }
 }
 

@@ -9,13 +9,13 @@ CSS custom properties automatically injected into every extension iframe by the 
 When building outside the running app, import the static fallback file for IDE autocomplete and neutral defaults:
 
 ```typescript
-import 'asyar-sdk/tokens.css';
+import 'meridian-sdk/tokens.css';
 ```
 
 Or in plain CSS:
 
 ```css
-@import 'asyar-sdk/tokens.css';
+@import 'meridian-sdk/tokens.css';
 ```
 
 Never hardcode colors, sizes, or radii. Using tokens ensures your extension adapts to light/dark mode and future theme changes automatically.
@@ -189,24 +189,24 @@ product can spend. (Brand was a teal before this design system, while the
 accent was Apple's system blue — so the app's most-used colour belonged to
 Apple and the brand token was decorative.)
 
-| Token                  | Dark value                  |
-| :--------------------- | :-------------------------- |
-| `--asyar-brand`        | `#7B9CFF`                   |
-| `--asyar-brand-hover`  | `#9DB4FF`                   |
-| `--asyar-brand-muted`  | `rgba(123, 156, 255, 0.18)` |
-| `--asyar-brand-subtle` | `rgba(123, 156, 255, 0.09)` |
+| Token                     | Dark value                  |
+| :------------------------ | :-------------------------- |
+| `--meridian-brand`        | `#7B9CFF`                   |
+| `--meridian-brand-hover`  | `#9DB4FF`                   |
+| `--meridian-brand-muted`  | `rgba(123, 156, 255, 0.18)` |
+| `--meridian-brand-subtle` | `rgba(123, 156, 255, 0.09)` |
 
 ### Shadows
 
-| Token            | Use for                                         |
-| :--------------- | :---------------------------------------------- |
-| `--shadow-xs`    | Subtle lift on small elements                   |
-| `--shadow-sm`    | Cards, list items                               |
-| `--shadow-md`    | Dropdowns, popovers                             |
-| `--shadow-lg`    | Modals, elevated panels                         |
-| `--shadow-xl`    | Large overlays                                  |
-| `--shadow-popup` | Fixed popups and command palettes               |
-| `--shadow-focus` | Focus ring (0 0 0 2px var(--asyar-brand-muted)) |
+| Token            | Use for                                            |
+| :--------------- | :------------------------------------------------- |
+| `--shadow-xs`    | Subtle lift on small elements                      |
+| `--shadow-sm`    | Cards, list items                                  |
+| `--shadow-md`    | Dropdowns, popovers                                |
+| `--shadow-lg`    | Modals, elevated panels                            |
+| `--shadow-xl`    | Large overlays                                     |
+| `--shadow-popup` | Fixed popups and command palettes                  |
+| `--shadow-focus` | Focus ring (0 0 0 2px var(--meridian-brand-muted)) |
 
 ```css
 .card {
@@ -490,8 +490,8 @@ A realistic card component using only design tokens:
   }
 
   .badge {
-    background: var(--asyar-brand-muted);
-    color: var(--asyar-brand);
+    background: var(--meridian-brand-muted);
+    color: var(--meridian-brand);
     font-size: var(--font-size-xs);
     padding: var(--space-0-5) var(--space-2);
     border-radius: var(--radius-full);

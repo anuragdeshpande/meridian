@@ -78,13 +78,13 @@ Add `"network"` and `"ai:provider"` to your `permissions` array, declare a backg
 In your background entrypoint (`src/worker.ts`), register your inference handler using `context.ai.registerAiProvider` inside your extension's `initialize` method:
 
 ```typescript
-import type { ExtensionContext } from 'asyar-sdk/worker';
+import type { ExtensionContext } from 'meridian-sdk/worker';
 import type {
   AiCompletionRequest,
   AiProviderConfig,
   AiStreamCallback,
   AiModelInfo,
-} from 'asyar-sdk/contracts';
+} from 'meridian-sdk/contracts';
 
 export default class GroqExtension {
   async initialize(context: ExtensionContext): Promise<void> {

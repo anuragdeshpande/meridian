@@ -1,9 +1,9 @@
 packages:
-  - 'asyar-launcher'
-  - 'asyar-sdk'
-  - 'asyar-raycast-runtime'
+  - 'meridian-launcher'
+  - 'meridian-sdk'
+  - 'meridian-raycast-runtime'
   - 'extensions/*'
-  - 'asyar-launcher/src/extensions/*'
+  - 'meridian-launcher/src/extensions/*'
 
 allowBuilds:
   esbuild: true
@@ -20,7 +20,7 @@ supportedArchitectures:
 
 overrides:
   vite: '6.4.3'
-  asyar-sdk: 'workspace:*'
+  meridian-sdk: 'workspace:*'
   vitest: '^4.1.10'
   '@vitest/coverage-v8': '^4.1.10'
   rollup: '>=4.40.0'

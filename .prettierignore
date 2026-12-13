@@ -15,19 +15,19 @@ pnpm-lock.yaml
 # Generated files — reformatting them just fights the generator's own output
 # style on the next regen, and some are byte-matched by Rust contract tests
 # (e.g. diagnostics.rs's kinds_contract asserts exact `"kind"` quoting).
-asyar-launcher/src/bindings.ts
-asyar-sdk/src/generated/calculator.ts
-asyar-sdk/src/generated/files.ts
-asyar-launcher/src/services/search/types/Application.ts
-asyar-launcher/src/services/search/types/Command.ts
-asyar-launcher/src/services/search/types/SearchableItem.ts
-asyar-launcher/src/services/diagnostics/kinds.ts
-asyar-launcher/src/services/extension/gatedPermissions.ts
-asyar-sdk/cli/lib/knownRuntimes.ts
-asyar-sdk/cli/lib/gatedPermissions.ts
-asyar-launcher/src-tauri/resources/ext-builder/sidecar.js
-asyar-launcher/src-tauri/resources/raycast-runtime/host.cjs
-asyar-launcher/src-tauri/gen/
+meridian-launcher/src/bindings.ts
+meridian-sdk/src/generated/calculator.ts
+meridian-sdk/src/generated/files.ts
+meridian-launcher/src/services/search/types/Application.ts
+meridian-launcher/src/services/search/types/Command.ts
+meridian-launcher/src/services/search/types/SearchableItem.ts
+meridian-launcher/src/services/diagnostics/kinds.ts
+meridian-launcher/src/services/extension/gatedPermissions.ts
+meridian-sdk/cli/lib/knownRuntimes.ts
+meridian-sdk/cli/lib/gatedPermissions.ts
+meridian-launcher/src-tauri/resources/ext-builder/sidecar.js
+meridian-launcher/src-tauri/resources/raycast-runtime/host.cjs
+meridian-launcher/src-tauri/gen/
 
 .remember/
 .codegraph/

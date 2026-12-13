@@ -6,10 +6,10 @@ The `environment` export provides synchronous metadata and asynchronous getters 
 
 ## Direct Import
 
-`environment` is exported directly from `asyar-sdk/view`, `asyar-sdk/worker`, and `asyar-sdk/contracts`:
+`environment` is exported directly from `meridian-sdk/view`, `meridian-sdk/worker`, and `meridian-sdk/contracts`:
 
 ```typescript
-import { environment } from 'asyar-sdk/view'; // or 'asyar-sdk/worker'
+import { environment } from 'meridian-sdk/view'; // or 'meridian-sdk/worker'
 
 // Synchronous properties (with smart runtime fallbacks)
 console.log(environment.locale); // "de-DE", "en-US", "zh-Hans-CN"
@@ -20,7 +20,7 @@ console.log(environment.numberFormat); // "comma" | "point"
 console.log(environment.platform); // "macos" | "windows" | "linux"
 console.log(environment.theme); // "dark" | "light"
 console.log(environment.isDevelopment); // boolean
-console.log(environment.extensionId); // "org.asyar.sample"
+console.log(environment.extensionId); // "com.archipelago.meridian.sample"
 ```
 
 ---
@@ -30,7 +30,7 @@ console.log(environment.extensionId); // "org.asyar.sample"
 To fetch a fresh, live snapshot from the Rust host:
 
 ```typescript
-import { environment } from 'asyar-sdk/view'; // or 'asyar-sdk/worker'
+import { environment } from 'meridian-sdk/view'; // or 'meridian-sdk/worker'
 
 const snapshot = await environment.getEnvironment();
 console.log(snapshot);
@@ -57,11 +57,11 @@ export interface EnvironmentSnapshot {
 
 ## Service Proxy
 
-`EnvironmentServiceProxy` is also available via `ExtensionContext` in both `asyar-sdk/worker` and `asyar-sdk/view`:
+`EnvironmentServiceProxy` is also available via `ExtensionContext` in both `meridian-sdk/worker` and `meridian-sdk/view`:
 
 ```typescript
-import { ExtensionContext } from 'asyar-sdk/view'; // or 'asyar-sdk/worker'
-import type { IEnvironmentService } from 'asyar-sdk/contracts';
+import { ExtensionContext } from 'meridian-sdk/view'; // or 'meridian-sdk/worker'
+import type { IEnvironmentService } from 'meridian-sdk/contracts';
 
 const context = new ExtensionContext();
 const envService = context.getService<IEnvironmentService>('environment');
@@ -82,7 +82,7 @@ const env = await envService.getEnvironment();
 Extensions with `files:read` can resolve cross-platform OS user directories without spawning shell scripts or reading environment variables:
 
 ```typescript
-import { environment } from 'asyar-sdk/view'; // or 'asyar-sdk/worker'
+import { environment } from 'meridian-sdk/view'; // or 'meridian-sdk/worker'
 
 const paths = await environment.getPaths();
 console.log(paths.home);

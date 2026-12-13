@@ -62,8 +62,8 @@ Obtain `IToolsService` from the worker context and call `registerTool` for each 
 
 ```typescript
 // src/main.worker.ts
-import type { ExtensionContext } from 'asyar-sdk/worker';
-import type { IToolsService, ManifestTool, ToolHandler } from 'asyar-sdk/contracts';
+import type { ExtensionContext } from 'meridian-sdk/worker';
+import type { IToolsService, ManifestTool, ToolHandler } from 'meridian-sdk/contracts';
 
 export async function main(context: ExtensionContext): Promise<void> {
   const tools = context.getService<IToolsService>('tools');

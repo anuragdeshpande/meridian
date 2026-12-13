@@ -6,7 +6,7 @@
 
 Asyar is free to download and use. Core search — apps, commands, calculator, clipboard history, snippets, scripts, and the extension store — works without an account or subscription.
 
-A paid subscription is about **cloud backup and sync**: it keeps your settings, snippets, agents, history, and other data in sync across all your devices (and backed up safely to the cloud). During the beta, this is currently **free for everyone** — no payment is required while we are still testing and improving it. You can see the current plans at [asyar.org/pricing](https://asyar.org/pricing).
+A paid subscription is about **cloud backup and sync**: it keeps your settings, snippets, agents, history, and other data in sync across all your devices (and backed up safely to the cloud). During the beta, this is currently **free for everyone** — no payment is required while we are still testing and improving it. You can see the current plans at [github.com/anuragdeshpande/meridian/pricing](https://github.com/anuragdeshpande/meridian/pricing).
 
 ## Does Asyar work offline?
 

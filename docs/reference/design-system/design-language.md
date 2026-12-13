@@ -21,7 +21,7 @@ and more corrosive: **a large number of values that nobody could account for.**
 The evidence was all in the codebase, and it is worth listing because it is
 what the thesis below is a response to:
 
-- The brand token `--asyar-brand` was a teal that appeared almost nowhere,
+- The brand token `--meridian-brand` was a teal that appeared almost nowhere,
   while `--accent-primary` — the app's most-used colour by an order of
   magnitude — was Apple's system blue. The product's identity colour was
   decorative and its working colour belonged to someone else.
@@ -1197,7 +1197,7 @@ years.
 **Token names are a public API.** `THEME_VAR_NAMES` in
 `lib/themeVariables.ts` is injected into extension iframes and third-party
 themes override these names. Change values freely; renaming breaks published
-extensions. Mirror any token change into `asyar-sdk/src/styles/tokens.css`.
+extensions. Mirror any token change into `meridian-sdk/src/styles/tokens.css`.
 
 ---
 

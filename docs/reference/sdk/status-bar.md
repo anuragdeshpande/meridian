@@ -27,7 +27,7 @@ interface StatusBarClickContext {
 interface IStatusBarItem {
   id: string;
   icon?: string; // Emoji / unicode / label prefix
-  iconPath?: string; // Absolute path or asyar-extension://{id}/path.png
+  iconPath?: string; // Absolute path or meridian-extension://{id}/path.png
   title?: string; // Optional visible title — top level only, max 32 characters
   text: string; // Tooltip at top level; label in submenus
   checked?: boolean; // ✓ state — submenu only
@@ -70,14 +70,14 @@ interface IStatusBarService {
 
 ### Icon paths
 
-- `asyar-extension://{extensionId}/path/to/icon.png` — resolved against
+- `meridian-extension://{extensionId}/path/to/icon.png` — resolved against
   your extension's bundle.
 - Absolute filesystem path (`/Users/…/icon.png`, `C:\…\icon.png`) — used
   verbatim.
 - **Anything else** (http(s), file, relative paths) is rejected.
 - Recommended size: **16×16 PNG** (macOS template-renders monochrome
   automatically when matching template conventions).
-- Traversal (`..`) inside the `asyar-extension://` path is rejected.
+- Traversal (`..`) inside the `meridian-extension://` path is rejected.
 
 ## Example — Spotify-style "Now Playing"
 
@@ -86,7 +86,7 @@ const statusBar = context.getService<IStatusBarService>('statusBar');
 
 statusBar.registerItem({
   id: 'spotify-now-playing',
-  iconPath: 'asyar-extension://com.example.spotify/assets/icon-16.png',
+  iconPath: 'meridian-extension://com.example.spotify/assets/icon-16.png',
   text: '♪ In Rainbows', // tooltip
   title: 'In Rainbows', // visible menu-bar title where supported
   submenu: [
@@ -143,7 +143,7 @@ updates and removal. Extensions never supply `extensionId` in status-bar payload
 
 ## Click payload wire format
 
-Rust emits `asyar:tray-item-click` to the host with:
+Rust emits `meridian:tray-item-click` to the host with:
 
 ```json
 {

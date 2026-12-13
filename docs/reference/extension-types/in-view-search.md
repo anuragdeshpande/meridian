@@ -6,25 +6,25 @@ order: 5
 
 When your extension's panel is open and `searchable: true`, the Asyar search bar becomes your extension's input field. Two messages are dispatched:
 
-| Message              | When fired                                                                                | Payload                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `asyar:view:search`  | On every keystroke                                                                        | `{ query: string }`                                                    |
-| `asyar:view:keydown` | On forwarded navigation/control keys                                                      | `{ key: string, shiftKey, ctrlKey, metaKey, altKey }` (`ViewKeyEvent`) |
-| `asyar:view:submit`  | On Enter when not intercepted, the view is searchable, and the trimmed query is non-empty | `{ query: string }`                                                    |
+| Message                 | When fired                                                                                | Payload                                                                |
+| ----------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `meridian:view:search`  | On every keystroke                                                                        | `{ query: string }`                                                    |
+| `meridian:view:keydown` | On forwarded navigation/control keys                                                      | `{ key: string, shiftKey, ctrlKey, metaKey, altKey }` (`ViewKeyEvent`) |
+| `meridian:view:submit`  | On Enter when not intercepted, the view is searchable, and the trimmed query is non-empty | `{ query: string }`                                                    |
 
 Otherwise, Enter passes through without submitting. When the resolved extension
 instance defines `onViewSubmit`, `viewManager.handleViewSubmit` invokes that
-handler and the iframe does not receive `asyar:view:submit`. Submissions not
-handled by `onViewSubmit` are forwarded to the iframe as `asyar:view:submit`.
+handler and the iframe does not receive `meridian:view:submit`. Submissions not
+handled by `onViewSubmit` are forwarded to the iframe as `meridian:view:submit`.
 
-**Typed SDK helpers (`asyar-sdk/view`):**
+**Typed SDK helpers (`meridian-sdk/view`):**
 
-Use `onSearch` and `onKey` from `asyar-sdk/view` to subscribe to search queries and forwarded keydown events without manually parsing `window` `message` events. Both return an unsubscribe function and leave raw `window.addEventListener('message', ...)` listeners untouched:
+Use `onSearch` and `onKey` from `meridian-sdk/view` to subscribe to search queries and forwarded keydown events without manually parsing `window` `message` events. Both return an unsubscribe function and leave raw `window.addEventListener('message', ...)` listeners untouched:
 
 ```svelte
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { onSearch, onKey, type ViewKeyEvent } from 'asyar-sdk/view';
+  import { onSearch, onKey, type ViewKeyEvent } from 'meridian-sdk/view';
 
   let query = $state('');
   let results = $state<string[]>([]);
@@ -50,7 +50,7 @@ Use `onSearch` and `onKey` from `asyar-sdk/view` to subscribe to search queries 
 </script>
 ```
 
-**Raw `message` listener (also supported for `asyar:view:submit`):**
+**Raw `message` listener (also supported for `meridian:view:submit`):**
 
 ```svelte
 <script lang="ts">
@@ -63,13 +63,13 @@ Use `onSearch` and `onKey` from `asyar-sdk/view` to subscribe to search queries 
     if (event.source !== window.parent) return;
     const { type, payload } = event.data;
 
-    if (type === 'asyar:view:search') {
+    if (type === 'meridian:view:search') {
       query = payload?.query ?? '';
       // Filter or search your local data based on query
       results = myData.filter((item) => item.includes(query));
     }
 
-    if (type === 'asyar:view:submit') {
+    if (type === 'meridian:view:submit') {
       const submitted = payload?.query ?? '';
       if (submitted) handleSubmit(submitted);
     }

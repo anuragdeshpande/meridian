@@ -22,7 +22,7 @@ Use actions for secondary operations relevant while the user is looking at your 
 The `execute` function is a live JavaScript closure. It **cannot be serialized over postMessage**. The SDK uses a two-registry approach:
 
 1. When you call `registerAction({ id, ..., execute })`, the SDK stores the closure locally in the iframe's `ExtensionBridge.actionRegistry`. Only the metadata (`id`, `title`, `icon`, etc.) is sent to the host.
-2. When the user activates an action from the ⌘K Drawer, the host sends `asyar:action:execute` to the correct iframe.
+2. When the user activates an action from the ⌘K Drawer, the host sends `meridian:action:execute` to the correct iframe.
 3. The SDK receives the message, looks up the `execute` closure in `actionRegistry`, and calls it.
 
 ### Registering actions
@@ -30,8 +30,8 @@ The `execute` function is a live JavaScript closure. It **cannot be serialized o
 Register actions after your view is mounted:
 
 ```typescript
-import { ActionContext, ActionCategory } from 'asyar-sdk';
-import type { IActionService, ExtensionAction } from 'asyar-sdk';
+import { ActionContext, ActionCategory } from 'meridian-sdk';
+import type { IActionService, ExtensionAction } from 'meridian-sdk';
 
 const actionService = context.getService<IActionService>('actions');
 
@@ -56,8 +56,8 @@ actionService.registerAction(refreshAction);
 ```svelte
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { ActionContext, ActionCategory } from 'asyar-sdk';
-  import type { IActionService } from 'asyar-sdk';
+  import { ActionContext, ActionCategory } from 'meridian-sdk';
+  import type { IActionService } from 'meridian-sdk';
 
   interface Props {
     actionService: IActionService;
@@ -117,9 +117,9 @@ Following Raycast conventions, forms and primary view actions belong in the bott
 
 - **Forms**: Register the submit action with `shortcut: 'Mod+Enter'` and `primary: true` so the bottom bar renders **`Save ⌘ ↵`** (or **`Continue ⌘ ↵`**) even while inputs are focused. `Esc` navigates back or cancels.
 - **Lists & empty states**: Register the default row/CTA action with `shortcut: 'Enter'` and `primary: true`:
-  - When a primary action uses `shortcut: 'Enter'`, the launcher intercepts `Enter` and runs the action's `execute` handler only when the extension view does not have input focus. When the view has input focus, `Enter` is forwarded through `asyar:view:keydown` / `onKey` and the action does not run.
+  - When a primary action uses `shortcut: 'Enter'`, the launcher intercepts `Enter` and runs the action's `execute` handler only when the extension view does not have input focus. When the view has input focus, `Enter` is forwarded through `meridian:view:keydown` / `onKey` and the action does not run.
   - Because `context.registerAction(...)` is called inside `src/view.ts` or your view component where the selected item state lives, the `execute` handler can act directly on the currently selected item — unifying `Enter`, mouse clicks on the bottom-right primary button, and the `⌘K` Action Panel in one handler.
-- **Structured pickers & view inputs**: Use host-rendered declarative surfaces (`preferences` in `manifest.json`, command `arguments`, or `searchBarAccessory` in `asyar-sdk/view`) when you want the launcher's built-in searchable dropdowns. Inside custom `role: 'view'` panels, use standard HTML/framework elements styled with `asyar-sdk/tokens.css` rather than expecting UI widget components from `asyar-sdk`.
+- **Structured pickers & view inputs**: Use host-rendered declarative surfaces (`preferences` in `manifest.json`, command `arguments`, or `searchBarAccessory` in `meridian-sdk/view`) when you want the launcher's built-in searchable dropdowns. Inside custom `role: 'view'` panels, use standard HTML/framework elements styled with `meridian-sdk/tokens.css` rather than expecting UI widget components from `meridian-sdk`.
 
 > ⚠️ **Migration (`0.2.0`):** `IExtensionManager.setActiveViewActionLabel(label)` is deprecated and will be removed in `0.2.0`. It only updated the bottom-right label without binding `Enter` or integrating with the `⌘K` Action Panel. Register an `ExtensionAction` with `primary: true` (and `shortcut: 'Enter'` or `'Mod+Enter'`) instead.
 

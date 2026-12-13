@@ -29,7 +29,7 @@ export interface ISnippetsService {
 **Usage:**
 
 ```typescript
-import type { ISnippetsService, ShortcodeMap } from 'asyar-sdk/contracts';
+import type { ISnippetsService, ShortcodeMap } from 'meridian-sdk/contracts';
 
 // In your worker entry point:
 const snippets = context.getService<ISnippetsService>('snippets');

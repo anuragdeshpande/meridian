@@ -7,7 +7,7 @@ _Figure: the Asyar launcher, opened with the global hotkey._
 
 ## Install
 
-Download the latest release for your operating system from [asyar.org](https://asyar.org) and run the installer.
+Download the latest release for your operating system from [github.com/anuragdeshpande/meridian](https://github.com/anuragdeshpande/meridian) and run the installer.
 
 - **macOS:** Open the `.dmg`, drag Asyar to your Applications folder, then open it. Because Asyar is not yet on the Mac App Store, macOS may show a security prompt the first time — open **System Settings → Privacy & Security** and click **Open Anyway**.
 - **Windows / Linux:** Run the downloaded installer and follow the on-screen steps.

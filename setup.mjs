@@ -6,7 +6,7 @@
  * and verifies the setup.
  *
  * Usage:
- *   git clone https://github.com/Xoshbin/asyar.git
+ *   git clone https://github.com/anuragdeshpande/meridian.git
  *   cd asyar
  *   node setup.mjs
  *
@@ -57,7 +57,9 @@ for (const check of checks) {
 }
 
 if (!preflight) {
-  console.error('\nMissing prerequisites. See https://github.com/Xoshbin/asyar#prerequisites');
+  console.error(
+    '\nMissing prerequisites. See https://github.com/anuragdeshpande/meridian#prerequisites',
+  );
   process.exit(1);
 }
 
@@ -74,7 +76,10 @@ if (!existsSync(extDir)) {
 }
 
 const extensions = [
-  { name: 'sdk-playground', url: 'https://github.com/Xoshbin/asyar-sdk-playground-extension.git' },
+  {
+    name: 'sdk-playground',
+    url: 'https://github.com/anuragdeshpande/meridian-sdk-playground-extension.git',
+  },
 ];
 
 for (const ext of extensions) {
@@ -114,7 +119,7 @@ for (const ext of extensions) {
 step('Verifying setup (asyar doctor)');
 
 try {
-  run('node dist/cli/index.js doctor', { cwd: resolve(root, 'asyar-sdk') });
+  run('node dist/cli/index.js doctor', { cwd: resolve(root, 'meridian-sdk') });
 } catch {
   console.error('\n⚠ Doctor reported issues — see above for details.');
   console.error('  The workspace is installed but may need manual fixes.');
@@ -134,7 +139,7 @@ ${'─'.repeat(64)}
     pnpm check        Run doctor + type checks
 
   Docs:
-    https://github.com/Xoshbin/asyar
+    https://github.com/anuragdeshpande/meridian
 
 ${'─'.repeat(64)}
 `);

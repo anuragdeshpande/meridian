@@ -11,10 +11,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 
 const steps = [
-  { name: 'asyar-sdk', cwd: resolve(root, 'asyar-sdk'), cmd: 'pnpm run build:all' },
+  { name: 'meridian-sdk', cwd: resolve(root, 'meridian-sdk'), cmd: 'pnpm run build:all' },
   {
-    name: 'asyar-launcher (frontend)',
-    cwd: resolve(root, 'asyar-launcher'),
+    name: 'meridian-launcher (frontend)',
+    cwd: resolve(root, 'meridian-launcher'),
     cmd: 'pnpm run build',
   },
 ];

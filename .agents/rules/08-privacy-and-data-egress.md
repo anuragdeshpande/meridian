@@ -20,5 +20,5 @@ All outbound network requests must be gated against an explicit policy before an
 
 1. **Rust-Level Enforcement**: Never rely solely on frontend guards. The Rust backend command handlers (`sync_run`, `ApiClient`) must independently enforce token presence, entitlement validity, and policy rules before initiating network calls.
 2. **Session Expiration Auto-Purge**: If the server returns `401 Unauthorized` or token revocation, the local auth session (`auth_state` and disk `auth.dat`) must be purged immediately, terminating background sync loops.
-3. **Cross-Window Consistency**: Any auth state transition (login, logout, token expiration) must be broadcast across all webview windows (`asyar:auth-changed`) to guarantee immediate sync teardown or initialization.
+3. **Cross-Window Consistency**: Any auth state transition (login, logout, token expiration) must be broadcast across all webview windows (`meridian:auth-changed`) to guarantee immediate sync teardown or initialization.
 4. **User-Accessible Controls**: Users must always have the ability in Settings to inspect and toggle data-sharing / sync features on or off, even when signed out.

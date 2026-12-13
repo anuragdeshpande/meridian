@@ -1,4 +1,4 @@
-import { ExtensionContext } from '../../../../../asyar-sdk/src/view';
+import { ExtensionContext } from '../../../../../meridian-sdk/src/view';
 import manifest from '../manifest.json';
 const context = new ExtensionContext();
 context.setExtensionId(manifest.id);

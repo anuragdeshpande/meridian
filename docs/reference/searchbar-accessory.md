@@ -108,8 +108,8 @@ Each `SearchBarAccessoryDropdownOption` entry supports:
 ## SDK API
 
 The view bag exposes a `searchBarAccessory` singleton with three methods.
-Import it from `asyar-sdk/view` — the worker bag does not include it,
-and a misimport from `asyar-sdk/worker` fails at module load.
+Import it from `meridian-sdk/view` — the worker bag does not include it,
+and a misimport from `meridian-sdk/worker` fails at module load.
 
 ### `onChange(handler): () => void`
 
@@ -118,7 +118,7 @@ Fires once on view mount with the seed value (persisted, then manifest
 `set({ value })`.
 
 ```typescript
-import { searchBarAccessory } from 'asyar-sdk/view';
+import { searchBarAccessory } from 'meridian-sdk/view';
 
 const off = searchBarAccessory.onChange((value) => {
   // re-filter or re-fetch your view's content
@@ -182,14 +182,14 @@ uninstalled, alongside its storage, preferences, and cache.
 ## Tier 1 vs Tier 2
 
 For Tier 2 extensions (the typical case): `import { searchBarAccessory }
-from "asyar-sdk/view"` and use `onChange` / `set` / `clear` as
+from "meridian-sdk/view"` and use `onChange` / `set` / `clear` as
 documented above.
 
 For Tier 1 built-in features: same conceptual API, but consume the
 launcher's `searchBarAccessoryService` singleton directly via
 `subscribe(extensionId, commandId, handler)`. The clipboard-history
 built-in is the reference consumer — see
-[`built-in-features/clipboard-history/`](../../asyar-launcher/src/built-in-features/clipboard-history/)
+[`built-in-features/clipboard-history/`](../../meridian-launcher/src/built-in-features/clipboard-history/)
 for an example.
 
 ## Manifest mode rule

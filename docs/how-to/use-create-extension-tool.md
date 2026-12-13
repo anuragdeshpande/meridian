@@ -21,11 +21,11 @@ Open Asyar → type **"Create Extension"** → press Enter.
 ### What the scaffolder does
 
 1. **Prompts you** for: name, ID, description, save location, extension type.
-2. **Resolves the latest SDK version** from the npm registry (`npm view asyar-sdk version`). Falls back to `^3.1.0` if offline.
+2. **Resolves the latest SDK version** from the npm registry (`npm view meridian-sdk version`). Falls back to `^3.1.0` if offline.
 3. **Writes all project files** from templates, replacing `{{EXTENSION_NAME}}`, `{{EXTENSION_ID}}`, `{{EXTENSION_DESC}}`, and `{{SDK_VERSION}}` placeholders.
 4. **Runs `pnpm install`** to install all dependencies.
 5. **Runs `pnpm run build`** to produce the initial `dist/`.
-6. **Calls `register_dev_extension`** — stores your project path in `dev_extensions.json` so Asyar resolves the `asyar-extension://` protocol to your local directory. **No `asyar link` needed**.
+6. **Calls `register_dev_extension`** — stores your project path in `dev_extensions.json` so Asyar resolves the `meridian-extension://` protocol to your local directory. **No `asyar link` needed**.
 7. **Opens VS Code** (or falls back to your default file manager).
 
 After generation, your extension is **immediately active** in Asyar. Open the launcher, type your command name, press Enter.
@@ -77,7 +77,7 @@ Open Asyar → type **"Build Extension with AI"** → describe what you want
    notification — click it to answer, and the build resumes.
 4. **Verified done.** On success the extension is registered and activated
    automatically, the same as the manual scaffolder. It lands in
-   `~/AsyarExtensions/<id>/`.
+   `~/MeridianExtensions/<id>/`.
 
 > **Safety note.** The build runs the `package.json` scripts the AI writes
 > (`pnpm install`, `pnpm run build`) — i.e. it executes generated code on your
@@ -87,7 +87,7 @@ Open Asyar → type **"Build Extension with AI"** → describe what you want
 
 ### Browse your extensions: "My Extensions"
 
-Open Asyar → type **"My Extensions"** → browse everything in `~/AsyarExtensions/`.
+Open Asyar → type **"My Extensions"** → browse everything in `~/MeridianExtensions/`.
 
 - Type to filter by name, ID, or description.
 - **Enter** opens the selected extension in your editor.

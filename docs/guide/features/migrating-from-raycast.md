@@ -87,7 +87,7 @@ Here is how Raycast commands and concepts translate to Asyar:
 ### What Needs Manual Setup:
 
 - **AI Configuration:** Because Raycast manages API access centrally, you need to add your own API key (or point to local Ollama) in **Settings → AI Providers**. Once configured, you have unlimited AI with tool calling without paying a subscription.
-- **Third-Party Extensions:** Raycast extensions execute raw Node.js code with full disk and process privileges. Asyar uses a strictly sandboxed, double-gated iframe architecture. You can browse community extensions on [asyar.org](https://asyar.org) or scaffold a replacement in seconds using **Build Extension with AI**.
+- **Third-Party Extensions:** Raycast extensions execute raw Node.js code with full disk and process privileges. Asyar uses a strictly sandboxed, double-gated iframe architecture. You can browse community extensions on [github.com/anuragdeshpande/meridian](https://github.com/anuragdeshpande/meridian) or scaffold a replacement in seconds using **Build Extension with AI**.
 
 ---
 

@@ -5,24 +5,24 @@ HARNESS="/private/tmp/asyar-comparison-harness/benchmarks"
 
 # Override either bundle from the environment, e.g. to measure the production
 # build in /Applications instead of a dev-identity bundle:
-#   ASYAR_FIXED_APP=/Applications/asyar.app bash run-fixed-guarded-comparison.sh ...
-# NOTE: a production bundle has a different CFBundleIdentifier (org.asyar.app vs
-# org.asyar.dev) and therefore a different app-data dir, so the two phases load
+#   MERIDIAN_FIXED_APP=/Applications/asyar.app bash run-fixed-guarded-comparison.sh ...
+# NOTE: a production bundle has a different CFBundleIdentifier (com.archipelago.meridian.app vs
+# com.archipelago.meridian.dev) and therefore a different app-data dir, so the two phases load
 # different amounts of indexed data. The per-phase footer records the item count.
-MAIN="${ASYAR_MAIN_APP:-/private/tmp/asyar-benchmark-apps/main/Asyar Dev.app}"
-FIXED="${ASYAR_FIXED_APP:-/private/tmp/asyar-benchmark-apps/fixed-guarded/Asyar Dev.app}"
+MAIN="${MERIDIAN_MAIN_APP:-/private/tmp/asyar-benchmark-apps/main/Asyar Dev.app}"
+FIXED="${MERIDIAN_FIXED_APP:-/private/tmp/asyar-benchmark-apps/fixed-guarded/Asyar Dev.app}"
 
 # Which phases to run. The `main` phase always uses the dev-identity baseline
-# bundle, so overriding only ASYAR_FIXED_APP still launches Asyar Dev first —
-# set ASYAR_ONLY=fixed-guarded to measure just the overridden bundle.
-#   ASYAR_ONLY=fixed-guarded ASYAR_FIXED_APP=/Applications/asyar.app bash ... ...
-PHASES="${ASYAR_ONLY:-main fixed-guarded}"
+# bundle, so overriding only MERIDIAN_FIXED_APP still launches Asyar Dev first —
+# set MERIDIAN_ONLY=fixed-guarded to measure just the overridden bundle.
+#   MERIDIAN_ONLY=fixed-guarded MERIDIAN_FIXED_APP=/Applications/asyar.app bash ... ...
+PHASES="${MERIDIAN_ONLY:-main fixed-guarded}"
 
 for phase in $PHASES; do
   case "$phase" in
     main | fixed-guarded) ;;
     *)
-      echo "ASYAR_ONLY must be 'main', 'fixed-guarded', or both (space separated); got '$phase'." >&2
+      echo "MERIDIAN_ONLY must be 'main', 'fixed-guarded', or both (space separated); got '$phase'." >&2
       exit 2
       ;;
   esac
@@ -68,14 +68,14 @@ for revision in $PHASES; do
     if [[ "$app" == *"/asyar-benchmark-apps/main/"* ]]; then
       sha=9145d66c145e9f58f824945606d0df43266dbb25
     else
-      sha="not derived from git — bundle supplied via ASYAR_MAIN_APP (see Bundle line below)"
+      sha="not derived from git — bundle supplied via MERIDIAN_MAIN_APP (see Bundle line below)"
     fi
   else
     app="$FIXED"
     if [[ "$app" == *"/asyar-benchmark-apps/fixed-guarded/"* ]]; then
       sha="$(cat "$OUT/fixed-guarded/source-head.txt") plus compiled-changes.patch"
     else
-      sha="not derived from git — bundle supplied via ASYAR_FIXED_APP (see Bundle line below)"
+      sha="not derived from git — bundle supplied via MERIDIAN_FIXED_APP (see Bundle line below)"
     fi
   fi
 
@@ -94,7 +94,7 @@ for revision in $PHASES; do
   quit_bundle "$MAIN" "$(plist "$MAIN" CFBundleIdentifier)" || true
   quit_bundle "$FIXED" "$(plist "$FIXED" CFBundleIdentifier)" || true
 
-  items="$(sqlite3 "$HOME/Library/Application Support/$identity/asyar_data.db" 'SELECT COUNT(*) FROM search_items;' 2>/dev/null || echo '?')"
+  items="$(sqlite3 "$HOME/Library/Application Support/$identity/meridian_data.db" 'SELECT COUNT(*) FROM search_items;' 2>/dev/null || echo '?')"
   extra=""
   if [[ "$revision" == fixed-guarded && "$app" == *"/asyar-benchmark-apps/fixed-guarded/"* ]]; then
     extra='Release symbol stripping disabled; sizes differ from normal releases. See fixed-guarded/compiled-changes.patch for the exact diff. '

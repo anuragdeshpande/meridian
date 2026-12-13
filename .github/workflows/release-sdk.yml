@@ -39,18 +39,18 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build asyar-sdk (types + CLI)
-        working-directory: asyar-sdk
+      - name: Build meridian-sdk (types + CLI)
+        working-directory: meridian-sdk
         run: pnpm run build:all
 
       - name: Publish to npm (skip if version already published)
-        working-directory: asyar-sdk
+        working-directory: meridian-sdk
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if npm view "asyar-sdk@$VERSION" version >/dev/null 2>&1; then
-            echo "asyar-sdk@$VERSION already on npm — skipping publish (idempotent re-run)."
+          if npm view "meridian-sdk@$VERSION" version >/dev/null 2>&1; then
+            echo "meridian-sdk@$VERSION already on npm — skipping publish (idempotent re-run)."
           else
             npm publish
           fi
@@ -76,7 +76,7 @@ jobs:
       - name: Derive prerelease flag from version
         id: pre
         run: |
-          VERSION=$(node -p "require('./asyar-sdk/package.json').version")
+          VERSION=$(node -p "require('./meridian-sdk/package.json').version")
           if [[ "$VERSION" == *-* ]]; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           else

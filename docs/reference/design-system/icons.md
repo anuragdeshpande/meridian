@@ -18,7 +18,7 @@ Reference for all built-in icons available in the Asyar SDK.
    ```json
    { "icon": "icon.png" }
    ```
-   _Note: Relative paths are resolved and securely loaded via the `asyar-extension://` protocol. Provide transparent PNGs or SVGs to ensure crisp contrast across both Dark and Light themes._
+   _Note: Relative paths are resolved and securely loaded via the `meridian-extension://` protocol. Provide transparent PNGs or SVGs to ensure crisp contrast across both Dark and Light themes._
 4. **An object** for richer manifest icons (extension, commands and manifest actions). Use one form only; mixing their fields is an error. Needs `"asyarSdk": "^4.17.0"` or newer.
    - A bundled image with an optional dark-theme variant, or `tint: true` to draw a one-colour image (e.g. a monochrome SVG) in the theme's text colour:
      ```json
@@ -32,24 +32,24 @@ Reference for all built-in icons available in the Asyar SDK.
 
 > **Manifest and command icons cannot be remote.** An `https://` URL is rejected by the icon resolver, and the extension falls back to its default icon. Use an emoji, `icon:<name>`, or a file bundled in your extension instead.
 
-**In runtime search results and actions** — an `icon` you return from a search provider or pass to `actionService.registerAction()` may additionally be an `https://` URL. The launcher never loads that URL in the webview: the host fetches it on your extension's behalf and the row receives a cached `asyar-icon://` URL. See [Remote icons](#remote-icons) below.
+**In runtime search results and actions** — an `icon` you return from a search provider or pass to `actionService.registerAction()` may additionally be an `https://` URL. The launcher never loads that URL in the webview: the host fetches it on your extension's behalf and the row receives a cached `meridian-icon://` URL. See [Remote icons](#remote-icons) below.
 
 **Inside your extension view** — use the SDK utilities:
 
 ```typescript
 // Register once in main.ts
-import { registerIconElement } from 'asyar-sdk';
+import { registerIconElement } from 'meridian-sdk';
 registerIconElement();
 ```
 
 ```html
-<asyar-icon name="calculator" size="20"></asyar-icon>
+<meridian-icon name="calculator" size="20"></meridian-icon>
 ```
 
 **Or programmatically:**
 
 ```typescript
-import { renderIcon } from 'asyar-sdk';
+import { renderIcon } from 'meridian-sdk';
 element.innerHTML = renderIcon('calculator', { size: 20 });
 ```
 
@@ -61,7 +61,7 @@ Remote icons are for runtime data — a favicon, a profile avatar, a cover image
 - **Fetched by the host, never by the webview.** Pointing an `<img>` at a remote URL would leak the request (cookies, referrer, IP) outside the host's permission and private-network checks. The host fetches the bytes through the same scoped network path as `NetworkService`.
 - **HTTPS only.** `http://`, URLs containing credentials, and redirects that downgrade to plain HTTP are rejected.
 - **Isolated request.** The fetch sends no cookies and no referrer, and uses a generic user agent. It applies the same SSRF/private-network/LAN policy as extension network requests, caps the response at **2 MB**, and times out after **10 seconds**.
-- **Cached per extension and URL.** Raster images are decoded and resized to at most **128 px** on the longest side (also stripping metadata); SVG and GIF pass through unchanged. The host serves the result from `asyar-icon://`, so later renders cost no network or IPC.
+- **Cached per extension and URL.** Raster images are decoded and resized to at most **128 px** on the longest side (also stripping metadata); SVG and GIF pass through unchanged. The host serves the result from `meridian-icon://`, so later renders cost no network or IPC.
 - **Resolved after paint.** The row renders its fallback while the icon loads, so typing never waits on the network. A failed icon is retried after 60 seconds rather than on every keystroke.
 
 ```typescript
@@ -141,7 +141,7 @@ Icons are grouped by purpose to help you pick the right one quickly.
 ## Programmatic Access
 
 ```typescript
-import { listIcons, hasIcon, getIconData, renderIcon } from 'asyar-sdk';
+import { listIcons, hasIcon, getIconData, renderIcon } from 'meridian-sdk';
 
 listIcons(); // string[] — all available names
 hasIcon('calculator'); // true

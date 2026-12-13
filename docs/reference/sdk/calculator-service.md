@@ -29,7 +29,7 @@ export interface ICalculatorService {
 **Usage:**
 
 ```typescript
-import type { ICalculatorService } from 'asyar-sdk/contracts';
+import type { ICalculatorService } from 'meridian-sdk/contracts';
 
 const calculator = context.getService<ICalculatorService>('calculator');
 

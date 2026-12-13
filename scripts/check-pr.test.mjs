@@ -11,7 +11,7 @@ const VALID_BODY = `## What changed
 ## Affected areas
 
 - [x] Launcher UI / UX (visuals, interactions, keyboard shortcuts, settings)
-- [ ] SDK / Extensions (\`asyar-sdk\`, extension runtime, IPC contracts, manifest)
+- [ ] SDK / Extensions (\`meridian-sdk\`, extension runtime, IPC contracts, manifest)
 - [ ] Rust Backend / Platform (Tauri commands, search, storage, OS integration)
 - [ ] Docs / Tooling / Other (docs, CI, build scripts, locales)
 

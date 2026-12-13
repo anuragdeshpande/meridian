@@ -39,7 +39,7 @@ order: 6
           │     INITIALIZE      │
           │                     │
           │  Iframe created.    │
-          │  asyar-extension:// │
+          │  meridian-extension:// │
           │  URL loaded.        │
           │                     │
           │  main.ts runs:      │
@@ -53,7 +53,7 @@ order: 6
           │    'loaded' signal  │
           └──────────┬──────────┘
                      │ host receives 'loaded' signal
-                     │ replies with asyar:event:preferences:set-all
+                     │ replies with meridian:event:preferences:set-all
                      │ (bundle: extension + commands prefs)
           ┌──────────▼──────────┐
           │      ACTIVATE       │
@@ -151,7 +151,7 @@ Asyar enforces an explicit lifecycle policy distinguishing required core infrast
    - **Snippets** service/UI boundary:
      - Disabling the bundled `snippets` feature removes its commands (`cmd_snippets_open-snippets`), views (`snippets/DefaultView`), view actions (`snippets:add`, `snippets:paste`, `snippets:edit`, `snippets:delete`, `snippets:copy-expansion`, `snippets:duplicate`, `snippets:toggle-pin`, `snippets:clear-all`), and deeplink entry points.
      - Disabling does not stop or disable the native shortcode text expansion engine in Rust or purge snippet records from SQLite.
-     - Permission-authorized Tier 2 extensions retain full access to contribute or revoke shortcodes dynamically (`asyar:api:snippets:registerShortcodes`, `asyar:api:snippets:unregisterShortcodes` via `snippets:contribute`) while the bundled UI is disabled.
+     - Permission-authorized Tier 2 extensions retain full access to contribute or revoke shortcodes dynamically (`meridian:api:snippets:registerShortcodes`, `meridian:api:snippets:unregisterShortcodes` via `snippets:contribute`) while the bundled UI is disabled.
      - Existing user snippets, keyword triggers, and encrypted expansions in SQLite are preserved across disable/re-enable.
      - Re-enabling the bundled feature restores its contributions and reloads snippets idempotently.
      - Any active Snippets view closes cleanly upon disabling.

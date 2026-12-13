@@ -1,11 +1,11 @@
 # Build extension workers without DOM polyfills
 
-Use the SDK's Node-only `asyar-sdk/vite` helper with Vite 6. Runtime code continues
-importing `asyar-sdk/contracts`, `asyar-sdk/worker`, or `asyar-sdk/view`; the bare
-`asyar-sdk` import remains unsupported.
+Use the SDK's Node-only `meridian-sdk/vite` helper with Vite 6. Runtime code continues
+importing `meridian-sdk/contracts`, `meridian-sdk/worker`, or `meridian-sdk/view`; the bare
+`meridian-sdk` import remains unsupported.
 
 ```ts
-import { defineExtensionConfig } from 'asyar-sdk/vite';
+import { defineExtensionConfig } from 'meridian-sdk/vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { fileURLToPath } from 'node:url';
 
@@ -35,7 +35,7 @@ HTML filename. Use `raycastCompat: true` for the local Raycast adapter, or pass 
 directory as a string. The adapter's source and React dependencies must be
 available. Extension-specific settings go in `config`; shared output naming,
 entry selection, relative base, and preload policy stay owned by the helper.
-Workspace SDK sources are detected at `../../asyar-sdk/src`; `sdkSource` can
+Workspace SDK sources are detected at `../../meridian-sdk/src`; `sdkSource` can
 specify another location.
 
 ## Temporary compatibility and privacy
@@ -120,7 +120,7 @@ monorepo diff. A review patch is saved at
 pre-fix bundle are under `/private/tmp/asyar-worker-polyfill-configs/`. Build logs
 and CI logs use `/private/tmp/asyar-worker-*` and `/private/tmp/asyar-rebuild-*`.
 
-The leftover `asyar-launcher/src-tauri/built-in-features.bak/` directory still
+The leftover `meridian-launcher/src-tauri/built-in-features.bak/` directory still
 exists and was left untouched. No extensions were published, no app was launched,
 and no benchmarks were run.
 
