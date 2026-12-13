@@ -1,127 +1,193 @@
 <script lang="ts">
   import { t } from '../../services/i18n';
   import { onMount } from 'svelte';
+  import { fly } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import { onboardingService } from '../../services/onboarding/onboardingService.svelte';
   import StepProgress from '../../components/onboarding/StepProgress.svelte';
   import Welcome from './steps/Welcome.svelte';
-  import SummonSearch from './steps/SummonSearch.svelte';
-  import Clipboard from './steps/Clipboard.svelte';
-  import Portals from './steps/Portals.svelte';
-  import HiddenCommands from './steps/HiddenCommands.svelte';
-  import Emoji from './steps/Emoji.svelte';
-  import Snippets from './steps/Snippets.svelte';
-  import FeaturedExtensions from './steps/FeaturedExtensions.svelte';
-  import PickTheme from './steps/PickTheme.svelte';
-  import CheatSheet from './steps/CheatSheet.svelte';
+  import HotkeyStep from './steps/HotkeyStep.svelte';
+  import InteractivePreviewStep from './steps/InteractivePreviewStep.svelte';
+  import PermissionsStep from './steps/PermissionsStep.svelte';
+  import PersonalizeStep from './steps/PersonalizeStep.svelte';
   import AiSetupStep from './steps/AiSetupStep.svelte';
-  import PrivacyConsent from './steps/PrivacyConsent.svelte';
-  import { Button, OnboardingStage } from '../../components';
-  import { STEP_VISUALS } from './stepVisuals';
+  import ReadyStep from './steps/ReadyStep.svelte';
   import { onboardingNav } from './onboardingNav.svelte';
   import { initValidKeys } from '../../built-in-features/shortcuts/shortcutFormatter';
 
-  const state = $derived(onboardingService.state);
+  const onboardingState = $derived(onboardingService.state);
   const nav = $derived(onboardingNav.current);
 
-  // The onboarding window is a separate Tauri webview from the main launcher,
-  // so the `VALID_KEYS` module-level set that `ShortcutRecorder` consults
-  // starts empty here. Without this init, shortcut-related steps would reject
-  // every keypress as "invalid key" because the set has no entries to validate
-  // against. The main launcher and the settings window each init this set
-  // themselves; onboarding has to too.
+  let previousPosition = $state(1);
+  let direction = $state<1 | -1>(1);
+
+  $effect(() => {
+    if (!onboardingState) return;
+    if (onboardingState.position !== previousPosition) {
+      direction = onboardingState.position >= previousPosition ? 1 : -1;
+      previousPosition = onboardingState.position;
+    }
+  });
+
   onMount(() => {
     void initValidKeys();
   });
 </script>
 
-{#if state}
-  {@const visual = STEP_VISUALS[state.current]}
-  <div class="onboarding-stage">
-    <div class="onboarding-stage__content">
-      <StepProgress total={state.total} position={state.position} />
-      <div class="onboarding-stage__body custom-scrollbar">
-        {#if state.current === 'welcome'}
-          <Welcome />
-        {:else if state.current === 'summonSearch'}
-          <SummonSearch />
-        {:else if state.current === 'clipboard'}
-          <Clipboard />
-        {:else if state.current === 'portals'}
-          <Portals />
-        {:else if state.current === 'aiSetup'}
-          <AiSetupStep />
-        {:else if state.current === 'hiddenCommands'}
-          <HiddenCommands />
-        {:else if state.current === 'emoji'}
-          <Emoji />
-        {:else if state.current === 'snippets'}
-          <Snippets />
-        {:else if state.current === 'featuredExtensions'}
-          <FeaturedExtensions />
-        {:else if state.current === 'pickTheme'}
-          <PickTheme />
-        {:else if state.current === 'cheatSheet'}
-          <CheatSheet />
-        {:else if state.current === 'privacyConsent'}
-          <PrivacyConsent />
-        {/if}
-      </div>
-      <div class="onboarding-stage__footer">
-        {#if nav.showBack}
-          <Button class="btn-secondary" onclick={nav.onBack}>{t('common.back')}</Button>
-        {:else}
-          <span></span>
-        {/if}
-        <div class="onboarding-stage__footer-right">
-          {#if nav.showSkip}
-            <Button class="btn-secondary" onclick={nav.onSkip}>{nav.skipLabel}</Button>
+{#if onboardingState}
+  <div class="onboarding-shell">
+    <div class="onboarding-shell__body custom-scrollbar">
+      {#key onboardingState.current}
+        <div
+          class="onboarding-shell__step"
+          in:fly={{ x: direction * 12, duration: 240, easing: cubicOut }}
+        >
+          {#if onboardingState.current === 'welcome'}
+            <Welcome />
+          {:else if onboardingState.current === 'hotkey'}
+            <HotkeyStep />
+          {:else if onboardingState.current === 'interactivePreview'}
+            <InteractivePreviewStep />
+          {:else if onboardingState.current === 'permissions'}
+            <PermissionsStep />
+          {:else if onboardingState.current === 'personalize'}
+            <PersonalizeStep />
+          {:else if onboardingState.current === 'aiSetup'}
+            <AiSetupStep />
+          {:else if onboardingState.current === 'ready'}
+            <ReadyStep />
           {/if}
-          <Button onclick={nav.onPrimary} disabled={nav.primaryDisabled}>{nav.primaryLabel}</Button>
         </div>
-      </div>
+      {/key}
     </div>
-    <OnboardingStage image={visual.image} lean={visual.lean} />
+
+    <footer class="onboarding-shell__footer">
+      <div class="onboarding-shell__dots">
+        <StepProgress total={onboardingState.total} position={onboardingState.position} />
+      </div>
+
+      <div class="onboarding-shell__actions">
+        <button
+          type="button"
+          class="onboarding-shell__primary"
+          onclick={nav.onPrimary}
+          disabled={nav.primaryDisabled}
+        >
+          {nav.primaryLabel}
+        </button>
+
+        {#if nav.showSkip}
+          <button type="button" class="onboarding-shell__secondary" onclick={nav.onSkip}>
+            {nav.skipLabel}
+          </button>
+        {/if}
+      </div>
+    </footer>
   </div>
 {:else}
-  <p>{t('common.loading')}</p>
+  <div class="onboarding-loading">
+    <p>{t('common.loading')}</p>
+  </div>
 {/if}
 
 <style>
-  .onboarding-stage {
-    display: grid;
-    grid-template-columns: 1.02fr 0.98fr;
-    /* fill the flex parent (`__main`) rather than a fragile percentage height */
+  .onboarding-shell {
     flex: 1;
     min-height: 0;
-  }
-  .onboarding-stage__content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    padding: var(--space-7) var(--space-6);
-    overflow: hidden;
-    min-height: 0;
+    padding: var(--space-4) var(--space-10) var(--space-8);
   }
 
-  .onboarding-stage__body {
+  .onboarding-shell__body {
     flex: 1;
     min-height: 0;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     justify-content: safe center;
-    overflow-y: auto;
+    padding-right: var(--space-1);
   }
 
-  .onboarding-stage__footer {
+  .onboarding-shell__step {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+  }
+
+  .onboarding-shell__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  .onboarding-shell__dots {
+    display: flex;
+    justify-content: center;
+  }
+
+  .onboarding-shell__actions {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: var(--space-2);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--separator);
+    min-height: 60px;
   }
-  .onboarding-stage__footer-right {
+
+  .onboarding-shell__primary {
+    min-width: 220px;
+    height: 44px;
+    padding: 0 var(--space-8);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--onboarding-glass-active-border);
+    background: var(--onboarding-cta-bg);
+    color: var(--onboarding-cta-text);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+    cursor: default;
+    transition:
+      background-color var(--dur-quick) var(--ease-travel),
+      transform var(--dur-instant) var(--ease-travel),
+      opacity var(--dur-quick) var(--ease-travel);
+  }
+
+  .onboarding-shell__primary:hover:not(:disabled) {
+    background: var(--onboarding-cta-hover);
+  }
+
+  .onboarding-shell__primary:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .onboarding-shell__primary:disabled {
+    opacity: 0.48;
+  }
+
+  .onboarding-shell__secondary {
+    background: none;
+    border: none;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--onboarding-text-secondary);
+    cursor: default;
+    transition: color var(--dur-quick) var(--ease-travel);
+  }
+
+  .onboarding-shell__secondary:hover {
+    color: var(--onboarding-text-primary);
+  }
+
+  .onboarding-loading {
+    flex: 1;
     display: flex;
-    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    color: var(--onboarding-text-secondary);
   }
 </style>

@@ -327,6 +327,32 @@
   --tile-purple: #8944ab;
   --tile-pink: #c4325f;
   --tile-gray: #6b6b70;
+
+  /* ── Archipelago Liquid Glass Onboarding Kit ───────────────────────────── */
+  --onboarding-bg: #0c0e14;
+  --onboarding-aura: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 58%);
+  --onboarding-card-border: rgba(255, 255, 255, 0.12);
+  --onboarding-glass-bg: rgba(255, 255, 255, 0.045);
+  --onboarding-glass-hover: rgba(255, 255, 255, 0.085);
+  --onboarding-glass-border: rgba(255, 255, 255, 0.11);
+  --onboarding-glass-active-border: rgba(255, 255, 255, 0.28);
+  --onboarding-cta-bg: #f8fafc;
+  --onboarding-cta-hover: #ffffff;
+  --onboarding-cta-text: #0b0d12;
+  --onboarding-dot-inactive: rgba(255, 255, 255, 0.24);
+  --onboarding-dot-active: #ffffff;
+  --onboarding-success-bg: rgba(48, 209, 88, 0.14);
+  --onboarding-success-border: rgba(48, 209, 88, 0.34);
+  --onboarding-success-text: #6ee79b;
+  --onboarding-warn-bg: rgba(255, 179, 64, 0.12);
+  --onboarding-warn-border: rgba(255, 179, 64, 0.32);
+  --onboarding-warn-text: #fbbf24;
+  --onboarding-text-primary: rgba(248, 250, 252, 0.96);
+  --onboarding-text-secondary: rgba(203, 213, 225, 0.72);
+  --onboarding-text-muted: rgba(148, 163, 184, 0.56);
+  --onboarding-radius-card: 26px;
+  --onboarding-radius-row: 14px;
+  --onboarding-radius-chip: 10px;
 }
 
 /* ── Syntax tokens ──────────────────────────────────────────

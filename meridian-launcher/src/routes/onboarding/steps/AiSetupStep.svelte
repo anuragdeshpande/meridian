@@ -273,26 +273,26 @@
 
   .ai-step__kicker {
     margin: 0;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--tracking-wide);
     color: var(--meridian-brand);
   }
 
   .ai-step__title {
-    margin: 0 0 var(--space-2);
-    font-size: var(--font-size-display);
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-2xl);
     font-weight: 600;
-    letter-spacing: -0.5px;
-    color: var(--text-primary);
+    letter-spacing: var(--tracking-display);
+    color: var(--onboarding-text-primary);
   }
 
   .ai-step__lede {
     margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--font-size-xl);
-    line-height: 1.6;
+    color: var(--onboarding-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
   }
 
   .superpowers-grid {
@@ -306,9 +306,9 @@
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-3);
-    background: var(--bg-secondary);
-    border: 1px solid var(--separator);
-    border-radius: var(--radius-md);
+    background: var(--onboarding-glass-bg);
+    border: 1px solid var(--onboarding-glass-border);
+    border-radius: var(--onboarding-radius-chip);
   }
 
   .superpower-card__header {
@@ -351,9 +351,9 @@
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-4);
-    background: var(--bg-secondary);
-    border: 1px solid var(--separator);
-    border-radius: var(--radius-lg);
+    background: var(--onboarding-glass-bg);
+    border: 1px solid var(--onboarding-glass-border);
+    border-radius: var(--onboarding-radius-row);
   }
 
   .detected-badge-wrapper {

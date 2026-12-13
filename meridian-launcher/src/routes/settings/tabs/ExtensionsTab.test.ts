@@ -102,8 +102,12 @@ import type { SettingsHandler } from '../settingsHandlers.svelte';
 
 function createHandler(extensions: unknown[] = []): SettingsHandler {
   return {
-    settings: { search: { enableExtensionSearch: false }, extensions: { autoUpdate: true } },
+    settings: {
+      search: { enableExtensionSearch: false, enableScopedSearch: true },
+      extensions: { autoUpdate: true },
+    },
     handleExtensionSearchToggle: vi.fn(),
+    handleScopedSearchToggle: vi.fn(),
     handleExtensionAutoUpdateToggle: vi.fn(),
     extensions,
     isLoadingExtensions: false,
@@ -175,11 +179,14 @@ describe('ExtensionsTab surface settings and drill-down', () => {
     render(ExtensionsTab, { props: { handler } });
 
     expect(screen.getByText('settings.advanced.extension_search')).toBeTruthy();
+    expect(screen.getByText('settings.advanced.scoped_search')).toBeTruthy();
     expect(screen.getByText('settings.advanced.auto_update_extensions')).toBeTruthy();
     const boxes = screen.getAllByRole('checkbox');
     await fireEvent.change(boxes[0]);
     await fireEvent.change(boxes[1]);
+    await fireEvent.change(boxes[2]);
     expect(handler.handleExtensionSearchToggle).toHaveBeenCalledTimes(1);
+    expect(handler.handleScopedSearchToggle).toHaveBeenCalledTimes(1);
     expect(handler.handleExtensionAutoUpdateToggle).toHaveBeenCalledTimes(1);
   });
 

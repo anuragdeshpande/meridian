@@ -8,24 +8,23 @@
   import { logService } from '../../services/log/logService';
   import { initProviders } from '../../services/ai/initProviders';
   import { handleOnboardingKeydown } from './onboardingKeydown';
+  import { onboardingNav } from './onboardingNav.svelte';
+  import { Icon } from '../../components';
   import '../../resources/styles/style.css';
 
-  // The onboarding window is a separate Tauri webview and does not run the
-  // launcher's appInitializer, so AI provider plugins must be registered
-  // locally before any AI step reads the provider registry.
   initProviders();
 
   let { children } = $props();
 
+  const onboardingState = $derived(onboardingService.state);
+  const nav = $derived(onboardingNav.current);
+  const canGoBack = $derived(
+    Boolean(nav.showBack && onboardingState && onboardingState.position > 1),
+  );
+
   onMount(async () => {
-    // Separate webview: load the system UI language here too, otherwise the
-    // tour always renders in English.
     await i18nService.init();
 
-    // The launcher webview sets data-platform in its own +layout. The
-    // onboarding is a separate webview, so platform-conditional CSS
-    // (transparent .onboarding-frame on Windows so Acrylic shows through)
-    // needs the attribute set here too.
     try {
       const p = await platform();
       document.documentElement.dataset.platform = p;
@@ -33,18 +32,12 @@
       logService.warn(`[onboarding] platform detection failed: ${err}`);
     }
 
-    // The launcher webview owns its own settingsService instance; the
-    // onboarding webview is a separate webview and must initialize its own
-    // copy before any step reads currentSettings (otherwise reads return
-    // DEFAULT_SETTINGS regardless of what's on disk).
     try {
       await settingsService.init();
     } catch (err) {
       logService.warn(`[onboarding] settingsService.init failed: ${err}`);
     }
 
-    // If a theme is already active per persisted settings, apply it to this
-    // window so the onboarding visually matches the launcher.
     const activeTheme = settingsService.currentSettings.appearance.activeTheme;
     if (activeTheme) {
       applyTheme(activeTheme).catch((err) => {
@@ -59,7 +52,6 @@
     void onboardingService.dismiss();
   }
 
-  // Cmd/Ctrl+W closes the tour
   function handleKeydown(e: KeyboardEvent) {
     handleOnboardingKeydown(e, { onClose: handleClose });
   }
@@ -68,15 +60,31 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div class="onboarding-frame">
+  <div class="onboarding-frame__aura" aria-hidden="true"></div>
   <header class="onboarding-frame__header" data-tauri-drag-region>
-    <button
-      type="button"
-      class="onboarding-frame__close"
-      aria-label={t('common.close')}
-      onclick={handleClose}
-    >
-      ✕
-    </button>
+    <div class="onboarding-frame__header-slot">
+      {#if canGoBack}
+        <button
+          type="button"
+          class="onboarding-frame__chrome-btn"
+          aria-label={t('onboarding.back_to_step')}
+          onclick={nav.onBack}
+        >
+          <Icon name="chevron-left" size={14} />
+        </button>
+      {/if}
+    </div>
+    <div class="onboarding-frame__drag" data-tauri-drag-region></div>
+    <div class="onboarding-frame__header-slot onboarding-frame__header-slot--end">
+      <button
+        type="button"
+        class="onboarding-frame__chrome-btn"
+        aria-label={t('common.close')}
+        onclick={handleClose}
+      >
+        <Icon name="x" size={13} />
+      </button>
+    </div>
   </header>
   <main class="onboarding-frame__main">
     {@render children()}
@@ -84,79 +92,99 @@
 </div>
 
 <style>
-  /* macOS / Linux: the Tauri window is transparent so the CSS-rounded
-     `.onboarding-frame` paints the visible surface and the area outside the
-     rounded corners shows the desktop. */
   :global(html),
   :global(body) {
     height: 100%;
     background: transparent;
     overflow: hidden;
   }
+
   .onboarding-frame {
-    /* Pin to all four window edges so the opaque surface always fills the
-       whole window — a `height: 100vh` + flex chain collapses to content
-       height in this transparent WKWebView, letting the desktop show through
-       the bottom. `fixed; inset: 0` can't collapse. */
     position: fixed;
     inset: 0;
     display: flex;
     flex-direction: column;
-    /* Fully opaque surface — content does NOT show the desktop through it. */
-    background: var(--bg-popup);
-    color: var(--text-primary);
-    border-radius: var(--radius-xl);
+    background: var(--onboarding-bg);
+    color: var(--onboarding-text-primary);
+    border: 1px solid var(--onboarding-card-border);
+    border-radius: var(--onboarding-radius-card);
     overflow: hidden;
   }
 
-  /* Windows: DWM paints the system backdrop (Acrylic, with Mica fallback —
-     applied in Rust at window creation) and rounds the visible window
-     corners natively. The frame uses the shared `--win-acrylic-tint` token
-     so the theme reads cleanly over Acrylic regardless of the desktop
-     wallpaper behind, and CSS rounding is dropped so it can't disagree with
-     the DWM corner radius and leave a halo at the edge. */
   :global(html[data-platform='windows']) .onboarding-frame,
   :global(html[data-platform='win32']) .onboarding-frame {
     background: var(--win-acrylic-tint);
     border-radius: 0;
   }
 
-  .onboarding-frame__header {
+  .onboarding-frame__aura {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0;
+    background-image: var(--onboarding-aura);
+    pointer-events: none;
+    z-index: var(--z-base);
+  }
+
+  .onboarding-frame__header {
+    position: relative;
     z-index: var(--z-raised);
     display: flex;
-    justify-content: flex-end;
-    padding: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-5) var(--space-6) 0;
     user-select: none;
     -webkit-user-select: none;
   }
-  .onboarding-frame__close {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    color: var(--text-secondary);
+
+  .onboarding-frame__drag {
+    flex: 1;
+    height: var(--size-xl);
+  }
+
+  .onboarding-frame__header-slot {
+    width: var(--size-xl);
+    height: var(--size-xl);
+    display: flex;
+    align-items: center;
+  }
+
+  .onboarding-frame__header-slot--end {
+    justify-content: flex-end;
+  }
+
+  .onboarding-frame__chrome-btn {
+    background: var(--onboarding-glass-bg);
+    border: 1px solid var(--onboarding-glass-border);
+    color: var(--onboarding-text-secondary);
     cursor: default;
-    font-size: var(--font-size-sm);
-    width: var(--size-md);
-    height: var(--size-md);
+    width: var(--size-xl);
+    height: var(--size-xl);
     border-radius: var(--radius-full);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: var(--transition-normal);
+    transition:
+      background-color var(--dur-quick) var(--ease-travel),
+      color var(--dur-quick) var(--ease-travel),
+      transform var(--dur-instant) var(--ease-travel);
   }
-  .onboarding-frame__close:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
+
+  .onboarding-frame__chrome-btn:hover {
+    background: var(--onboarding-glass-hover);
+    color: var(--onboarding-text-primary);
   }
+
+  .onboarding-frame__chrome-btn:active {
+    transform: scale(0.95);
+  }
+
   .onboarding-frame__main {
+    position: relative;
+    z-index: var(--z-base);
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 0;
     overflow: hidden;
   }
 </style>

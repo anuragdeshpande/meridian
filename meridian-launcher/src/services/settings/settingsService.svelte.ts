@@ -37,6 +37,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     searchSystemPreferences: true,
     fuzzySearch: true,
     enableExtensionSearch: false, // Off by default
+    enableScopedSearch: true,
     additionalScanPaths: [],
     applicationEnabled: {},
   },

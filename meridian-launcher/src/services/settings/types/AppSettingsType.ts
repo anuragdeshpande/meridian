@@ -23,6 +23,7 @@ export interface AppSettings {
     searchSystemPreferences: boolean;
     fuzzySearch: boolean;
     enableExtensionSearch: boolean;
+    enableScopedSearch?: boolean;
     additionalScanPaths: string[];
     applicationEnabled: Record<string, boolean>;
   };

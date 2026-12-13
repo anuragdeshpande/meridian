@@ -3,6 +3,7 @@ import {
   completeAiOnboarding,
   isAiOnboardingCompleted,
   type OnboardingState,
+  type OnboardingStepKind,
 } from '../../lib/ipc/commands';
 import { logService } from '../log/logService';
 import { feedbackService } from '../feedback/feedbackService.svelte';
@@ -51,6 +52,20 @@ class OnboardingServiceClass {
       feedbackService.report({
         source: 'frontend',
         kind: 'onboarding-go-back-failed',
+        severity: 'error',
+        retryable: false,
+        developerDetail: String(err),
+      });
+    }
+  }
+
+  async goToStep(step: OnboardingStepKind): Promise<void> {
+    try {
+      this.state = await onboardingCommands.goToStep(step);
+    } catch (err) {
+      feedbackService.report({
+        source: 'frontend',
+        kind: 'onboarding-go-to-step-failed',
         severity: 'error',
         retryable: false,
         developerDetail: String(err),

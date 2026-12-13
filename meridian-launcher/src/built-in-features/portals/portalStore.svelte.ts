@@ -1,10 +1,13 @@
 import { createPersistence } from '../../lib/persistence/extensionStore';
 
+export type PortalMode = 'quicklink' | 'portal';
+
 export interface Portal {
   id: string;
   name: string;
   url: string;
   icon: string;
+  mode?: PortalMode;
   openWith?: string;
   tags?: string[];
   pinned?: boolean;
@@ -14,24 +17,41 @@ export interface Portal {
   openCount?: number;
 }
 
+const QUERY_PLACEHOLDER_RE = /\{(?:query|argument)(?:\s|=|\||\}|$)/i;
+
+/**
+ * Resolves whether a saved link behaves as a direct Quicklink or an interactive
+ * Live Search Portal. Imported/legacy items without an explicit `mode` behave
+ * as Portals only when their URL contains `{query}` or `{argument}`.
+ */
+export function effectivePortalMode(portal: Pick<Portal, 'mode' | 'url'>): PortalMode {
+  if (portal.mode === 'quicklink' || portal.mode === 'portal') {
+    return portal.mode;
+  }
+  return QUERY_PLACEHOLDER_RE.test(portal.url) ? 'portal' : 'quicklink';
+}
+
 const DEFAULT_PORTALS: Omit<Portal, 'createdAt'>[] = [
   {
     id: 'default-search-google',
     name: 'Search Google',
     url: 'https://google.com/search?q={query}',
     icon: '🌐',
+    mode: 'portal',
   },
   {
     id: 'default-search-github',
     name: 'Search GitHub',
     url: 'https://github.com/search?q={query}',
     icon: '🐙',
+    mode: 'portal',
   },
   {
     id: 'default-search-wikipedia',
     name: 'Search Wikipedia',
     url: 'https://en.wikipedia.org/wiki/{query}',
     icon: '📖',
+    mode: 'portal',
   },
 ];
 
@@ -167,6 +187,7 @@ class PortalStoreClass {
       name: string;
       url: string;
       icon?: string;
+      mode?: PortalMode;
       openWith?: string;
       tags?: string[];
     }>,
@@ -195,6 +216,7 @@ class PortalStoreClass {
         name,
         url,
         icon: item.icon?.trim() || '🔗',
+        mode: item.mode ?? 'quicklink',
         openWith: item.openWith?.trim() || undefined,
         tags: item.tags?.map((t) => t.trim()).filter(Boolean),
         createdAt: Date.now(),

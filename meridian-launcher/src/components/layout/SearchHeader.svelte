@@ -14,6 +14,7 @@
   import { logService } from '../../services/log/logService';
   import { looksLikeAIIntent } from './aiHintIntensity';
   import { createWindowDragController } from '../../services/launcher/windowDragController';
+  import { settingsService } from '../../services/settings/settingsService.svelte';
   import { t } from '../../services/i18n';
 
   // Public handle exposed via `bind:accessoryRef={...}` so the global
@@ -246,7 +247,9 @@
   let hintLabel = $derived(contextHint?.type === 'ai' ? 'Ask AI' : 'Tab');
   let chipColor = $derived(activeContext?.color ?? 'var(--accent-primary)');
   let aiHintMuted = $derived(contextHint?.type === 'ai' && !looksLikeAIIntent(value));
-  let isScopedCommandSearch = $derived(value.startsWith('@'));
+  let isScopedCommandSearch = $derived(
+    (settingsService.currentSettings?.search?.enableScopedSearch ?? true) && value.startsWith('@'),
+  );
 
   // `accessoryRef` is exposed as a $bindable prop above so the global
   // keyboard chain (⌘P) can open the popover from outside this component.

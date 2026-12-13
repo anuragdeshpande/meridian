@@ -89,6 +89,15 @@
         />
       </SettingsRow>
       <SettingsRow
+        label={t('settings.advanced.scoped_search')}
+        description={t('settings.advanced.scoped_search_description')}
+      >
+        <Toggle
+          checked={handler.settings.search?.enableScopedSearch ?? true}
+          onchange={() => handler.handleScopedSearchToggle()}
+        />
+      </SettingsRow>
+      <SettingsRow
         label={t('settings.advanced.auto_update_extensions')}
         description={t('settings.advanced.auto_update_extensions_description')}
       >

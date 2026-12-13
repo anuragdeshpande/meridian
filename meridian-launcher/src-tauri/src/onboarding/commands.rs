@@ -2,7 +2,9 @@
 //! lives in `state.rs` and `persistence.rs`.
 
 use crate::error::AppError;
-use crate::onboarding::state::{advance, go_back, initial, OnboardingState};
+use crate::onboarding::state::{
+    advance, go_back, go_to_step, initial, OnboardingState, OnboardingStep,
+};
 use std::sync::Mutex;
 
 /// Cursor stored across invocations — reset to `initial(...)` whenever
@@ -29,6 +31,15 @@ pub fn advance_inner(cursor: &OnboardingCursor) -> Result<OnboardingState, AppEr
 pub fn go_back_inner(cursor: &OnboardingCursor) -> Result<OnboardingState, AppError> {
     let mut guard = cursor.0.lock().map_err(|_| AppError::Lock)?;
     *guard = go_back(*guard);
+    Ok(*guard)
+}
+
+pub fn go_to_step_inner(
+    cursor: &OnboardingCursor,
+    step: OnboardingStep,
+) -> Result<OnboardingState, AppError> {
+    let mut guard = cursor.0.lock().map_err(|_| AppError::Lock)?;
+    *guard = go_to_step(*guard, step);
     Ok(*guard)
 }
 
@@ -79,7 +90,22 @@ pub fn go_back_onboarding_step(
 }
 
 #[tauri::command]
+pub fn go_to_onboarding_step(
+    cursor: State<'_, OnboardingCursor>,
+    step: OnboardingStep,
+) -> Result<OnboardingState, AppError> {
+    go_to_step_inner(&cursor, step)
+}
+
+fn ensure_files_search_safe_default(app: &AppHandle) {
+    if !crate::onboarding::persistence::read_files_granted(app) {
+        let _ = crate::onboarding::persistence::write_files_granted(app, false);
+    }
+}
+
+#[tauri::command]
 pub fn complete_onboarding(app: AppHandle) -> Result<(), AppError> {
+    ensure_files_search_safe_default(&app);
     crate::onboarding::persistence::write_onboarding_completed(&app, true)?;
     // Broadcast the user's choices to the launcher webview before showing
     // it — guarantees the launcher applies the selected launch view + theme
@@ -93,6 +119,7 @@ pub fn complete_onboarding(app: AppHandle) -> Result<(), AppError> {
 #[tauri::command]
 pub fn dismiss_onboarding(app: AppHandle) -> Result<(), AppError> {
     // Recommended close behavior: dismiss = mark completed, no panel pop.
+    ensure_files_search_safe_default(&app);
     crate::onboarding::persistence::write_onboarding_completed(&app, true)?;
     crate::onboarding::window::close(&app)?;
     Ok(())
@@ -131,7 +158,7 @@ mod tests {
         let advanced = advance_inner(&c).unwrap();
         let fetched = get_state_inner(&c).unwrap();
         assert_eq!(fetched, advanced);
-        assert_eq!(fetched.current, OnboardingStep::SummonSearch);
+        assert_eq!(fetched.current, OnboardingStep::Hotkey);
     }
 
     #[test]

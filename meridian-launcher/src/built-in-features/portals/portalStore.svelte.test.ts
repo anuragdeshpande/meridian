@@ -19,7 +19,7 @@ vi.mock('../../lib/persistence/extensionStore', () => ({
 // drags in the whole launcher service graph — mock it out at the boundary.
 vi.mock('./portalLifecycle', () => ({ deletePortal: vi.fn() }));
 
-import { portalStore, type Portal } from './portalStore.svelte';
+import { effectivePortalMode, portalStore, type Portal } from './portalStore.svelte';
 
 const makePortal = (id: string): Portal => ({
   id,
@@ -191,5 +191,23 @@ describe('sync duplicate healing', () => {
     await provider.applyImport(snapshot, 'merge');
 
     expect(portalStore.portals).toHaveLength(3);
+  });
+
+  it('effectivePortalMode separates quicklinks from live search portals', () => {
+    expect(effectivePortalMode({ url: 'https://linear.app' })).toBe('quicklink');
+    expect(effectivePortalMode({ url: 'https://google.com/search?q={query}' })).toBe('portal');
+    expect(
+      effectivePortalMode({ url: 'https://google.com/search?q={query}', mode: 'quicklink' }),
+    ).toBe('quicklink');
+  });
+
+  it('importPortals defaults imported entries to quicklink mode', () => {
+    const res = portalStore.importPortals([
+      { name: 'GitHub Search', url: 'https://github.com/search?q={query}' },
+      { name: 'Docs', url: 'https://docs.rs', mode: 'portal' },
+    ]);
+    expect(res.added).toHaveLength(2);
+    expect(res.added[0].mode).toBe('quicklink');
+    expect(res.added[1].mode).toBe('portal');
   });
 });

@@ -4,17 +4,12 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub enum OnboardingStep {
     Welcome,
-    SummonSearch,
-    Clipboard,
-    Portals,
+    Hotkey,
+    InteractivePreview,
+    Permissions,
+    Personalize,
     AiSetup,
-    HiddenCommands,
-    Emoji,
-    Snippets,
-    FeaturedExtensions,
-    PickTheme,
-    PrivacyConsent,
-    CheatSheet,
+    Ready,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -29,17 +24,12 @@ pub struct OnboardingState {
 pub fn step_order(_is_macos: bool) -> Vec<OnboardingStep> {
     vec![
         OnboardingStep::Welcome,
-        OnboardingStep::SummonSearch,
-        OnboardingStep::Clipboard,
-        OnboardingStep::Portals,
+        OnboardingStep::Hotkey,
+        OnboardingStep::InteractivePreview,
+        OnboardingStep::Permissions,
+        OnboardingStep::Personalize,
         OnboardingStep::AiSetup,
-        OnboardingStep::HiddenCommands,
-        OnboardingStep::Emoji,
-        OnboardingStep::Snippets,
-        OnboardingStep::FeaturedExtensions,
-        OnboardingStep::PickTheme,
-        OnboardingStep::PrivacyConsent,
-        OnboardingStep::CheatSheet,
+        OnboardingStep::Ready,
     ]
 }
 
@@ -77,23 +67,29 @@ pub fn go_back(state: OnboardingState) -> OnboardingState {
     }
 }
 
+pub fn go_to_step(state: OnboardingState, target: OnboardingStep) -> OnboardingState {
+    let order = step_order(state.is_macos);
+    let idx = order.iter().position(|s| *s == target).unwrap_or(0);
+    OnboardingState {
+        current: order[idx],
+        total: order.len() as u8,
+        position: (idx + 1) as u8,
+        is_macos: state.is_macos,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXPECTED: [OnboardingStep; 12] = [
+    const EXPECTED: [OnboardingStep; 7] = [
         OnboardingStep::Welcome,
-        OnboardingStep::SummonSearch,
-        OnboardingStep::Clipboard,
-        OnboardingStep::Portals,
+        OnboardingStep::Hotkey,
+        OnboardingStep::InteractivePreview,
+        OnboardingStep::Permissions,
+        OnboardingStep::Personalize,
         OnboardingStep::AiSetup,
-        OnboardingStep::HiddenCommands,
-        OnboardingStep::Emoji,
-        OnboardingStep::Snippets,
-        OnboardingStep::FeaturedExtensions,
-        OnboardingStep::PickTheme,
-        OnboardingStep::PrivacyConsent,
-        OnboardingStep::CheatSheet,
+        OnboardingStep::Ready,
     ];
 
     #[test]
@@ -103,36 +99,27 @@ mod tests {
     }
 
     #[test]
-    fn order_has_twelve_steps() {
-        assert_eq!(step_order(true).len(), 12);
+    fn order_has_seven_steps() {
+        assert_eq!(step_order(true).len(), 7);
     }
 
     #[test]
-    fn ai_setup_precedes_hidden_commands() {
-        let order = step_order(false);
-        let ai = order
+    fn hotkey_and_interactive_preview_precede_permissions() {
+        let order = step_order(true);
+        let hotkey = order
             .iter()
-            .position(|s| *s == OnboardingStep::AiSetup)
+            .position(|s| *s == OnboardingStep::Hotkey)
             .unwrap();
-        let hidden = order
+        let preview = order
             .iter()
-            .position(|s| *s == OnboardingStep::HiddenCommands)
+            .position(|s| *s == OnboardingStep::InteractivePreview)
             .unwrap();
-        assert!(ai < hidden);
-    }
-
-    #[test]
-    fn text_expansion_cluster_is_contiguous() {
-        let order = step_order(false);
-        let emoji = order
+        let perms = order
             .iter()
-            .position(|s| *s == OnboardingStep::Emoji)
+            .position(|s| *s == OnboardingStep::Permissions)
             .unwrap();
-        let snippets = order
-            .iter()
-            .position(|s| *s == OnboardingStep::Snippets)
-            .unwrap();
-        assert_eq!(snippets, emoji + 1);
+        assert!(hotkey < preview);
+        assert!(preview < perms);
     }
 
     #[test]
@@ -140,14 +127,14 @@ mod tests {
         let s = initial(true);
         assert_eq!(s.current, OnboardingStep::Welcome);
         assert_eq!(s.position, 1);
-        assert_eq!(s.total, 12);
+        assert_eq!(s.total, 7);
         assert!(s.is_macos);
     }
 
     #[test]
     fn advance_moves_one_step() {
         let s = advance(initial(true));
-        assert_eq!(s.current, OnboardingStep::SummonSearch);
+        assert_eq!(s.current, OnboardingStep::Hotkey);
         assert_eq!(s.position, 2);
     }
 
@@ -157,7 +144,7 @@ mod tests {
         for _ in 0..20 {
             s = advance(s);
         }
-        assert_eq!(s.current, OnboardingStep::CheatSheet);
+        assert_eq!(s.current, OnboardingStep::Ready);
         assert_eq!(s.position, s.total);
     }
 
@@ -173,5 +160,13 @@ mod tests {
         let s = go_back(advance(initial(true)));
         assert_eq!(s.current, OnboardingStep::Welcome);
         assert_eq!(s.position, 1);
+    }
+
+    #[test]
+    fn go_to_step_jumps_directly() {
+        let s = go_to_step(initial(true), OnboardingStep::Personalize);
+        assert_eq!(s.current, OnboardingStep::Personalize);
+        assert_eq!(s.position, 5);
+        assert_eq!(s.total, 7);
     }
 }

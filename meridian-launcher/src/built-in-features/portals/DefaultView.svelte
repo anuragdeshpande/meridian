@@ -22,7 +22,7 @@
   import { shortcutService } from '../shortcuts/shortcutService';
   import { toDisplayString } from '../shortcuts/shortcutFormatter';
   import { toResolvedIcon } from '../../lib/icon';
-  import { portalStore, type Portal } from './portalStore.svelte';
+  import { effectivePortalMode, portalStore, type Portal } from './portalStore.svelte';
   import { ALL_TAGS_VALUE, portalsUiState } from './index.svelte';
   import {
     deletePortal,
@@ -455,6 +455,7 @@
       {@const objId = portalObjectId(portal.id)}
       {@const rowAlias = aliasStore.byObjectId.get(objId)}
       {@const rowShortcut = shortcutsByObjectId.get(objId)}
+      {@const rowMode = effectivePortalMode(portal)}
       <LauncherListRow
         data-index={index}
         selected={selectedIndex === index}
@@ -467,6 +468,12 @@
         {/snippet}
         {#snippet trailing()}
           <div class="row-trailing-icons">
+            <Badge
+              text={rowMode === 'quicklink'
+                ? t('features.portals.ui.quicklinkTypeLabel')
+                : t('features.portals.ui.typeLabel')}
+              variant={rowMode === 'portal' ? 'info' : 'default'}
+            />
             {#if rowAlias}
               <Badge text={rowAlias} variant="default" mono />
             {/if}
@@ -512,6 +519,13 @@
         <MetadataList
           title={t('common.information')}
           items={[
+            {
+              label: t('features.portals.ui.mode_label'),
+              value:
+                effectivePortalMode(selectedPortal) === 'quicklink'
+                  ? t('features.portals.ui.mode_quicklink')
+                  : t('features.portals.ui.mode_portal'),
+            },
             {
               label: t('common.name'),
               value: selectedPortal.name,

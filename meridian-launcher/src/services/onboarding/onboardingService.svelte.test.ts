@@ -42,23 +42,34 @@ describe('onboardingService', () => {
       .mockResolvedValueOnce(initialState)
       .mockResolvedValueOnce({
         ...initialState,
-        current: 'grantAccessibility',
+        current: 'hotkey',
         position: 2,
       });
     await onboardingService.load();
     await onboardingService.advance();
     expect(invoke).toHaveBeenCalledWith('advance_onboarding_step', undefined);
-    expect(onboardingService.state?.current).toBe('grantAccessibility');
+    expect(onboardingService.state?.current).toBe('hotkey');
   });
 
   it('goes back and stores returned state', async () => {
     vi.mocked(invoke)
-      .mockResolvedValueOnce({ ...initialState, current: 'pickHotkey', position: 3 })
-      .mockResolvedValueOnce({ ...initialState, current: 'grantAccessibility', position: 2 });
+      .mockResolvedValueOnce({ ...initialState, current: 'interactivePreview', position: 3 })
+      .mockResolvedValueOnce({ ...initialState, current: 'hotkey', position: 2 });
     await onboardingService.load();
     await onboardingService.goBack();
     expect(invoke).toHaveBeenCalledWith('go_back_onboarding_step', undefined);
-    expect(onboardingService.state?.current).toBe('grantAccessibility');
+    expect(onboardingService.state?.current).toBe('hotkey');
+  });
+
+  it('jumps directly to a target step via goToStep', async () => {
+    vi.mocked(invoke).mockResolvedValueOnce({
+      ...initialState,
+      current: 'permissions',
+      position: 4,
+    });
+    await onboardingService.goToStep('permissions');
+    expect(invoke).toHaveBeenCalledWith('go_to_onboarding_step', { step: 'permissions' });
+    expect(onboardingService.state?.current).toBe('permissions');
   });
 
   it('completes calls Rust', async () => {

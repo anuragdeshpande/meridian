@@ -1,208 +1,151 @@
 <script lang="ts">
-  import { emit } from '@tauri-apps/api/event';
-  import { Card, Button, AppearanceThemeSelector, WindowModeSelector } from '../../../components';
-  import { advanceStep } from '../stepLogic';
-  import { settingsService } from '../../../services/settings/settingsService.svelte';
+  import { Icon } from '../../../components';
   import { onboardingNav } from '../onboardingNav.svelte';
+  import { advanceStep } from '../stepLogic';
   import { t } from '../../../services/i18n';
 
   $effect(() => {
     onboardingNav.set({
       showBack: false,
-      primaryLabel: t('onboarding.start_tour'),
+      showSkip: false,
+      primaryLabel: t('onboarding.get_started'),
       onPrimary: advanceStep,
     });
   });
 
-  const currentTheme = $derived(settingsService.currentSettings.appearance.theme);
-  const currentLaunchView = $derived(settingsService.currentSettings.appearance.launchView);
-
-  async function pickTheme(theme: 'light' | 'dark' | 'system') {
-    await settingsService.updateSettings('appearance', { theme });
-  }
-
-  async function pickLaunchView(launchView: 'default' | 'compact') {
-    await settingsService.updateSettings('appearance', { launchView });
-    await emit('meridian:launch-view-changed', { launchView });
-  }
-
-  // Onboarding is a separate webview from the main launcher, same as
-  // Settings — deep-link into the Tier 1 view via the generic
-  // meridian:run-command signal appInitializer.ts listens for.
-  async function openRaycastImport() {
-    await emit('meridian:run-command', { commandId: 'cmd_raycast-import_import-raycast' });
-  }
+  const chips = [
+    { icon: 'search', labelKey: 'onboarding.chip_apps' },
+    { icon: 'link', labelKey: 'onboarding.chip_portals' },
+    { icon: 'sparkles', labelKey: 'onboarding.chip_ai' },
+  ] as const;
 </script>
 
-<Card>
-  <div class="welcome">
-    <p class="welcome__kicker">{t('onboarding.welcome_title')}</p>
-    <h1 class="welcome__title">
-      {t('onboarding.welcome_headline_pre')}
-      <span class="onb-hl">{t('onboarding.welcome_headline_hl')}</span>
-    </h1>
-    <p class="welcome__lede">
-      {t('onboarding.welcome_desc')}
-    </p>
-
-    <div class="welcome__highlights">
-      <span class="welcome__tag">
-        ⚡️ {t('onboarding.welcome_highlight_zero_key_ai')}
-        <span class="welcome__tag-pill">{t('common.experimental')}</span>
-      </span>
-      <span class="welcome__tag">🌐 {t('onboarding.welcome_highlight_web_search')}</span>
-      <span class="welcome__tag">👁️ {t('onboarding.welcome_highlight_quick_look')}</span>
-      <span class="welcome__tag">📦 {t('onboarding.welcome_highlight_raycast')}</span>
-    </div>
-
-    <div class="welcome__migration-card">
-      <div class="welcome__migration-content">
-        <div class="welcome__migration-header">
-          <span class="welcome__migration-badge">Raycast</span>
-          <span class="welcome__migration-title">{t('onboarding.tour_raycast')}</span>
-        </div>
-        <span class="welcome__migration-hint">{t('onboarding.tour_raycast_desc')}</span>
-      </div>
-      <Button class="btn-secondary" onclick={openRaycastImport}
-        >{t('settings.backup.import_raycast_button')}</Button
-      >
-    </div>
-    <div class="welcome__row">
-      <div class="welcome__row-label">
-        <span class="welcome__row-title">{t('onboarding.tour_appearance')}</span>
-        <span class="welcome__row-hint">{t('onboarding.tour_appearance_desc')}</span>
-      </div>
-      <AppearanceThemeSelector value={currentTheme} onchange={pickTheme} />
-    </div>
-    <div class="welcome__row">
-      <div class="welcome__row-label">
-        <span class="welcome__row-title">{t('onboarding.tour_window_mode')}</span>
-        <span class="welcome__row-hint">{t('onboarding.tour_window_mode_desc')}</span>
-      </div>
-      <WindowModeSelector value={currentLaunchView} onchange={pickLaunchView} />
-    </div>
+<div class="welcome-step">
+  <div class="welcome-crest" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" class="welcome-crest__svg">
+      <rect
+        x="4"
+        y="4"
+        width="56"
+        height="56"
+        rx="16"
+        stroke="currentColor"
+        stroke-opacity="0.24"
+        stroke-width="1.5"
+      />
+      <circle cx="32" cy="32" r="15" stroke="currentColor" stroke-width="2" />
+      <path
+        d="M32 13v38M13 32h38"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-opacity="0.45"
+      />
+      <path d="M32 19l5.5 13L32 45l-5.5-13L32 19z" fill="currentColor" />
+    </svg>
   </div>
-</Card>
+
+  <span class="welcome-badge">{t('onboarding.welcome_badge')}</span>
+
+  <h1 class="welcome-title">{t('onboarding.welcome_subtitle')}</h1>
+  <p class="welcome-desc">{t('onboarding.welcome_card_desc')}</p>
+
+  <div class="welcome-chips">
+    {#each chips as chip}
+      <div class="welcome-chip">
+        <span class="welcome-chip__icon">
+          <Icon name={chip.icon} size={14} />
+        </span>
+        <span>{t(chip.labelKey)}</span>
+      </div>
+    {/each}
+  </div>
+</div>
 
 <style>
-  .welcome {
+  .welcome-step {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    align-items: center;
+    text-align: center;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
   }
-  .welcome__kicker {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--meridian-brand);
-  }
-  .welcome__title {
-    margin: 0;
-    font-size: var(--font-size-display);
-    font-weight: 600;
-    letter-spacing: -0.5px;
-    color: var(--text-primary);
-  }
-  .welcome__lede {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--font-size-xl);
-    line-height: 1.6;
-  }
-  .welcome__highlights {
+
+  .welcome-crest {
+    width: var(--size-3xl);
+    height: var(--size-3xl);
+    border-radius: var(--onboarding-radius-row);
+    background: var(--onboarding-glass-bg);
+    border: 1px solid var(--onboarding-glass-border);
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: var(--space-1) 0 var(--space-2);
+    align-items: center;
+    justify-content: center;
+    color: var(--onboarding-text-primary);
+    box-shadow: 0 12px 32px var(--meridian-brand-muted);
+    margin-bottom: var(--space-2);
   }
-  .welcome__tag {
+
+  .welcome-crest__svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .welcome-badge {
     display: inline-flex;
     align-items: center;
     padding: var(--space-1) var(--space-3);
-    background: var(--bg-tertiary);
-    border: 1px solid var(--separator);
     border-radius: var(--radius-full);
+    background: var(--meridian-brand-subtle);
+    border: 1px solid var(--meridian-brand-muted);
+    color: var(--meridian-brand);
     font-size: var(--font-size-xs);
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-  .welcome__tag-pill {
-    margin-left: var(--space-2);
-    padding: var(--space-0-5) var(--space-2);
-    background: color-mix(in srgb, var(--accent-warning) 14%, transparent);
-    color: var(--accent-warning);
-    border-radius: var(--radius-xs);
-    font-size: var(--font-size-2xs);
     font-weight: 600;
+    letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
   }
-  .welcome__migration-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    background: var(--bg-secondary);
-    border: 1px solid var(--separator);
-    border-radius: var(--radius-md);
-    margin: var(--space-2) 0;
+
+  .welcome-title {
+    margin: 0;
+    font-size: var(--font-size-3xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    color: var(--onboarding-text-primary);
+    max-width: 480px;
+    line-height: 1.25;
   }
-  .welcome__migration-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-0-5);
+
+  .welcome-desc {
+    margin: 0;
+    font-size: var(--font-size-base);
+    color: var(--onboarding-text-secondary);
+    max-width: 440px;
+    line-height: 1.55;
   }
-  .welcome__migration-header {
+
+  .welcome-chips {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  .welcome-chip {
+    display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-  }
-  .welcome__migration-badge {
-    padding: var(--space-0-5) var(--space-2);
-    background: var(--bg-tertiary);
-    border: 1px solid var(--separator);
-    border-radius: var(--radius-xs);
-    font-size: var(--font-size-2xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--meridian-brand);
-  }
-  .welcome__migration-title {
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    color: var(--text-primary);
-  }
-  .welcome__migration-hint {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--onboarding-glass-bg);
+    border: 1px solid var(--onboarding-glass-border);
+    color: var(--onboarding-text-primary);
     font-size: var(--font-size-sm);
-    color: var(--text-secondary);
+    font-weight: 500;
   }
-  .welcome__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--separator);
-  }
-  .welcome__row:last-of-type {
-    border-bottom: none;
-  }
-  .welcome__row-label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-0-5);
-  }
-  .welcome__row-title {
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    color: var(--text-primary);
-  }
-  .welcome__row-hint {
-    font-size: var(--font-size-md);
-    color: var(--text-secondary);
+
+  .welcome-chip__icon {
+    color: var(--meridian-brand);
+    display: inline-flex;
   }
 </style>

@@ -8,11 +8,9 @@ use tauri::{AppHandle, Manager};
 
 pub const WINDOW_LABEL: &str = "onboarding";
 const WINDOW_URL: &str = "/onboarding";
-// Roomier than the launcher panel: the guided tour is a two-column stage —
-// instruction/setup content on one side, a vibrant tilted feature image on the
-// other — so it needs space to breathe.
-const WINDOW_WIDTH: f64 = 1000.0;
-const WINDOW_HEIGHT: f64 = 700.0;
+// Archipelago Liquid Glass onboarding kit dimensions (760x640 obsidian card)
+const WINDOW_WIDTH: f64 = 760.0;
+const WINDOW_HEIGHT: f64 = 640.0;
 // Watchdog for the macOS flash-free reveal. Generous compared to the HUD's
 // 250ms: this window is created cold (webview process spawn + first commit),
 // not merely repainted.

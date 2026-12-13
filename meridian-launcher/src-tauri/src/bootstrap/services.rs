@@ -507,7 +507,11 @@ pub fn init_daemons(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
             std::thread::sleep(std::time::Duration::from_millis(1500));
 
             let cfg = file_index_state.config();
-            if !cfg.enabled {
+            if !cfg.enabled
+                || !crate::onboarding::persistence::read_onboarding_completed(
+                    &app_handle_for_file_index,
+                )
+            {
                 return;
             }
             let snapshot_path = app_handle_for_file_index
@@ -657,14 +661,9 @@ pub fn init_daemons(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
             app_data_dir.join(ENCRYPTED_TOKENS_FILENAME),
             keystore,
         ));
-        let token_store = Arc::new(KeyringTokenStore::with_backend(encrypted_backend.clone()));
+        let token_store = Arc::new(KeyringTokenStore::with_backend(encrypted_backend));
         let token_store_clone = token_store.clone();
         std::thread::spawn(move || {
-            #[cfg(not(debug_assertions))]
-            {
-                let legacy = crate::browser::bridge::token_store::KeyringBackend;
-                encrypted_backend.migrate_from_legacy(&legacy);
-            }
             token_store_clone.load_paired_from_backend();
         });
 

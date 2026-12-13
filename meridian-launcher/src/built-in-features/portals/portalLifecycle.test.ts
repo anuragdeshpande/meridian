@@ -31,6 +31,10 @@ vi.mock('../../lib/placeholders/placeholderResolver', async (importOriginal) => 
   };
 });
 vi.mock('./portalStore.svelte', () => ({
+  effectivePortalMode: (portal: { mode?: string; url: string }) => {
+    if (portal.mode === 'quicklink' || portal.mode === 'portal') return portal.mode;
+    return /\{(?:query|argument)(?:\s|=|\||\}|$)/i.test(portal.url) ? 'portal' : 'quicklink';
+  },
   portalStore: {
     portals: [],
     getAll: vi.fn(() => []),
@@ -101,6 +105,30 @@ describe('syncAllPortalsToIndex', () => {
             required: true,
           }),
         ],
+      }),
+    ]);
+  });
+
+  it('registers mode=quicklink entries as Quicklink with no inline arguments even if URL has {query}', async () => {
+    vi.mocked(portalStore.getAll).mockReturnValue([
+      {
+        id: 'q1',
+        name: 'Imported GitHub',
+        url: 'https://github.com/search?q={query}',
+        icon: '🔗',
+        mode: 'quicklink',
+        createdAt: 1,
+      },
+    ]);
+
+    await syncAllPortalsToIndex();
+
+    expect(mockReplaceDynamicCommandsBuiltin).toHaveBeenCalledWith('portals', [
+      expect.objectContaining({
+        id: 'q1',
+        name: 'Imported GitHub',
+        typeLabel: 'Quicklink',
+        arguments: [],
       }),
     ]);
   });

@@ -68,6 +68,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     searchSystemPreferences: true,
     fuzzySearch: true,
     enableExtensionSearch: false,
+    enableScopedSearch: true,
     additionalScanPaths: [],
     applicationEnabled: {},
   },
@@ -684,6 +685,30 @@ export class SettingsHandler {
         this.saveMessage = '';
         this.saveError = false;
       }, 5000);
+    }
+  }
+
+  async handleScopedSearchToggle() {
+    try {
+      const current = this.settings.search.enableScopedSearch ?? true;
+      const success = await settingsService.updateSettings('search', {
+        enableScopedSearch: !current,
+      });
+      if (success) {
+        this.saveMessage = t('settings.advanced.scoped_search_updated');
+        this.saveError = false;
+      } else {
+        throw new Error('Failed to update scoped search setting');
+      }
+    } catch (error) {
+      logService.error(`Failed to update scoped search setting: ${error}`);
+      this.saveError = true;
+      this.saveMessage = t('settings.advanced.search_setting_failed');
+    } finally {
+      setTimeout(() => {
+        this.saveMessage = '';
+        this.saveError = false;
+      }, 3000);
     }
   }
 

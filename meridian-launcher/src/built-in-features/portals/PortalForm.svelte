@@ -11,7 +11,12 @@
     SearchableSelect,
     type SelectOption,
   } from '../../components';
-  import { portalStore, type Portal } from './portalStore.svelte';
+  import {
+    effectivePortalMode,
+    portalStore,
+    type Portal,
+    type PortalMode,
+  } from './portalStore.svelte';
   import { portalsUiState } from './index.svelte';
   import { syncAllPortalsToIndex } from './portalLifecycle';
   import { tokenizePortalLink } from './portalPlaceholders';
@@ -59,6 +64,7 @@
   let icon = $state('icon:link');
   let openWith = $state('');
   let tagsText = $state('');
+  let mode = $state<PortalMode>('quicklink');
   let iconTouched = $state(false);
   let iconMenuOpen = $state(false);
 
@@ -89,8 +95,13 @@
     icon = resolvedPortal.icon ?? 'icon:link';
     openWith = resolvedPortal.openWith ?? '';
     tagsText = (resolvedPortal.tags ?? []).join(', ');
+    mode = resolvedIsEditing
+      ? effectivePortalMode({ mode: resolvedPortal.mode, url: resolvedPortal.url ?? '' })
+      : (resolvedPortal.mode ?? 'quicklink');
     iconTouched = resolvedIsEditing && Boolean(resolvedPortal.icon);
   });
+
+  const hasQueryToken = $derived(/\{(?:query|argument)(?:\s|=|\||\}|$)/i.test(url));
 
   const highlightedSegments = $derived(tokenizePortalLink(url));
 
@@ -217,6 +228,7 @@
       name: name.trim(),
       url: url.trim(),
       icon: icon.trim() || 'icon:link',
+      mode,
       openWith: openWith.trim() || undefined,
       tags: tags.length > 0 ? tags : undefined,
       pinned: resolvedPortal.pinned,
@@ -302,6 +314,22 @@
     url = urlTextareaEl.value;
   }
 
+  function insertQueryTemplate() {
+    if (hasQueryToken) return;
+    const trimmed = url.trim();
+    if (!trimmed) {
+      url = 'https://www.google.com/search?q={query}';
+      return;
+    }
+    const separator = trimmed.includes('?')
+      ? trimmed.endsWith('?') || trimmed.endsWith('&')
+        ? ''
+        : '&q='
+      : '?q=';
+    url = `${trimmed}${separator}{query}`;
+    urlTextareaEl?.focus();
+  }
+
   function closePicker() {
     pickerOpen = false;
     triggerCursorPos = -1;
@@ -364,6 +392,43 @@
       </button>
     </div>
   {/snippet}
+
+  <FormField label={t('features.portals.ui.mode_label')} id="portal-mode">
+    <div class="mode-group" role="radiogroup" aria-label={t('features.portals.ui.mode_label')}>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={mode === 'quicklink'}
+        class="mode-pill"
+        class:mode-pill--active={mode === 'quicklink'}
+        onclick={() => (mode = 'quicklink')}
+      >
+        <Icon name="link" size={13} />
+        <span>{t('features.portals.ui.mode_quicklink')}</span>
+      </button>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={mode === 'portal'}
+        class="mode-pill"
+        class:mode-pill--active={mode === 'portal'}
+        onclick={() => (mode = 'portal')}
+      >
+        <Icon name="search" size={13} />
+        <span>{t('features.portals.ui.mode_portal')}</span>
+      </button>
+    </div>
+    <p class="mode-help text-caption">
+      {mode === 'portal'
+        ? t('features.portals.ui.mode_portal_desc')
+        : t('features.portals.ui.mode_quicklink_desc')}
+      {#if mode === 'portal' && !hasQueryToken}
+        <button type="button" class="inline-link" onclick={insertQueryTemplate}>
+          {t('features.portals.ui.insert_query_cta')}
+        </button>
+      {/if}
+    </p>
+  </FormField>
 
   <div class="link-field-wrap">
     <FormField label={t('features.portals.ui.link')} id="portal-url">
@@ -756,5 +821,42 @@
     height: var(--size-lg);
     padding: 0 var(--space-2);
     font-size: var(--font-size-xs);
+  }
+  .mode-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+  }
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--size-lg);
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    cursor: default;
+    transition: var(--transition-smooth);
+  }
+  .mode-pill--active {
+    background: var(--bg-popup);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+  .mode-help {
+    margin: var(--space-2) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    line-height: 1.4;
   }
 </style>

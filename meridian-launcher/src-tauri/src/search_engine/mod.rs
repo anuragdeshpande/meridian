@@ -604,171 +604,38 @@ impl SearchState {
     }
 
     pub fn search(&self, query: &str) -> Result<Vec<SearchResult>, SearchError> {
+        self.search_with_scoped(query, true)
+    }
+
+    pub fn search_with_scoped(
+        &self,
+        query: &str,
+        scoped_search_enabled: bool,
+    ) -> Result<Vec<SearchResult>, SearchError> {
         let trimmed = query.trim();
         let guard = self.items.read().map_err(|_| SearchError::LockError)?;
         let favorites = self.favorites.read().map_err(|_| SearchError::LockError)?;
         let limit = 20;
         let mut results: Vec<SearchResult> = Vec::new();
 
-        if let Some(stripped) = trimmed.strip_prefix('@') {
-            let raw_scope = stripped.trim_start();
-            if raw_scope.is_empty() {
-                let mut sorted: Vec<&SearchableItem> = guard
-                    .iter()
-                    .filter(|item| matches!(item, SearchableItem::Command(_)))
-                    .collect();
-                sorted.sort_unstable_by(|a, b| {
-                    let score_a = frecency_score(a.usage_count(), a.last_used_at());
-                    let score_b = frecency_score(b.usage_count(), b.last_used_at());
-                    score_b
-                        .partial_cmp(&score_a)
-                        .unwrap_or(std::cmp::Ordering::Equal)
-                        .then_with(|| a.get_name().cmp(b.get_name()))
-                });
-
-                for item in sorted.into_iter().take(limit) {
-                    results.push(SearchResult {
-                        object_id: item.id().to_string(),
-                        name: item.get_name().to_string(),
-                        result_type: item.get_type_str().to_string(),
-                        score: frecency_score(item.usage_count(), item.last_used_at()),
-                        path: None,
-                        icon: item.resolved_icon(),
-                        extension_id: match item {
-                            SearchableItem::Application(_) => None,
-                            SearchableItem::Command(cmd) => Some(cmd.extension.clone()),
-                        },
-                        description: description_for(item),
-                        type_label: type_label_for(item),
-                        has_arguments: has_arguments_for(item),
-                        favorite: favorites.contains(item.id()),
-                        style: None,
-                        alias: None,
-                        tier: ranker::Tier::ExactTitle as u8,
-                        is_running: false,
-                        bundle_id: None,
+        if scoped_search_enabled {
+            if let Some(stripped) = trimmed.strip_prefix('@') {
+                let raw_scope = stripped.trim_start();
+                if raw_scope.is_empty() {
+                    let mut sorted: Vec<&SearchableItem> = guard
+                        .iter()
+                        .filter(|item| matches!(item, SearchableItem::Command(_)))
+                        .collect();
+                    sorted.sort_unstable_by(|a, b| {
+                        let score_a = frecency_score(a.usage_count(), a.last_used_at());
+                        let score_b = frecency_score(b.usage_count(), b.last_used_at());
+                        score_b
+                            .partial_cmp(&score_a)
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                            .then_with(|| a.get_name().cmp(b.get_name()))
                     });
-                }
-                return Ok(results);
-            }
 
-            let names = self
-                .extension_names
-                .read()
-                .map_err(|_| SearchError::LockError)?;
-
-            let ext_matches = |cmd: &Command, token: &str| command_in_scope(cmd, token, &names);
-
-            // The scope may be several words ("@color picker pick"): take the
-            // longest leading run of words that names an extension, and treat
-            // the rest as the subquery.
-            let (first_word, subquery) = resolve_scope(raw_scope, |token| {
-                guard.iter().any(|item| match item {
-                    SearchableItem::Command(cmd) => ext_matches(cmd, token),
-                    SearchableItem::Application(_) => false,
-                })
-            });
-            let subquery = subquery.as_str();
-            let exact = extension_name::exact_scope_ids(&first_word, &names);
-            let in_scope = |cmd: &Command| match &exact {
-                Some(ids) => ids.contains(cmd.extension.as_str()),
-                None => ext_matches(cmd, &first_word),
-            };
-
-            let has_extension_match = !first_word.is_empty()
-                && guard.iter().any(|item| match item {
-                    SearchableItem::Command(cmd) => in_scope(cmd),
-                    SearchableItem::Application(_) => false,
-                });
-
-            let matcher = meridian_search::fuzzy_matcher();
-
-            if has_extension_match && !subquery.is_empty() {
-                let matching_items: Vec<&SearchableItem> = guard
-                    .iter()
-                    .filter(|item| match item {
-                        SearchableItem::Command(cmd) => in_scope(cmd),
-                        SearchableItem::Application(_) => false,
-                    })
-                    .collect();
-
-                let mut scored: Vec<(i64, f32, &SearchableItem)> = matching_items
-                    .iter()
-                    .filter_map(|item| {
-                        item.search_names()
-                            .iter()
-                            .filter_map(|name| matcher.fuzzy_match(name, subquery))
-                            .max()
-                            .map(|score| {
-                                (
-                                    score,
-                                    frecency_score(item.usage_count(), item.last_used_at()),
-                                    *item,
-                                )
-                            })
-                    })
-                    .collect();
-
-                scored.sort_unstable_by(|a, b| {
-                    b.0.cmp(&a.0)
-                        .then_with(|| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal))
-                });
-
-                let mut seen = HashSet::new();
-                for (score, _, item) in scored.into_iter().take(limit) {
-                    if seen.insert(item.id().to_string()) {
-                        results.push(SearchResult {
-                            object_id: item.id().to_string(),
-                            name: item.get_name().to_string(),
-                            result_type: item.get_type_str().to_string(),
-                            score: score as f32,
-                            path: None,
-                            icon: item.resolved_icon(),
-                            extension_id: match item {
-                                SearchableItem::Application(_) => None,
-                                SearchableItem::Command(cmd) => Some(cmd.extension.clone()),
-                            },
-                            description: description_for(item),
-                            type_label: type_label_for(item),
-                            has_arguments: has_arguments_for(item),
-                            favorite: favorites.contains(item.id()),
-                            style: None,
-                            alias: None,
-                            tier: ranker::Tier::ExactTitle as u8,
-                            is_running: false,
-                            bundle_id: None,
-                        });
-                    }
-                }
-            } else if has_extension_match && subquery.is_empty() {
-                let mut matching_items: Vec<&SearchableItem> = guard
-                    .iter()
-                    .filter(|item| match item {
-                        // A command named like a loose scope joins it; under an
-                        // exact name, only that extension's commands do.
-                        SearchableItem::Command(cmd) => {
-                            in_scope(cmd)
-                                || (exact.is_none()
-                                    && item.search_names().iter().any(|name| {
-                                        matcher.fuzzy_match(name, &first_word).is_some()
-                                    }))
-                        }
-                        SearchableItem::Application(_) => false,
-                    })
-                    .collect();
-
-                matching_items.sort_unstable_by(|a, b| {
-                    let score_a = frecency_score(a.usage_count(), a.last_used_at());
-                    let score_b = frecency_score(b.usage_count(), b.last_used_at());
-                    score_b
-                        .partial_cmp(&score_a)
-                        .unwrap_or(std::cmp::Ordering::Equal)
-                        .then_with(|| a.get_name().cmp(b.get_name()))
-                });
-
-                let mut seen = HashSet::new();
-                for item in matching_items.into_iter().take(limit) {
-                    if seen.insert(item.id().to_string()) {
+                    for item in sorted.into_iter().take(limit) {
                         results.push(SearchResult {
                             object_id: item.id().to_string(),
                             name: item.get_name().to_string(),
@@ -791,77 +658,222 @@ impl SearchState {
                             bundle_id: None,
                         });
                     }
+                    return Ok(results);
                 }
-            } else {
-                // Direct command query: @caff, @sleep, @empty trash, etc.
-                let mut scored: Vec<(i64, f32, &SearchableItem)> = guard
-                    .iter()
-                    .filter(|item| matches!(item, SearchableItem::Command(_)))
-                    .filter_map(|item| {
-                        let best_fuzzy = item
-                            .search_names()
-                            .iter()
-                            .filter_map(|name| matcher.fuzzy_match(name, raw_scope))
-                            .max();
-                        let ext_match = match item {
-                            SearchableItem::Command(cmd) => {
-                                if ext_matches(cmd, raw_scope) {
-                                    Some(50)
-                                } else {
-                                    None
-                                }
-                            }
-                            _ => None,
-                        };
-                        let score = match (best_fuzzy, ext_match) {
-                            (Some(f), Some(e)) => Some(std::cmp::max(f, e)),
-                            (Some(f), None) => Some(f),
-                            (None, Some(e)) => Some(e),
-                            (None, None) => None,
-                        };
-                        score.map(|s| {
-                            (
-                                s,
-                                frecency_score(item.usage_count(), item.last_used_at()),
-                                item,
-                            )
-                        })
+
+                let names = self
+                    .extension_names
+                    .read()
+                    .map_err(|_| SearchError::LockError)?;
+
+                let ext_matches = |cmd: &Command, token: &str| command_in_scope(cmd, token, &names);
+
+                // The scope may be several words ("@color picker pick"): take the
+                // longest leading run of words that names an extension, and treat
+                // the rest as the subquery.
+                let (first_word, subquery) = resolve_scope(raw_scope, |token| {
+                    guard.iter().any(|item| match item {
+                        SearchableItem::Command(cmd) => ext_matches(cmd, token),
+                        SearchableItem::Application(_) => false,
                     })
-                    .collect();
-
-                scored.sort_unstable_by(|a, b| {
-                    b.0.cmp(&a.0)
-                        .then_with(|| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal))
                 });
+                let subquery = subquery.as_str();
+                let exact = extension_name::exact_scope_ids(&first_word, &names);
+                let in_scope = |cmd: &Command| match &exact {
+                    Some(ids) => ids.contains(cmd.extension.as_str()),
+                    None => ext_matches(cmd, &first_word),
+                };
 
-                let mut seen = HashSet::new();
-                for (score, _, item) in scored.into_iter().take(limit) {
-                    if seen.insert(item.id().to_string()) {
-                        results.push(SearchResult {
-                            object_id: item.id().to_string(),
-                            name: item.get_name().to_string(),
-                            result_type: item.get_type_str().to_string(),
-                            score: score as f32,
-                            path: None,
-                            icon: item.resolved_icon(),
-                            extension_id: match item {
-                                SearchableItem::Application(_) => None,
-                                SearchableItem::Command(cmd) => Some(cmd.extension.clone()),
-                            },
-                            description: description_for(item),
-                            type_label: type_label_for(item),
-                            has_arguments: has_arguments_for(item),
-                            favorite: favorites.contains(item.id()),
-                            style: None,
-                            alias: None,
-                            tier: ranker::Tier::ExactTitle as u8,
-                            is_running: false,
-                            bundle_id: None,
-                        });
+                let has_extension_match = !first_word.is_empty()
+                    && guard.iter().any(|item| match item {
+                        SearchableItem::Command(cmd) => in_scope(cmd),
+                        SearchableItem::Application(_) => false,
+                    });
+
+                let matcher = meridian_search::fuzzy_matcher();
+
+                if has_extension_match && !subquery.is_empty() {
+                    let matching_items: Vec<&SearchableItem> = guard
+                        .iter()
+                        .filter(|item| match item {
+                            SearchableItem::Command(cmd) => in_scope(cmd),
+                            SearchableItem::Application(_) => false,
+                        })
+                        .collect();
+
+                    let mut scored: Vec<(i64, f32, &SearchableItem)> = matching_items
+                        .iter()
+                        .filter_map(|item| {
+                            item.search_names()
+                                .iter()
+                                .filter_map(|name| matcher.fuzzy_match(name, subquery))
+                                .max()
+                                .map(|score| {
+                                    (
+                                        score,
+                                        frecency_score(item.usage_count(), item.last_used_at()),
+                                        *item,
+                                    )
+                                })
+                        })
+                        .collect();
+
+                    scored.sort_unstable_by(|a, b| {
+                        b.0.cmp(&a.0).then_with(|| {
+                            b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal)
+                        })
+                    });
+
+                    let mut seen = HashSet::new();
+                    for (score, _, item) in scored.into_iter().take(limit) {
+                        if seen.insert(item.id().to_string()) {
+                            results.push(SearchResult {
+                                object_id: item.id().to_string(),
+                                name: item.get_name().to_string(),
+                                result_type: item.get_type_str().to_string(),
+                                score: score as f32,
+                                path: None,
+                                icon: item.resolved_icon(),
+                                extension_id: match item {
+                                    SearchableItem::Application(_) => None,
+                                    SearchableItem::Command(cmd) => Some(cmd.extension.clone()),
+                                },
+                                description: description_for(item),
+                                type_label: type_label_for(item),
+                                has_arguments: has_arguments_for(item),
+                                favorite: favorites.contains(item.id()),
+                                style: None,
+                                alias: None,
+                                tier: ranker::Tier::ExactTitle as u8,
+                                is_running: false,
+                                bundle_id: None,
+                            });
+                        }
+                    }
+                } else if has_extension_match && subquery.is_empty() {
+                    let mut matching_items: Vec<&SearchableItem> = guard
+                        .iter()
+                        .filter(|item| match item {
+                            // A command named like a loose scope joins it; under an
+                            // exact name, only that extension's commands do.
+                            SearchableItem::Command(cmd) => {
+                                in_scope(cmd)
+                                    || (exact.is_none()
+                                        && item.search_names().iter().any(|name| {
+                                            matcher.fuzzy_match(name, &first_word).is_some()
+                                        }))
+                            }
+                            SearchableItem::Application(_) => false,
+                        })
+                        .collect();
+
+                    matching_items.sort_unstable_by(|a, b| {
+                        let score_a = frecency_score(a.usage_count(), a.last_used_at());
+                        let score_b = frecency_score(b.usage_count(), b.last_used_at());
+                        score_b
+                            .partial_cmp(&score_a)
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                            .then_with(|| a.get_name().cmp(b.get_name()))
+                    });
+
+                    let mut seen = HashSet::new();
+                    for item in matching_items.into_iter().take(limit) {
+                        if seen.insert(item.id().to_string()) {
+                            results.push(SearchResult {
+                                object_id: item.id().to_string(),
+                                name: item.get_name().to_string(),
+                                result_type: item.get_type_str().to_string(),
+                                score: frecency_score(item.usage_count(), item.last_used_at()),
+                                path: None,
+                                icon: item.resolved_icon(),
+                                extension_id: match item {
+                                    SearchableItem::Application(_) => None,
+                                    SearchableItem::Command(cmd) => Some(cmd.extension.clone()),
+                                },
+                                description: description_for(item),
+                                type_label: type_label_for(item),
+                                has_arguments: has_arguments_for(item),
+                                favorite: favorites.contains(item.id()),
+                                style: None,
+                                alias: None,
+                                tier: ranker::Tier::ExactTitle as u8,
+                                is_running: false,
+                                bundle_id: None,
+                            });
+                        }
+                    }
+                } else {
+                    // Direct command query: @caff, @sleep, @empty trash, etc.
+                    let mut scored: Vec<(i64, f32, &SearchableItem)> = guard
+                        .iter()
+                        .filter(|item| matches!(item, SearchableItem::Command(_)))
+                        .filter_map(|item| {
+                            let best_fuzzy = item
+                                .search_names()
+                                .iter()
+                                .filter_map(|name| matcher.fuzzy_match(name, raw_scope))
+                                .max();
+                            let ext_match = match item {
+                                SearchableItem::Command(cmd) => {
+                                    if ext_matches(cmd, raw_scope) {
+                                        Some(50)
+                                    } else {
+                                        None
+                                    }
+                                }
+                                _ => None,
+                            };
+                            let score = match (best_fuzzy, ext_match) {
+                                (Some(f), Some(e)) => Some(std::cmp::max(f, e)),
+                                (Some(f), None) => Some(f),
+                                (None, Some(e)) => Some(e),
+                                (None, None) => None,
+                            };
+                            score.map(|s| {
+                                (
+                                    s,
+                                    frecency_score(item.usage_count(), item.last_used_at()),
+                                    item,
+                                )
+                            })
+                        })
+                        .collect();
+
+                    scored.sort_unstable_by(|a, b| {
+                        b.0.cmp(&a.0).then_with(|| {
+                            b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal)
+                        })
+                    });
+
+                    let mut seen = HashSet::new();
+                    for (score, _, item) in scored.into_iter().take(limit) {
+                        if seen.insert(item.id().to_string()) {
+                            results.push(SearchResult {
+                                object_id: item.id().to_string(),
+                                name: item.get_name().to_string(),
+                                result_type: item.get_type_str().to_string(),
+                                score: score as f32,
+                                path: None,
+                                icon: item.resolved_icon(),
+                                extension_id: match item {
+                                    SearchableItem::Application(_) => None,
+                                    SearchableItem::Command(cmd) => Some(cmd.extension.clone()),
+                                },
+                                description: description_for(item),
+                                type_label: type_label_for(item),
+                                has_arguments: has_arguments_for(item),
+                                favorite: favorites.contains(item.id()),
+                                style: None,
+                                alias: None,
+                                tier: ranker::Tier::ExactTitle as u8,
+                                is_running: false,
+                                bundle_id: None,
+                            });
+                        }
                     }
                 }
+                return Ok(results);
             }
-            return Ok(results);
         }
 
         if trimmed.is_empty() {
@@ -1309,6 +1321,25 @@ impl SearchState {
         disabled_object_ids: &[String],
         disabled_extension_ids: &[String],
     ) -> Result<Vec<models::SearchResult>, SearchError> {
+        self.merged_search_filtered_scoped(
+            query,
+            external_results,
+            min_results,
+            disabled_object_ids,
+            disabled_extension_ids,
+            true,
+        )
+    }
+
+    pub fn merged_search_filtered_scoped(
+        &self,
+        query: &str,
+        external_results: Vec<models::ExternalSearchResult>,
+        min_results: usize,
+        disabled_object_ids: &[String],
+        disabled_extension_ids: &[String],
+        scoped_search_enabled: bool,
+    ) -> Result<Vec<models::SearchResult>, SearchError> {
         let skim_max: f32 = 100_000.0;
         let limit: usize = 20;
         let is_disabled_app = |r: &models::SearchResult| -> bool {
@@ -1385,99 +1416,103 @@ impl SearchState {
         }
 
         // Scoped-query short-circuit (@extension): pure extension command filter
-        if let Some(stripped) = query.trim().strip_prefix('@') {
-            let raw = self.search(query)?;
-            let raw_scope = stripped.trim_start();
-            let (scope_token, _) = {
-                let guard = self.items.read().map_err(|_| SearchError::LockError)?;
-                let names = self
+        if scoped_search_enabled {
+            if let Some(stripped) = query.trim().strip_prefix('@') {
+                let raw = self.search_with_scoped(query, true)?;
+                let raw_scope = stripped.trim_start();
+                let (scope_token, _) = {
+                    let guard = self.items.read().map_err(|_| SearchError::LockError)?;
+                    let names = self
+                        .extension_names
+                        .read()
+                        .map_err(|_| SearchError::LockError)?;
+                    resolve_scope(raw_scope, |token| {
+                        guard.iter().any(|item| match item {
+                            SearchableItem::Command(cmd) => command_in_scope(cmd, token, &names),
+                            SearchableItem::Application(_) => false,
+                        })
+                    })
+                };
+                let extension_names = self
                     .extension_names
                     .read()
                     .map_err(|_| SearchError::LockError)?;
-                resolve_scope(raw_scope, |token| {
-                    guard.iter().any(|item| match item {
-                        SearchableItem::Command(cmd) => command_in_scope(cmd, token, &names),
-                        SearchableItem::Application(_) => false,
-                    })
-                })
-            };
-            let extension_names = self
-                .extension_names
-                .read()
-                .map_err(|_| SearchError::LockError)?;
-            let exact = extension_name::exact_scope_ids(&scope_token, &extension_names);
+                let exact = extension_name::exact_scope_ids(&scope_token, &extension_names);
 
-            let mut combined: Vec<models::SearchResult> = raw;
-            for ext in external_results {
-                let matches_scope = if scope_token.is_empty() {
-                    true
-                } else if let Some(ids) = &exact {
-                    ext.extension_id
-                        .as_deref()
-                        .is_some_and(|id| ids.contains(id))
-                } else {
-                    let ext_matches = ext
-                        .extension_id
-                        .as_deref()
-                        .map(|id| {
-                            id.to_lowercase().contains(&scope_token)
-                                || id
-                                    .split('.')
-                                    .next_back()
-                                    .unwrap_or("")
-                                    .to_lowercase()
-                                    .contains(&scope_token)
-                        })
-                        .unwrap_or(false);
-                    let ext_matches = ext_matches
-                        || ext
-                            .extension_id
-                            .as_ref()
-                            .and_then(|id| extension_names.get(id))
-                            .is_some_and(|name| extension_name::name_matches(name, &scope_token));
-                    let name_matches = ext.name.to_lowercase().contains(&scope_token)
-                        || ext
-                            .description
+                let mut combined: Vec<models::SearchResult> = raw;
+                for ext in external_results {
+                    let matches_scope = if scope_token.is_empty() {
+                        true
+                    } else if let Some(ids) = &exact {
+                        ext.extension_id
                             .as_deref()
-                            .map(|d| d.to_lowercase().contains(&scope_token))
+                            .is_some_and(|id| ids.contains(id))
+                    } else {
+                        let ext_matches = ext
+                            .extension_id
+                            .as_deref()
+                            .map(|id| {
+                                id.to_lowercase().contains(&scope_token)
+                                    || id
+                                        .split('.')
+                                        .next_back()
+                                        .unwrap_or("")
+                                        .to_lowercase()
+                                        .contains(&scope_token)
+                            })
                             .unwrap_or(false);
-                    ext_matches || name_matches
-                };
+                        let ext_matches = ext_matches
+                            || ext
+                                .extension_id
+                                .as_ref()
+                                .and_then(|id| extension_names.get(id))
+                                .is_some_and(|name| {
+                                    extension_name::name_matches(name, &scope_token)
+                                });
+                        let name_matches = ext.name.to_lowercase().contains(&scope_token)
+                            || ext
+                                .description
+                                .as_deref()
+                                .map(|d| d.to_lowercase().contains(&scope_token))
+                                .unwrap_or(false);
+                        ext_matches || name_matches
+                    };
 
-                if matches_scope {
-                    combined.push(models::SearchResult {
-                        object_id: ext.object_id,
-                        name: ext.name,
-                        result_type: ext.result_type,
-                        score: ext.score,
-                        path: None,
-                        icon: crate::icons::resolve_opt(
-                            ext.icon.as_deref(),
-                            ext.extension_id.as_deref(),
-                            true,
-                        ),
-                        extension_id: ext.extension_id,
-                        description: ext.description,
-                        type_label: None,
-                        has_arguments: false,
-                        favorite: false,
-                        style: ext.style,
-                        alias: None,
-                        tier: ranker::Tier::ExactTitle as u8,
-                        is_running: false,
-                        bundle_id: None,
-                    });
+                    if matches_scope {
+                        combined.push(models::SearchResult {
+                            object_id: ext.object_id,
+                            name: ext.name,
+                            result_type: ext.result_type,
+                            score: ext.score,
+                            path: None,
+                            icon: crate::icons::resolve_opt(
+                                ext.icon.as_deref(),
+                                ext.extension_id.as_deref(),
+                                true,
+                            ),
+                            extension_id: ext.extension_id,
+                            description: ext.description,
+                            type_label: None,
+                            has_arguments: false,
+                            favorite: false,
+                            style: ext.style,
+                            alias: None,
+                            tier: ranker::Tier::ExactTitle as u8,
+                            is_running: false,
+                            bundle_id: None,
+                        });
+                    }
                 }
+                combined.retain(|r| !is_disabled(r));
+                let mut seen = std::collections::HashSet::new();
+                combined.retain(|r| seen.insert(r.object_id.clone()));
+                combined.truncate(limit);
+                return Ok(combined);
             }
-            combined.retain(|r| !is_disabled(r));
-            let mut seen = std::collections::HashSet::new();
-            combined.retain(|r| seen.insert(r.object_id.clone()));
-            combined.truncate(limit);
-            return Ok(combined);
         }
 
         // Gather indexed results via skim pre-filter.
-        let raw_results = self.search(query)?;
+        let raw_results = self.search_with_scoped(query, scoped_search_enabled)?;
 
         // Extract classification inputs from the items store, then release the
         // read lock before any re-entrant call to self.search.
@@ -1791,12 +1826,35 @@ impl SearchState {
         disabled_object_ids: &[String],
         disabled_extension_ids: &[String],
     ) -> Result<models::MergedSearchResponse, SearchError> {
-        let mut results = self.merged_search_filtered(
+        self.merged_search_with_aliases_filtered_scoped(
+            query,
+            external_results,
+            min_results,
+            aliases,
+            disabled_object_ids,
+            disabled_extension_ids,
+            true,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn merged_search_with_aliases_filtered_scoped(
+        &self,
+        query: &str,
+        external_results: Vec<models::ExternalSearchResult>,
+        min_results: usize,
+        aliases: &crate::aliases::AliasState,
+        disabled_object_ids: &[String],
+        disabled_extension_ids: &[String],
+        scoped_search_enabled: bool,
+    ) -> Result<models::MergedSearchResponse, SearchError> {
+        let mut results = self.merged_search_filtered_scoped(
             query,
             external_results,
             min_results,
             disabled_object_ids,
             disabled_extension_ids,
+            scoped_search_enabled,
         )?;
 
         // Decorate every row with its alias (if any).
@@ -1873,12 +1931,14 @@ impl SearchState {
             }
         }
 
-        let scope_hint = {
+        let scope_hint = if scoped_search_enabled {
             let names = self
                 .extension_names
                 .read()
                 .map_err(|_| SearchError::LockError)?;
             extension_name::scope_hint(query, &names, disabled_extension_ids, &results)
+        } else {
+            None
         };
 
         Ok(models::MergedSearchResponse {
@@ -4240,5 +4300,48 @@ mod service_tests {
         // Never returns applications
         let app_results = state.search("@safari").unwrap();
         assert_eq!(app_results.len(), 0);
+    }
+
+    #[test]
+    fn scoped_search_disabled_bypasses_at_prefix_and_scope_hint() {
+        let state = SearchState::new_for_test();
+        state
+            .index_one(SearchableItem::Command(Command {
+                id: "cmd_system_caffeinate".to_string(),
+                name: "Caffeinate".to_string(),
+                extension: "system".to_string(),
+                trigger: "caffeinate".to_string(),
+                command_type: "command".to_string(),
+                usage_count: 0,
+                icon: None,
+                last_used_at: None,
+                subtitle: None,
+                type_label: Some("System".to_string()),
+                has_arguments: false,
+                is_dynamic: false,
+            }))
+            .unwrap();
+        state.set_extension_names([("system".to_string(), "System".to_string())].into());
+
+        let enabled = state.search_with_scoped("@caff", true).unwrap();
+        assert_eq!(enabled.len(), 1);
+        assert_eq!(enabled[0].name, "Caffeinate");
+
+        let disabled = state.search_with_scoped("@caff", false).unwrap();
+        assert!(disabled.is_empty());
+
+        let aliases = crate::aliases::AliasState::new_for_test();
+        let merged_disabled = state
+            .merged_search_with_aliases_filtered_scoped(
+                "system caff",
+                vec![],
+                5,
+                &aliases,
+                &[],
+                &[],
+                false,
+            )
+            .unwrap();
+        assert!(merged_disabled.scope_hint.is_none());
     }
 }

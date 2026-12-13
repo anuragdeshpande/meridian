@@ -4,6 +4,7 @@ vi.mock('../../services/onboarding/onboardingService.svelte', () => ({
   onboardingService: {
     advance: vi.fn(),
     goBack: vi.fn(),
+    goToStep: vi.fn(),
     complete: vi.fn(),
   },
 }));
@@ -15,6 +16,7 @@ vi.mock('../../built-in-features/store/storeFetch', () => ({
 import {
   advanceStep,
   goBackStep,
+  goToStep,
   completeStep,
   fetchTopThemes,
   fetchTopExtensions,
@@ -38,6 +40,11 @@ describe('stepLogic', () => {
   it('completeStep delegates to onboardingService.complete', async () => {
     await completeStep();
     expect(onboardingService.complete).toHaveBeenCalledOnce();
+  });
+
+  it('goToStep delegates to onboardingService.goToStep', async () => {
+    await goToStep('permissions');
+    expect(onboardingService.goToStep).toHaveBeenCalledWith('permissions');
   });
 });
 

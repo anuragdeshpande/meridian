@@ -254,7 +254,11 @@ class SearchOrchestratorClass {
       }
 
       if (token !== this.#searchToken) return;
-      this.items = insertScopeHint(combinedResults, resp.scopeHint);
+      const scopedSearchEnabled =
+        settingsService.currentSettings?.search?.enableScopedSearch ?? true;
+      this.items = scopedSearchEnabled
+        ? insertScopeHint(combinedResults, resp.scopeHint)
+        : combinedResults;
       this.lastCompletedQuery = query;
 
       // Stream remote file search providers asynchronously without blocking frame 1

@@ -129,6 +129,7 @@ describe('applyBundle', () => {
     expect(portalStore.add).toHaveBeenCalledTimes(1);
     const added = vi.mocked(portalStore.add).mock.calls[0][0];
     expect(added.name).toBe('Google');
+    expect(added.mode).toBe('quicklink');
     expect(added.id).toBeTruthy();
     expect(syncPortalToIndex).toHaveBeenCalledWith(added);
   });

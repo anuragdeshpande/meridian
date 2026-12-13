@@ -23,6 +23,7 @@ pub async fn merged_search(
     extensions: State<'_, crate::extensions::ExtensionRegistryState>,
 ) -> Result<super::models::MergedSearchResponse, SearchError> {
     let disabled = read_disabled_application_ids(&app_handle);
+    let scoped_search_enabled = read_enable_scoped_search(&app_handle);
     let disabled_extensions: Vec<String> = extensions
         .extensions
         .lock()
@@ -31,13 +32,14 @@ pub async fn merged_search(
         .filter(|(_, record)| !record.enabled)
         .map(|(id, _)| id.clone())
         .collect();
-    let mut response = state.merged_search_with_aliases_filtered(
+    let mut response = state.merged_search_with_aliases_filtered_scoped(
         &query,
         external_results,
         min_results.unwrap_or(20),
         &alias_state,
         &disabled,
         &disabled_extensions,
+        scoped_search_enabled,
     )?;
 
     // Inline file rows are the only file-search touch point on the root-search
@@ -150,6 +152,24 @@ fn read_disabled_application_ids(app: &tauri::AppHandle) -> Vec<String> {
         return Vec::new();
     };
     parse_disabled_application_ids(store.get("settings").as_ref())
+}
+
+/// Reads `settings.search.enableScopedSearch`, defaulting to `true` when absent
+/// or non-boolean so existing users retain `@` extension scoping unless disabled.
+fn parse_enable_scoped_search(settings_root: Option<&serde_json::Value>) -> bool {
+    settings_root
+        .and_then(|s| s.get("search"))
+        .and_then(|s| s.get("enableScopedSearch"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true)
+}
+
+fn read_enable_scoped_search(app: &tauri::AppHandle) -> bool {
+    use tauri_plugin_store::StoreExt;
+    let Ok(store) = app.store("settings.dat") else {
+        return true;
+    };
+    parse_enable_scoped_search(store.get("settings").as_ref())
 }
 
 /// Rank an arbitrary frontend-supplied list against a query using the shared
@@ -865,6 +885,18 @@ mod tests {
     fn parse_disabled_application_ids_empty_when_missing() {
         assert!(parse_disabled_application_ids(None).is_empty());
         assert!(parse_disabled_application_ids(Some(&serde_json::json!({}))).is_empty());
+    }
+
+    #[test]
+    fn parse_enable_scoped_search_defaults_true_and_respects_false() {
+        assert!(parse_enable_scoped_search(None));
+        assert!(parse_enable_scoped_search(Some(&serde_json::json!({}))));
+        assert!(parse_enable_scoped_search(Some(&serde_json::json!({
+            "search": { "enableScopedSearch": true }
+        }))));
+        assert!(!parse_enable_scoped_search(Some(&serde_json::json!({
+            "search": { "enableScopedSearch": false }
+        }))));
     }
 
     #[tokio::test]

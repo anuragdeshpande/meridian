@@ -102,6 +102,69 @@ pub fn write_onboarding_completed(
     Ok(())
 }
 
+pub fn parse_files_granted(settings: &Value) -> bool {
+    settings
+        .get("onboarding")
+        .and_then(|o| o.get("filesGranted"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+}
+
+pub fn read_files_granted(app: &tauri::AppHandle) -> bool {
+    use tauri_plugin_store::StoreExt;
+    let Ok(store) = app.store("settings.dat") else {
+        return false;
+    };
+    let value = store
+        .get("settings")
+        .unwrap_or_else(|| serde_json::json!({}));
+    parse_files_granted(&value)
+}
+
+pub fn write_files_granted(
+    app: &tauri::AppHandle,
+    granted: bool,
+) -> Result<(), crate::error::AppError> {
+    use tauri_plugin_store::StoreExt;
+    let store = app
+        .store("settings.dat")
+        .map_err(|e| crate::error::AppError::Other(format!("store: {}", e)))?;
+    let mut settings = store
+        .get("settings")
+        .unwrap_or_else(|| serde_json::json!({}));
+    if !settings.is_object() {
+        settings = json!({});
+    }
+    let obj = settings.as_object_mut().expect("settings must be object");
+    let onboarding = obj
+        .entry("onboarding".to_string())
+        .or_insert_with(|| json!({}));
+    if !onboarding.is_object() {
+        *onboarding = json!({});
+    }
+    onboarding
+        .as_object_mut()
+        .expect("onboarding must be object")
+        .insert("filesGranted".to_string(), json!(granted));
+
+    let file_search = obj
+        .entry("fileSearch".to_string())
+        .or_insert_with(|| json!({}));
+    if !file_search.is_object() {
+        *file_search = json!({});
+    }
+    file_search
+        .as_object_mut()
+        .expect("fileSearch must be object")
+        .insert("enabled".to_string(), json!(granted));
+
+    store.set("settings", settings);
+    store
+        .save()
+        .map_err(|e| crate::error::AppError::Other(format!("store save: {}", e)))?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

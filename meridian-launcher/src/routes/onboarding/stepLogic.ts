@@ -1,3 +1,4 @@
+import type { OnboardingStepKind } from '../../lib/ipc/commands';
 import { onboardingService } from '../../services/onboarding/onboardingService.svelte';
 import { fetchAllStoreItems } from '../../built-in-features/store/storeFetch';
 import {
@@ -12,6 +13,10 @@ export async function advanceStep(): Promise<void> {
 
 export async function goBackStep(): Promise<void> {
   await onboardingService.goBack();
+}
+
+export async function goToStep(step: OnboardingStepKind): Promise<void> {
+  await onboardingService.goToStep(step);
 }
 
 export async function completeStep(): Promise<void> {

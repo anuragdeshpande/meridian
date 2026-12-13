@@ -1,5 +1,5 @@
 import type { DynamicCommandRegistration } from 'meridian-sdk/contracts';
-import { portalStore, type Portal } from './portalStore.svelte';
+import { effectivePortalMode, portalStore, type Portal } from './portalStore.svelte';
 import { extractPortalArguments } from './portalPlaceholders';
 import { searchService } from '../../services/search/SearchService';
 import { shortcutService } from '../shortcuts/shortcutService';
@@ -21,13 +21,19 @@ export function syncAllPortalsToIndex(): Promise<void> {
     const portals = portalStore.getAll();
     const regs: DynamicCommandRegistration[] = portals
       .filter((portal) => !portal.hiddenInRootSearch)
-      .map((portal) => ({
-        id: portal.id,
-        name: portal.name,
-        icon: portal.icon || '🔗',
-        typeLabel: t('features.portals.ui.typeLabel'),
-        arguments: extractPortalArguments(portal.url),
-      }));
+      .map((portal) => {
+        const mode = effectivePortalMode(portal);
+        return {
+          id: portal.id,
+          name: portal.name,
+          icon: portal.icon || '🔗',
+          typeLabel:
+            mode === 'quicklink'
+              ? t('features.portals.ui.quicklinkTypeLabel')
+              : t('features.portals.ui.typeLabel'),
+          arguments: mode === 'portal' ? extractPortalArguments(portal.url) : [],
+        };
+      });
 
     await replaceDynamicCommandsBuiltin(PORTALS_EXTENSION_ID, regs);
   });

@@ -10,6 +10,12 @@ extern "C" {
     fn AXIsProcessTrusted() -> bool;
 }
 
+#[link(name = "CoreGraphics", kind = "framework")]
+extern "C" {
+    fn CGPreflightScreenCaptureAccess() -> bool;
+    fn CGRequestScreenCaptureAccess() -> bool;
+}
+
 pub fn is_accessibility_trusted() -> bool {
     unsafe { AXIsProcessTrusted() }
 }
@@ -17,6 +23,24 @@ pub fn is_accessibility_trusted() -> bool {
 pub fn open_accessibility_prefs() {
     let _ = std::process::Command::new("open")
         .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        .spawn();
+}
+
+pub fn is_screen_recording_trusted() -> bool {
+    unsafe { CGPreflightScreenCaptureAccess() }
+}
+
+pub fn request_screen_recording_access() -> bool {
+    let granted = unsafe { CGRequestScreenCaptureAccess() };
+    let _ = std::process::Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+        .spawn();
+    granted
+}
+
+pub fn open_spotlight_shortcuts_prefs() {
+    let _ = std::process::Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
         .spawn();
 }
 
