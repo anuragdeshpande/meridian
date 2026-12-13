@@ -168,7 +168,7 @@ export class ExtensionContext extends ExtensionContextCore {
   }
 
   /**
-   * Hide the Asyar launcher window. Self-scoped UI affordance (no permission
+   * Hide the Meridian launcher window. Self-scoped UI affordance (no permission
    * required — same class as dismissing via Esc). Fire-and-forget; safe to
    * call from a view after completing a user action.
    */

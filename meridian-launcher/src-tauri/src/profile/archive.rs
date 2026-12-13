@@ -166,7 +166,7 @@ mod tests {
     #[tokio::test]
     async fn pack_and_unpack_round_trip() {
         let dir = TempDir::new().unwrap();
-        let zip_path = dir.path().join("test.asyar");
+        let zip_path = dir.path().join("test.meridian");
         let zip_str = zip_path.to_str().unwrap();
 
         let manifest = r#"{"formatVersion":1,"categories":[]}"#;
@@ -209,7 +209,7 @@ mod tests {
         let img_path = dir.path().join("test-img.png");
         tokio::fs::write(&img_path, b"fake-png-data").await.unwrap();
 
-        let zip_path = dir.path().join("test.asyar");
+        let zip_path = dir.path().join("test.meridian");
         let zip_str = zip_path.to_str().unwrap();
 
         let manifest = r#"{"formatVersion":1}"#;
@@ -229,7 +229,7 @@ mod tests {
     #[tokio::test]
     async fn path_traversal_rejected() {
         let dir = TempDir::new().unwrap();
-        let zip_path = dir.path().join("traversal.asyar");
+        let zip_path = dir.path().join("traversal.meridian");
         let zip_str = zip_path.to_str().unwrap();
 
         // Craft a ZIP with a path traversal entry
@@ -256,7 +256,7 @@ mod tests {
     #[tokio::test]
     async fn missing_manifest_fails() {
         let dir = TempDir::new().unwrap();
-        let zip_path = dir.path().join("no-manifest.asyar");
+        let zip_path = dir.path().join("no-manifest.meridian");
         let zip_str = zip_path.to_str().unwrap();
 
         // Create a zip without a manifest entry

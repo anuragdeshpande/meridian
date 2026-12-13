@@ -2,7 +2,7 @@ import { getThemeDefinition } from '../../lib/ipc/commands';
 import { THEMEABLE_VAR_NAMES } from '../../lib/themeVariables';
 import { parseThemeId, resolveThemeVariant } from '../../lib/themeVariants';
 
-export const THEME_STYLE_ID = 'asyar-theme-fonts';
+export const THEME_STYLE_ID = 'meridian-theme-fonts';
 
 let appliedVariableNames: string[] = [];
 

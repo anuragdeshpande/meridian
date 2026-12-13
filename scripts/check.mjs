@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Run asyar doctor and type checks across the project.
+ * Run meridian doctor and type checks across the project.
  * Cross-platform (Node.js, no bash dependencies).
  */
 import { execSync } from 'child_process';
@@ -12,8 +12,8 @@ const root = resolve(__dirname, '..');
 
 let hasErrors = false;
 
-// Run asyar doctor from the SDK directory
-console.log('Running asyar doctor...\n');
+// Run meridian doctor from the SDK directory
+console.log('Running meridian doctor...\n');
 try {
   execSync('node dist/cli/index.js doctor', {
     cwd: resolve(root, 'meridian-sdk'),
@@ -31,7 +31,7 @@ try {
   hasErrors = true;
 }
 
-// Run svelte-check in the asyar app
+// Run svelte-check in the meridian app
 console.log('\nRunning type checks (svelte-check)...\n');
 try {
   execSync('pnpm run check', {

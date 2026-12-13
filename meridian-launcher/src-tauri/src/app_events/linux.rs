@@ -134,7 +134,7 @@ mod watcher {
 
     fn spawn_procfs_poller(hub: Arc<AppEventsHub>) {
         std::thread::Builder::new()
-            .name("asyar-app-events-procfs".into())
+            .name("meridian-app-events-procfs".into())
             .spawn(move || {
                 if let Err(e) = run_procfs_loop(hub) {
                     warn!("[app_events/linux] procfs source failed: {e}");
@@ -218,7 +218,7 @@ mod watcher {
 
     fn spawn_dbus_name_owner_thread(hub: Arc<AppEventsHub>) {
         std::thread::Builder::new()
-            .name("asyar-app-events-dbus".into())
+            .name("meridian-app-events-dbus".into())
             .spawn(move || {
                 if let Err(e) = run_dbus_loop(hub) {
                     warn!("[app_events/linux] dbus source failed: {e}");
@@ -275,7 +275,7 @@ mod watcher {
 
     fn spawn_x11_frontmost_thread(hub: Arc<AppEventsHub>) {
         std::thread::Builder::new()
-            .name("asyar-app-events-x11".into())
+            .name("meridian-app-events-x11".into())
             .spawn(move || {
                 if let Err(e) = run_x11_loop(hub) {
                     warn!(

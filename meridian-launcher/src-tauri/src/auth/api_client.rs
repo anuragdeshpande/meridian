@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 // works for development but not in packaged apps. Tracked as known tech debt.
 //
 // Override at runtime by setting MERIDIAN_API_BASE in the launcher's environment when doing
-// local end-to-end testing (e.g. MERIDIAN_API_BASE=http://asyar-website.test to point at a
+// local end-to-end testing (e.g. MERIDIAN_API_BASE=http://meridian-website.test to point at a
 // local Valet host, or MERIDIAN_API_BASE=http://localhost:8000 for `php artisan serve`).
 const DEFAULT_API_BASE: &str = "https://github.com/anuragdeshpande/meridian";
 
@@ -48,7 +48,7 @@ pub struct TokenRefreshResponse {
 
 // ── ApiClient ─────────────────────────────────────────────────────────────────
 
-/// HTTP client for the Asyar backend API.
+/// HTTP client for the Meridian backend API.
 ///
 /// Holds the base URL and a shared reqwest::Client (which is Arc-backed
 /// internally and safe to clone/share across threads). Register one instance

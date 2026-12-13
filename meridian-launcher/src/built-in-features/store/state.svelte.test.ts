@@ -144,7 +144,7 @@ describe('StoreViewStateClass category & capability filtering', () => {
     manifest: { type: 'theme' },
   };
   const devExt: ApiExtension = {
-    ...ext(12, 'Tauri Docs', 'Docs', 'Asyar', 'development'),
+    ...ext(12, 'Tauri Docs', 'Docs', 'Meridian', 'development'),
     status: 'UPDATE_AVAILABLE',
     manifest: { type: 'extension' },
   };

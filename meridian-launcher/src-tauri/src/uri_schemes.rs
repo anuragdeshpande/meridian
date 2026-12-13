@@ -274,13 +274,13 @@ fn handle_extension_request<R: Runtime>(
             // never carry the flag — the SDK tap is silent by default.
             let content = match file_path {
                 "view.html" => {
-                    let with_role = inject_asyar_role(&raw, "view");
+                    let with_role = inject_meridian_role(&raw, "view");
                     let with_scheme =
                         inject_color_scheme(&with_role, view_color_scheme(request.uri().query()));
                     maybe_inject_dev_inspector_flag(with_scheme)
                 }
                 "worker.html" => {
-                    let with_role = inject_asyar_role(&raw, "worker");
+                    let with_role = inject_meridian_role(&raw, "worker");
                     maybe_inject_dev_inspector_flag(with_role)
                 }
                 _ => raw,
@@ -398,7 +398,7 @@ pub(crate) fn inject_color_scheme(html: &[u8], scheme: &str) -> Vec<u8> {
 /// Only called for `view.html` (role = "view") and `worker.html` (role =
 /// "worker") by `handle_extension_request`. All other file types are served
 /// without modification.
-pub(crate) fn inject_asyar_role(html: &[u8], role: &str) -> Vec<u8> {
+pub(crate) fn inject_meridian_role(html: &[u8], role: &str) -> Vec<u8> {
     let script = format!("<script>window.__MERIDIAN_ROLE__ = \"{}\";</script>", role);
     inject_into_head(html, &script)
 }
@@ -419,7 +419,7 @@ pub(crate) fn maybe_inject_dev_inspector_flag(html: Vec<u8>) -> Vec<u8> {
 
 /// Injects `<script>window.__MERIDIAN_DEV_INSPECTOR_ACTIVE__ = true;</script>`
 /// immediately after the opening `<head>` tag, mirroring
-/// [`inject_asyar_role`]. Consumed by the SDK's MessageBroker + ExtensionRpc
+/// [`inject_meridian_role`]. Consumed by the SDK's MessageBroker + ExtensionRpc
 /// emitters to decide whether to fire `meridian:dev:*` diagnostic postMessages.
 ///
 /// Always callable at the function level — the `cfg` guard is at the call
@@ -581,12 +581,12 @@ fn is_path_allowed<R: Runtime>(path: &std::path::Path, app: &tauri::AppHandle<R>
 
 #[cfg(test)]
 mod role_injection_tests {
-    use super::inject_asyar_role;
+    use super::inject_meridian_role;
 
     #[test]
     fn view_html_injects_view_role() {
         let html = b"<html><head></head><body>view</body></html>";
-        let result = inject_asyar_role(html, "view");
+        let result = inject_meridian_role(html, "view");
         let s = String::from_utf8(result).unwrap();
         assert!(
             s.contains("window.__MERIDIAN_ROLE__ = \"view\""),
@@ -598,7 +598,7 @@ mod role_injection_tests {
     #[test]
     fn worker_html_injects_worker_role() {
         let html = b"<html><head></head><body>worker</body></html>";
-        let result = inject_asyar_role(html, "worker");
+        let result = inject_meridian_role(html, "worker");
         let s = String::from_utf8(result).unwrap();
         assert!(
             s.contains("window.__MERIDIAN_ROLE__ = \"worker\""),
@@ -610,7 +610,7 @@ mod role_injection_tests {
     #[test]
     fn injection_is_placed_inside_head() {
         let html = b"<html><head><title>Test</title></head><body></body></html>";
-        let result = inject_asyar_role(html, "view");
+        let result = inject_meridian_role(html, "view");
         let s = String::from_utf8(result).unwrap();
         let script_pos = s
             .find("window.__MERIDIAN_ROLE__")
@@ -625,7 +625,7 @@ mod role_injection_tests {
     #[test]
     fn injection_works_when_head_is_absent() {
         let html = b"<html><body>content</body></html>";
-        let result = inject_asyar_role(html, "view");
+        let result = inject_meridian_role(html, "view");
         let s = String::from_utf8(result).unwrap();
         assert!(
             s.contains("window.__MERIDIAN_ROLE__ = \"view\""),
@@ -637,7 +637,7 @@ mod role_injection_tests {
     #[test]
     fn injection_produces_valid_script_tag() {
         let html = b"<html><head></head><body></body></html>";
-        let result = inject_asyar_role(html, "view");
+        let result = inject_meridian_role(html, "view");
         let s = String::from_utf8(result).unwrap();
         assert!(s.contains("<script>"), "must emit <script>");
         assert!(s.contains("</script>"), "must close </script>");
@@ -681,7 +681,7 @@ mod role_injection_tests {
     #[test]
     fn inject_preserves_existing_html_content() {
         let html = b"<html><head><title>App</title></head><body><p>hello</p></body></html>";
-        let result = inject_asyar_role(html, "view");
+        let result = inject_meridian_role(html, "view");
         let s = String::from_utf8(result).unwrap();
         assert!(
             s.contains("<title>App</title>"),

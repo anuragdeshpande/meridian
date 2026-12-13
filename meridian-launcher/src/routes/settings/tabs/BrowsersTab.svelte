@@ -16,7 +16,7 @@
 
   type PairRequestEvent = { pairing_id: string; family: string; variant: string };
 
-  // The Asyar Companion is a separate browser extension that pairs with this
+  // The Meridian Companion is a separate browser extension that pairs with this
   // launcher over WebSocket. The Chromium build covers Chrome / Brave / Edge /
   // Arc / Vivaldi. Firefox and Safari companions are not published yet.
   const CHROME_STORE_URL =

@@ -310,7 +310,7 @@ mod tests {
         write_script(
             dir.path(),
             "myscript.sh",
-            "#!/bin/bash\n# @asyar.title My Script\n",
+            "#!/bin/bash\n# @meridian.title My Script\n",
             true,
         );
 
@@ -326,7 +326,7 @@ mod tests {
         assert_eq!(
             report.scripts[0].header.title,
             Some("My Script".to_string()),
-            "script title must match the @asyar.title header"
+            "script title must match the @meridian.title header"
         );
     }
 
@@ -340,13 +340,13 @@ mod tests {
         write_script(
             dir1.path(),
             "alpha.sh",
-            "#!/bin/bash\n# @asyar.title Alpha\n",
+            "#!/bin/bash\n# @meridian.title Alpha\n",
             true,
         );
         write_script(
             dir2.path(),
             "beta.sh",
-            "#!/bin/bash\n# @asyar.title Beta\n",
+            "#!/bin/bash\n# @meridian.title Beta\n",
             true,
         );
 

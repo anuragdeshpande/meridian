@@ -31,10 +31,10 @@ export function setupThemeInjection(): void {
 
 /** Inject theme variables into the document as CSS custom properties. */
 export function injectThemeVariables(vars: Record<string, string>): void {
-  let style = document.getElementById('asyar-theme-vars') as HTMLStyleElement | null;
+  let style = document.getElementById('meridian-theme-vars') as HTMLStyleElement | null;
   if (!style) {
     style = document.createElement('style');
-    style.id = 'asyar-theme-vars';
+    style.id = 'meridian-theme-vars';
     document.head.appendChild(style);
   }
   const declarations = Object.entries(vars)
@@ -45,10 +45,10 @@ export function injectThemeVariables(vars: Record<string, string>): void {
 
 /** Inject font-face CSS into the document. */
 export function injectFontFaceCSS(css: string): void {
-  let style = document.getElementById('asyar-theme-fonts') as HTMLStyleElement | null;
+  let style = document.getElementById('meridian-theme-fonts') as HTMLStyleElement | null;
   if (!style) {
     style = document.createElement('style');
-    style.id = 'asyar-theme-fonts';
+    style.id = 'meridian-theme-fonts';
     document.head.appendChild(style);
   }
   style.textContent = css;

@@ -17,7 +17,7 @@ extern "C" {}
 /// If the user presses Escape to cancel, `screencapture` exits with non-zero or
 /// no file is produced; this returns `Ok(None)`.
 pub fn capture_screen_snippet() -> Result<Option<PathBuf>, AppError> {
-    let temp_path = std::env::temp_dir().join(format!("asyar_ocr_{}.png", uuid::Uuid::new_v4()));
+    let temp_path = std::env::temp_dir().join(format!("meridian_ocr_{}.png", uuid::Uuid::new_v4()));
     let status = Command::new("/usr/sbin/screencapture")
         .args(["-i", "-r", temp_path.to_str().unwrap_or_default()])
         .status();

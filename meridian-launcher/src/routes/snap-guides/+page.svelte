@@ -49,7 +49,7 @@
 </script>
 
 <svelte:head>
-  <title>Asyar Snap Guides</title>
+  <title>Meridian Snap Guides</title>
 </svelte:head>
 
 <div

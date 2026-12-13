@@ -43,7 +43,7 @@
 //!   or this watcher's own icon extraction) surfaces as `EventKind::Access`.
 //!   `has_relevant_change` restricts triggering to Create/Modify/Remove —
 //!   without it, a rescan that itself reads uncached `.desktop` files could
-//!   re-arm its own trigger and pin a core (asyar#622).
+//!   re-arm its own trigger and pin a core (meridian#622).
 
 use crate::application::service::{get_default_app_scan_paths, sync_application_index, SyncResult};
 use crate::error::AppError;
@@ -100,7 +100,7 @@ pub fn compute_watch_set(defaults: &[PathBuf], extras: &[PathBuf]) -> Vec<PathBu
 /// "something changed" turns a read into a full rescan; if the rescan
 /// itself reads uncached `.desktop` files (icon extraction cache miss), it
 /// re-arms its own trigger, producing a continuous-rescan CPU loop with no
-/// real filesystem change (see asyar#622). Restrict to the event kinds
+/// real filesystem change (see meridian#622). Restrict to the event kinds
 /// that can actually change *what apps exist* — mirrors the same filter in
 /// `file_index::watcher::Coalescer::ingest`.
 fn has_relevant_change(events: &[DebouncedEvent]) -> bool {
@@ -393,7 +393,7 @@ mod tests {
 
     #[test]
     fn compute_watch_set_drops_nonexistent_paths() {
-        let missing = PathBuf::from("/tmp/asyar_nonexistent_path_8712946");
+        let missing = PathBuf::from("/tmp/meridian_nonexistent_path_8712946");
         let out = compute_watch_set(&[missing], &[]);
         assert!(
             out.is_empty(),
@@ -433,7 +433,7 @@ mod tests {
         DebouncedEvent::new(event, std::time::Instant::now())
     }
 
-    /// Regression: asyar#622 — Linux/Fedora reported 20-30% idle CPU from a
+    /// Regression: meridian#622 — Linux/Fedora reported 20-30% idle CPU from a
     /// continuous application-index resync loop, with `find -mmin` showing
     /// no actual `.desktop` file modifications. Root cause: `notify`'s
     /// inotify backend watches `IN_OPEN` unconditionally

@@ -43,7 +43,7 @@ async fn full_pairing_then_tabs_round_trip() {
         .json()
         .await
         .unwrap();
-    assert_eq!(disc["name"], "asyar");
+    assert_eq!(disc["name"], "meridian");
 
     // 2) Pair request.
     let req: serde_json::Value = http
@@ -537,7 +537,7 @@ async fn search_web_and_focus_round_trip() {
         .json()
         .await
         .unwrap();
-    assert_eq!(disc["name"], "asyar");
+    assert_eq!(disc["name"], "meridian");
 
     // 2) Pair request.
     let req: serde_json::Value = http

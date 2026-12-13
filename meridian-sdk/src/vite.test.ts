@@ -11,7 +11,7 @@ import { defineExtensionConfig } from './vite';
 const roots: string[] = [];
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
 function fixture() {
-  const root = realpathSync(mkdtempSync(resolve(tmpdir(), 'asyar-worker-bundle-')));
+  const root = realpathSync(mkdtempSync(resolve(tmpdir(), 'meridian-worker-bundle-')));
   roots.push(root);
   for (const role of ['worker', 'view']) {
     writeFileSync(
@@ -136,7 +136,7 @@ it('resolves Raycast aliases through the same build policy', () => {
   const config = defineExtensionConfig({ root, raycastCompat: adapter });
   expect(config.resolve?.alias).toMatchObject({
     '@raycast/api': resolve(adapter, 'src/index.ts'),
-    '@asyar/raycast-compat/runner': resolve(adapter, 'src/runner/index.ts'),
+    '@meridian/raycast-compat/runner': resolve(adapter, 'src/runner/index.ts'),
     react: resolve(root, 'node_modules/react/index.js'),
   });
   expect(config.esbuild).toMatchObject({ jsx: 'automatic' });
@@ -144,7 +144,7 @@ it('resolves Raycast aliases through the same build policy', () => {
 });
 
 it('builds an extension from script entrypoints without worker.html or view.html', async () => {
-  const root = realpathSync(mkdtempSync(resolve(tmpdir(), 'asyar-script-entries-')));
+  const root = realpathSync(mkdtempSync(resolve(tmpdir(), 'meridian-script-entries-')));
   roots.push(root);
   mkdirSync(resolve(root, 'src'), { recursive: true });
   writeFileSync(
@@ -184,11 +184,11 @@ it('builds an extension from script entrypoints without worker.html or view.html
 
   const visited = await evaluateWorkerGraph(result.output.filter((o) => o.type === 'chunk') as any);
   expect(visited.has('worker.js')).toBe(true);
-  expect(String((htmlAsset as any).source)).toContain('<title>Asyar Extension View</title>');
+  expect(String((htmlAsset as any).source)).toContain('<title>Meridian Extension View</title>');
 });
 
 it('uses escaped manifest.json name as <title> in generated view.html', async () => {
-  const root = realpathSync(mkdtempSync(resolve(tmpdir(), 'asyar-manifest-title-')));
+  const root = realpathSync(mkdtempSync(resolve(tmpdir(), 'meridian-manifest-title-')));
   roots.push(root);
   mkdirSync(resolve(root, 'src'), { recursive: true });
   writeFileSync(

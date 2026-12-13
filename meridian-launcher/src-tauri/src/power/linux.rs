@@ -101,7 +101,7 @@ fn try_logind(options: ResolvedOptions, reason: &str) -> Result<LinuxInhibitHand
             "/org/freedesktop/login1",
             Some("org.freedesktop.login1.Manager"),
             "Inhibit",
-            &(what.as_str(), "Asyar", reason, "block"),
+            &(what.as_str(), "Meridian", reason, "block"),
         )
         .map_err(|e| AppError::Power(format!("PowerUnavailable: Inhibit call failed: {e}")))?;
     let fd: ZOwnedFd = reply
@@ -122,7 +122,7 @@ fn try_screensaver(reason: &str) -> Result<LinuxInhibitHandle, AppError> {
             "/org/freedesktop/ScreenSaver",
             Some("org.freedesktop.ScreenSaver"),
             "Inhibit",
-            &("Asyar", reason),
+            &("Meridian", reason),
         )
         .map_err(|e| {
             AppError::Power(format!(

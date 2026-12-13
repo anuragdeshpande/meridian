@@ -7,7 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 #[test]
 fn stages_manifests_and_complete_asset_trees() {
     let temp_dir = std::env::temp_dir().join(format!(
-        "asyar-builtin-staging-{}-{}",
+        "meridian-builtin-staging-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)

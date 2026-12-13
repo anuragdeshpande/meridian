@@ -648,7 +648,7 @@ pub(crate) fn discover_all(
 
 /// Inserts or replaces an extension record by `manifest.id` so discovery never
 /// emits duplicate IDs when an extension exists in both `extensions/` (e.g.
-/// symlinked by `asyar link --dev`) and `dev_extensions.json`.
+/// symlinked by `meridian link --dev`) and `dev_extensions.json`.
 fn upsert_extension_record(records: &mut Vec<ExtensionRecord>, record: ExtensionRecord) {
     records.retain(|existing| existing.manifest.id != record.manifest.id);
     records.push(record);

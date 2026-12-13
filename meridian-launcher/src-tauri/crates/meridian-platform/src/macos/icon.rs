@@ -225,7 +225,7 @@ mod tests {
         use std::fs;
 
         let tmp =
-            std::env::temp_dir().join(format!("asyar_test_no_icns_{}.app", std::process::id()));
+            std::env::temp_dir().join(format!("meridian_test_no_icns_{}.app", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(tmp.join("Contents/Resources")).expect("setup: create fake app bundle");
 
@@ -248,8 +248,10 @@ mod tests {
         use std::fs;
         use std::process::Command;
 
-        let tmp =
-            std::env::temp_dir().join(format!("asyar_test_fifo_icns_{}.app", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!(
+            "meridian_test_fifo_icns_{}.app",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&tmp);
         let resources = tmp.join("Contents/Resources");
         fs::create_dir_all(&resources).expect("create Resources dir");

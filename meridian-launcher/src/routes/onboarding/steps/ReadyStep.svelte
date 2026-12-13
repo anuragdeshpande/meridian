@@ -5,6 +5,7 @@
   import { settingsService } from '../../../services/settings/settingsService.svelte';
   import { toDisplayString } from '../../../built-in-features/shortcuts/shortcutFormatter';
   import { t } from '../../../services/i18n';
+  import meridianAppIcon from '../../../resources/images/Square142x142Logo.png';
 
   const shortcut = $derived(settingsService.currentSettings.shortcut);
   const hotkeyDisplay = $derived(toDisplayString(`${shortcut.modifier}+${shortcut.key}`));
@@ -30,18 +31,8 @@
 </script>
 
 <div class="ready-step">
-  <div class="ready-bloom" aria-hidden="true">
-    <svg viewBox="0 0 64 64" fill="none" class="ready-bloom__svg">
-      <circle
-        cx="32"
-        cy="32"
-        r="22"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-opacity="0.3"
-      />
-      <path d="M32 16l6 16-6 16-6-16 6-16z" fill="currentColor" />
-    </svg>
+  <div class="ready-bloom">
+    <img src={meridianAppIcon} alt="Meridian" class="ready-bloom__img" />
   </div>
 
   <div class="step-header">
@@ -93,19 +84,16 @@
   .ready-bloom {
     width: var(--size-2xl);
     height: var(--size-2xl);
-    border-radius: var(--onboarding-radius-row);
-    background: var(--meridian-brand-subtle);
-    border: 1px solid var(--meridian-brand-muted);
-    color: var(--meridian-brand);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 28px var(--meridian-brand-muted);
   }
 
-  .ready-bloom__svg {
-    width: 30px;
-    height: 30px;
+  .ready-bloom__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 24px var(--meridian-brand-muted));
   }
 
   .step-header {

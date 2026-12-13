@@ -28,7 +28,7 @@ pub struct E2eeLocalState {
     pub updated_at_ms: i64,
     /// "passphrase" or "device-key"
     pub mode: String,
-    /// 32-byte HMAC-SHA256(S, "asyar-sync-kcv-v1") key check value for device-key mode
+    /// 32-byte HMAC-SHA256(S, "meridian-sync-kcv-v1") key check value for device-key mode
     pub kcv: Option<Vec<u8>>,
     /// Set true when plaintext rows need to be migrated/purged via POST /e2ee/finalize
     pub finalize_pending: bool,

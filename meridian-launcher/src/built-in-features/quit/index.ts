@@ -9,7 +9,7 @@ class QuitExtension implements Extension {
   async initialize(_context: ExtensionContext): Promise<void> {}
 
   async executeCommand(commandId: string): Promise<any> {
-    if (commandId === 'quit-asyar') {
+    if (commandId === 'quit-meridian') {
       // Lock focus so the launcher doesn't dismiss while the dialog is open
       await setFocusLock(true);
       try {

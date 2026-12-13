@@ -82,7 +82,7 @@ export interface IFeedbackService {
    */
   announce(announcement: FeedbackAnnouncement): Promise<void>;
 
-  /** Deliver feedback for work that is not attached to a visible Asyar window. */
+  /** Deliver feedback for work that is not attached to a visible Meridian window. */
   sendBackground(options: BackgroundFeedbackOptions): Promise<string>;
 
   /** Dismiss background feedback that is no longer relevant. */

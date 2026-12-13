@@ -8,14 +8,14 @@ use std::ffi::{c_void, CStr};
 use std::process::Command;
 use std::sync::atomic::{AtomicI32, Ordering};
 
-/// Pid of the most recent non-Asyar application to become frontmost, fed by
+/// Pid of the most recent non-Meridian application to become frontmost, fed by
 /// the existing `NSWorkspaceDidActivateApplication` observer
 /// (`app_events/macos.rs`). The launcher is revealed without touching this, so
 /// the reveal path pays nothing; the selection service reads it only when the
 /// launcher itself has focus.
 static LAST_EXTERNAL_FRONTMOST_PID: AtomicI32 = AtomicI32::new(0);
 
-/// Records an app-activation. Ignores Asyar's own activations so the value
+/// Records an app-activation. Ignores Meridian's own activations so the value
 /// always names the app the user was in before opening the launcher.
 pub fn note_frontmost_activated(pid: i32) {
     if pid > 0 && pid != std::process::id() as i32 {
@@ -30,7 +30,7 @@ pub struct SelectionTarget {
     pub bundle_id: Option<String>,
 }
 
-/// Pure decision: prefer the live frontmost app unless it is Asyar itself, in
+/// Pure decision: prefer the live frontmost app unless it is Meridian itself, in
 /// which case fall back to the remembered external app.
 fn pick_target_pid(frontmost: Option<i32>, remembered: i32, self_pid: i32) -> Option<i32> {
     match frontmost {

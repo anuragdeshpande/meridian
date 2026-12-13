@@ -199,7 +199,7 @@ describe('AgentsManager', () => {
 
     // Initial start with one agent — registers it.
     vi.mocked(commands.agentsList).mockResolvedValueOnce([
-      makeAgent({ id: 'a1', name: 'Asyar Assistant' }),
+      makeAgent({ id: 'a1', name: 'Meridian Assistant' }),
     ] as never);
     await service.init();
     await manager.start();
@@ -208,7 +208,7 @@ describe('AgentsManager', () => {
     // in this one) wrote to SQLite, and the Rust event fired. The next
     // agentsList call returns the broader set.
     const updated = [
-      makeAgent({ id: 'a1', name: 'Asyar Assistant' }),
+      makeAgent({ id: 'a1', name: 'Meridian Assistant' }),
       makeAgent({ id: 'a2', name: 'Grammar Fix' }),
     ];
     vi.mocked(commands.agentsList).mockResolvedValueOnce(updated as never);

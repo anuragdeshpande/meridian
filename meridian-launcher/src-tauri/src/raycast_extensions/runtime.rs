@@ -1134,7 +1134,7 @@ pub fn resolve_js_runtime(app: &AppHandle) -> Option<(String, PathBuf)> {
         }
     }
 
-    // Fallback: Asyar's RuntimeManager (bun)
+    // Fallback: Meridian's RuntimeManager (bun)
     if let Some(rm) = app.try_state::<crate::runtimes::RuntimeManager>() {
         if let Some(bun) = rm.resolve(app, "bun") {
             return Some(("bun".to_string(), bun));

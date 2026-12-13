@@ -36,7 +36,7 @@ export interface ScheduleTimerOptions {
 
 /**
  * One-shot persistent timers. The host persists every scheduled timer to
- * SQLite; a fire-time elapsed while Asyar was quit is caught up at the next
+ * SQLite; a fire-time elapsed while Meridian was quit is caught up at the next
  * launch.
  *
  * **Not** a recurring-timer service — use a manifest-declared `scheduler`

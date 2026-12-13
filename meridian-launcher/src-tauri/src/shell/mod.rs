@@ -840,7 +840,7 @@ mod tests {
 
     #[tokio::test]
     async fn resolve_path_bare_name_still_uses_path_lookup() {
-        let err = resolve_path("asyar-definitely-not-a-real-binary-816")
+        let err = resolve_path("meridian-definitely-not-a-real-binary-816")
             .await
             .unwrap_err();
         assert!(matches!(err, AppError::NotFound(_)), "got {err:?}");

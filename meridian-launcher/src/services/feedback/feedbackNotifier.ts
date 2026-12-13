@@ -112,7 +112,7 @@ export async function checkAndNotifySpread(): Promise<void> {
         try {
           await openerService.open(null, MERIDIAN_REPO_URL);
         } catch (e) {
-          logService.warn(`Failed to open Asyar repo: ${e}`);
+          logService.warn(`Failed to open Meridian repo: ${e}`);
         }
         await markSpreadSeen();
       },

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Unified CI verification runner for Asyar Project.
+ * Unified CI verification runner for Meridian Project.
  * Supports smart tiered verification (--frontend, --rust, --changed, --all).
  * Exits with non-zero code on any failure.
  */
@@ -161,7 +161,7 @@ if (runAll || (!runFrontend && !runRust)) {
 }
 
 const scopeLabel = runFrontend && runRust ? 'Full Matrix' : runFrontend ? 'Frontend' : 'Rust';
-console.log(`=== Asyar Local CI Verification Matrix (${scopeLabel}) ===\n`);
+console.log(`=== Meridian Local CI Verification Matrix (${scopeLabel}) ===\n`);
 
 const totalStartTime = Date.now();
 

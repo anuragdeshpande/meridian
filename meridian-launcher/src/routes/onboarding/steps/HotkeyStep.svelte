@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { appListen, startBridgeLoop } from '../../../lib/ipc/bridgeEvents';
   import { Icon, ShortcutRecorder } from '../../../components';
   import {
     openSpotlightShortcutsSettings,
@@ -42,8 +43,27 @@
     });
   });
 
-  onMount(async () => {
-    backendInfo = await fetchShortcutBackendInfo();
+  onMount(() => {
+    let cancelled = false;
+    let unlisten: (() => void) | undefined;
+
+    startBridgeLoop();
+    void fetchShortcutBackendInfo().then((info) => {
+      if (!cancelled) backendInfo = info;
+    });
+    void appListen('meridian:onboarding-hotkey-tested', () => {
+      testPassed = true;
+    })
+      .then((fn) => {
+        if (cancelled) fn();
+        else unlisten = fn;
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
   });
 
   async function selectPreset(nextModifier: string, nextKey: string) {

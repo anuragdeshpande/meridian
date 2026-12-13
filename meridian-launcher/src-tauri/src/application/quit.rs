@@ -64,7 +64,7 @@ pub fn validate_target(target: &AppQuitTarget) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Returns `true` when the candidate PID or bundle ID identifies Asyar itself.
+/// Returns `true` when the candidate PID or bundle ID identifies Meridian itself.
 pub fn is_self_target(
     current_pid: u32,
     candidate_pid: u32,
@@ -186,7 +186,7 @@ pub fn match_process_candidates(
             continue;
         }
         if is_self_target(current_pid, p.pid, None, None) {
-            return Err(AppError::Validation("Cannot quit Asyar itself".into()));
+            return Err(AppError::Validation("Cannot quit Meridian itself".into()));
         }
         if classify(os, p) {
             saw_protected = true;
@@ -330,7 +330,7 @@ mod macos_impl {
                 current_bundle_id.as_deref(),
                 app_bundle_id.as_deref(),
             ) {
-                return Err(AppError::Validation("Cannot quit Asyar itself".into()));
+                return Err(AppError::Validation("Cannot quit Meridian itself".into()));
             }
 
             if is_macos_protected_app(
@@ -562,13 +562,13 @@ mod tests {
         assert!(is_self_target(
             100,
             200,
-            Some("com.asyar.launcher"),
-            Some("COM.ASYAR.LAUNCHER")
+            Some("com.meridian.launcher"),
+            Some("COM.MERIDIAN.LAUNCHER")
         ));
         assert!(!is_self_target(
             100,
             200,
-            Some("com.asyar.launcher"),
+            Some("com.meridian.launcher"),
             Some("com.apple.Safari")
         ));
     }
@@ -625,11 +625,11 @@ mod tests {
     #[test]
     fn match_process_candidates_rejects_self_and_protected() {
         let procs = vec![
-            raw(10, "asyar", "/usr/bin/asyar", "alice"),
+            raw(10, "meridian", "/usr/bin/meridian", "alice"),
             raw(1, "init", "/sbin/init", "root"),
         ];
         let self_target = AppQuitTarget {
-            name: Some("asyar".into()),
+            name: Some("meridian".into()),
             ..Default::default()
         };
         let err = match_process_candidates(Os::Linux, &self_target, &procs, 10).unwrap_err();

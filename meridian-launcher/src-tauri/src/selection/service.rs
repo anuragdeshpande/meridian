@@ -12,7 +12,7 @@ pub async fn get_selected_text() -> Result<Option<String>, SelectionError> {
     check_selection_prerequisites()?;
 
     // Resolve which app to read from. The launcher being focused makes the
-    // live frontmost app Asyar itself, so on macOS we target the app the user
+    // live frontmost app Meridian itself, so on macOS we target the app the user
     // was in before summoning it.
     #[cfg(target_os = "macos")]
     let target = platform::resolve_selection_target().ok_or(SelectionError::LauncherFocused)?;

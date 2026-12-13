@@ -138,7 +138,7 @@ describe('openPortal / dispatchPortalCommand', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('resolves template with args, opens link with openWith, and records openCount', async () => {
-    mockResolvePortalTemplate.mockResolvedValueOnce('https://google.com/search?q=asyar');
+    mockResolvePortalTemplate.mockResolvedValueOnce('https://google.com/search?q=meridian');
     const portal = {
       id: 'g',
       name: 'Search Google',
@@ -149,15 +149,15 @@ describe('openPortal / dispatchPortalCommand', () => {
     };
     vi.mocked(portalStore.getById).mockReturnValue(portal);
 
-    await dispatchPortalCommand('g', { arguments: { Argument: 'asyar' } });
+    await dispatchPortalCommand('g', { arguments: { Argument: 'meridian' } });
 
     expect(mockResolvePortalTemplate).toHaveBeenCalledWith(
       'https://google.com/search?q={argument}',
-      { query: 'asyar', args: { Argument: 'asyar' } },
+      { query: 'meridian', args: { Argument: 'meridian' } },
       true,
     );
     expect(mockPortalOpenLink).toHaveBeenCalledWith(
-      'https://google.com/search?q=asyar',
+      'https://google.com/search?q=meridian',
       '/Applications/Safari.app',
     );
     expect(portalStore.recordOpen).toHaveBeenCalledWith('g');

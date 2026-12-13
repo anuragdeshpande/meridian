@@ -86,7 +86,7 @@ export class ApplicationService {
    * Tier 1 built-in capability — NOT exposed through the SDK to Tier 2
    * extensions. The Rust command rejects any non-core caller.
    *
-   * All safety checks (system-protected paths, Asyar self, .app extension,
+   * All safety checks (system-protected paths, Meridian self, .app extension,
    * existence, per-data-path validation) live in Rust; this is a
    * pass-through. The application-index watcher detects the bundle
    * disappearing from the scanned directory and fires

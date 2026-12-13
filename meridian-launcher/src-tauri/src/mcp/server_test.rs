@@ -29,7 +29,7 @@ async fn test_mcp_initialize() {
     assert_eq!(resp["jsonrpc"], "2.0");
     assert_eq!(resp["id"], 1);
     assert_eq!(resp["result"]["protocolVersion"], "2024-11-05");
-    assert_eq!(resp["result"]["serverInfo"]["name"], "asyar");
+    assert_eq!(resp["result"]["serverInfo"]["name"], "meridian");
     assert!(resp["result"]["capabilities"]["tools"].is_object());
 }
 
@@ -260,12 +260,12 @@ async fn test_mcp_unknown_allow_id_is_ignored() {
 #[test]
 fn test_parse_mcp_allow_flag() {
     assert_eq!(
-        parse_mcp_allow_flag(&["asyar".into(), "mcp-server".into()]),
+        parse_mcp_allow_flag(&["meridian".into(), "mcp-server".into()]),
         None
     );
     assert_eq!(
         parse_mcp_allow_flag(&[
-            "asyar".into(),
+            "meridian".into(),
             "mcp-server".into(),
             "--allow".into(),
             "calculator".into()
@@ -274,7 +274,7 @@ fn test_parse_mcp_allow_flag() {
     );
     assert_eq!(
         parse_mcp_allow_flag(&[
-            "asyar".into(),
+            "meridian".into(),
             "mcp-server".into(),
             "--allow".into(),
             "calculator,web-search".into()
@@ -283,14 +283,14 @@ fn test_parse_mcp_allow_flag() {
     );
     assert_eq!(
         parse_mcp_allow_flag(&[
-            "asyar".into(),
+            "meridian".into(),
             "mcp-server".into(),
             "--allow=calculator,fs-read".into()
         ]),
         Some(vec!["calculator".to_string(), "fs-read".to_string()])
     );
     assert_eq!(
-        parse_mcp_allow_flag(&["asyar".into(), "mcp-server".into(), "--allow".into()]),
+        parse_mcp_allow_flag(&["meridian".into(), "mcp-server".into(), "--allow".into()]),
         Some(vec![])
     );
 }

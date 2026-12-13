@@ -1,8 +1,8 @@
 /**
- * Asyar Design Tokens
+ * Meridian Design Tokens
  *
  * Import this file in your extension for IDE autocomplete and fallback values
- * during development. At runtime, the Asyar host injects the live theme values
+ * during development. At runtime, the Meridian host injects the live theme values
  * which override these fallbacks automatically.
  *
  * Usage:
@@ -22,7 +22,7 @@
   --accessory-popover-max-height: 320px;
 
   /* Backgrounds. Deep navy rather than neutral grey, and translucent — an
-     Asyar surface lets the desktop read through it. */
+     Meridian surface lets the desktop read through it. */
   --bg-primary: rgba(14, 16, 28, 0.72);
   --bg-secondary: rgba(24, 27, 42, 0.7);
   --bg-tertiary: rgba(32, 36, 54, 0.7);
@@ -47,7 +47,7 @@
   --divider-soft: rgba(160, 172, 220, 0.06);
 
   /* Accent — THE VOICE. Use for text, icons, strokes, and as the source for
-     a tinted background via color-mix. Reaches 4.5:1 on Asyar surfaces. */
+     a tinted background via color-mix. Reaches 4.5:1 on Meridian surfaces. */
   --accent-primary: #7b9cff;
   --accent-primary-rgb: 123, 156, 255;
   --accent-success: #3ed18f;
@@ -170,7 +170,7 @@
   --tracking-normal: 0em;
   --tracking-wide: 0.06em;
 
-  /* Motion. Four durations and four curves; every animation in Asyar is one
+  /* Motion. Four durations and four curves; every animation in Meridian is one
      of each. --ease-travel is the workhorse. --ease-settle is the only curve
      allowed to overshoot, and only on scale. */
   --dur-instant: 80ms;

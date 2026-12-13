@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve, posix } from 'node:path';
 import { mergeConfig, type Plugin, type UserConfig } from 'vite';
 
-const DEFAULT_VIEW_TITLE = 'Asyar Extension View';
+const DEFAULT_VIEW_TITLE = 'Meridian Extension View';
 
 function escapeHtml(text: string): string {
   return text
@@ -47,7 +47,7 @@ const VIEW_CANDIDATES = [
   'src/index.tsx',
 ] as const;
 
-function asyarVirtualHtmlPlugin(root: string, viewScriptPath: string): Plugin {
+function meridianVirtualHtmlPlugin(root: string, viewScriptPath: string): Plugin {
   const title = resolveExtensionTitle(root);
   return {
     name: 'meridian:virtual-html',
@@ -182,7 +182,7 @@ export function defineExtensionConfig(options: ExtensionConfigOptions = {}): Use
     if (typeof options.raycastCompat === 'string') compatDir = resolve(root, options.raycastCompat);
     else {
       try {
-        compatDir = dirname(require.resolve('@asyar/raycast-compat/package.json'));
+        compatDir = dirname(require.resolve('@meridian/raycast-compat/package.json'));
       } catch {
         compatDir = resolve(root, '../../packages/raycast-compat');
       }
@@ -192,9 +192,9 @@ export function defineExtensionConfig(options: ExtensionConfigOptions = {}): Use
     Object.assign(alias, {
       '@raycast/api': resolve(compatDir, 'src/index.ts'),
       '@raycast/utils': resolve(compatDir, 'src/utils/index.ts'),
-      '@asyar/raycast-compat/runner': resolve(compatDir, 'src/runner/index.ts'),
-      '@asyar/raycast-compat/utils': resolve(compatDir, 'src/utils/index.ts'),
-      '@asyar/raycast-compat': resolve(compatDir, 'src/index.ts'),
+      '@meridian/raycast-compat/runner': resolve(compatDir, 'src/runner/index.ts'),
+      '@meridian/raycast-compat/utils': resolve(compatDir, 'src/utils/index.ts'),
+      '@meridian/raycast-compat': resolve(compatDir, 'src/index.ts'),
     });
     for (const id of [
       'react/jsx-runtime',
@@ -212,7 +212,7 @@ export function defineExtensionConfig(options: ExtensionConfigOptions = {}): Use
       root,
       plugins:
         needsVirtualHtml && resolvedViewPath
-          ? [asyarVirtualHtmlPlugin(root, resolvedViewPath)]
+          ? [meridianVirtualHtmlPlugin(root, resolvedViewPath)]
           : [],
       resolve: { alias },
       ...(options.raycastCompat ? { esbuild: { jsx: 'automatic' } } : {}),

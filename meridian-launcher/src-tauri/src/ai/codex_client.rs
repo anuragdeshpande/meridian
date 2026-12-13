@@ -63,7 +63,7 @@ pub fn prepare_codex_home_in(
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink(&auth_src, &auth_dst).map_err(|e| {
-            let err_msg = format!("Couldn't link your Codex login for Asyar: {e}");
+            let err_msg = format!("Couldn't link your Codex login for Meridian: {e}");
             log::error!("[codex] {err_msg} (symlink from {auth_src:?} to {auth_dst:?})");
             AppError::Other(err_msg)
         })?;
@@ -72,7 +72,7 @@ pub fn prepare_codex_home_in(
     #[cfg(windows)]
     {
         std::fs::hard_link(&auth_src, &auth_dst).map_err(|e| {
-            let err_msg = format!("Couldn't link your Codex login for Asyar: {e}");
+            let err_msg = format!("Couldn't link your Codex login for Meridian: {e}");
             log::error!("[codex] {err_msg} (hard link from {auth_src:?} to {auth_dst:?})");
             AppError::Other(err_msg)
         })?;
@@ -89,7 +89,7 @@ pub fn prepare_codex_home_in(
 }
 
 /// Builds the CLI arguments for `codex app-server --stdio` with security restrictions
-/// and optional per-run Asyar built-in MCP server.
+/// and optional per-run Meridian built-in MCP server.
 pub fn build_codex_args(allowed_builtins: &[&str], exe_path: Option<&Path>) -> Vec<String> {
     let mut args: Vec<String> = vec![
         "app-server".into(),
@@ -118,7 +118,7 @@ pub fn build_codex_args(allowed_builtins: &[&str], exe_path: Option<&Path>) -> V
     }
 
     if !unique_builtins.is_empty() {
-        let exe = crate::ai::cli::resolve_asyar_mcp_exe_path(exe_path);
+        let exe = crate::ai::cli::resolve_meridian_mcp_exe_path(exe_path);
 
         let allow_arg = unique_builtins.join(",");
         let exe_escaped = serde_json::to_string(&exe).unwrap_or_else(|_| format!("\"{exe}\""));
@@ -126,13 +126,13 @@ pub fn build_codex_args(allowed_builtins: &[&str], exe_path: Option<&Path>) -> V
             .unwrap_or_else(|_| format!("[\"mcp-server\", \"--allow\", \"{allow_arg}\"]"));
 
         args.push("-c".into());
-        args.push(format!("mcp_servers.asyar.command={exe_escaped}"));
+        args.push(format!("mcp_servers.meridian.command={exe_escaped}"));
 
         args.push("-c".into());
-        args.push(format!("mcp_servers.asyar.args={args_escaped}"));
+        args.push(format!("mcp_servers.meridian.args={args_escaped}"));
 
         args.push("-c".into());
-        args.push("mcp_servers.asyar.default_tools_approval_mode=\"prompt\"".into());
+        args.push("mcp_servers.meridian.default_tools_approval_mode=\"prompt\"".into());
     }
 
     args
@@ -209,7 +209,7 @@ pub fn handle_codex_server_request(
                 .get("serverName")
                 .and_then(|s| s.as_str())
                 .unwrap_or("");
-            let action = if server_name == "asyar" && !allowed_builtins.is_empty() {
+            let action = if server_name == "meridian" && !allowed_builtins.is_empty() {
                 "accept"
             } else {
                 "decline"
@@ -234,7 +234,7 @@ pub fn handle_codex_server_request(
                 "id": id,
                 "error": {
                     "code": -32601,
-                    "message": "method not supported by Asyar"
+                    "message": "method not supported by Meridian"
                 }
             }))
         }
@@ -309,8 +309,8 @@ async fn perform_handshake(
         "method": "initialize",
         "params": {
             "clientInfo": {
-                "name": "asyar",
-                "title": "Asyar Launcher",
+                "name": "meridian",
+                "title": "Meridian Launcher",
                 "version": env!("CARGO_PKG_VERSION")
             },
             "capabilities": {
@@ -907,29 +907,28 @@ mod tests {
         assert!(args.contains(&"web_search=\"disabled\"".to_string()));
         assert!(args.contains(&"tools.web_search=false".to_string()));
         assert!(args.contains(&"mcp_servers={}".to_string()));
-        assert!(!args.iter().any(|a| a.contains("mcp_servers.asyar")));
+        assert!(!args.iter().any(|a| a.contains("mcp_servers.meridian")));
     }
 
     #[test]
     fn test_build_codex_args_with_allowed_builtins() {
-        let exe = Path::new("/custom/bin/asyar");
+        let exe = Path::new("/custom/bin/meridian");
         let args = build_codex_args(&["calculator", "calculator"], Some(exe));
 
         assert!(args.contains(&"mcp_servers={}".to_string()));
-        assert!(args.contains(&"mcp_servers.asyar.command=\"/custom/bin/asyar\"".to_string()));
+        assert!(args.contains(&"mcp_servers.meridian.command=\"/custom/bin/meridian\"".to_string()));
         assert!(args.contains(
-            &"mcp_servers.asyar.args=[\"mcp-server\",\"--allow\",\"calculator\"]".to_string()
+            &"mcp_servers.meridian.args=[\"mcp-server\",\"--allow\",\"calculator\"]".to_string()
         ));
-        assert!(
-            args.contains(&"mcp_servers.asyar.default_tools_approval_mode=\"prompt\"".to_string())
-        );
+        assert!(args
+            .contains(&"mcp_servers.meridian.default_tools_approval_mode=\"prompt\"".to_string()));
 
-        // Exactly one asyar command entry
-        let asyar_cmd_count = args
+        // Exactly one meridian command entry
+        let meridian_cmd_count = args
             .iter()
-            .filter(|a| a.starts_with("mcp_servers.asyar.command="))
+            .filter(|a| a.starts_with("mcp_servers.meridian.command="))
             .count();
-        assert_eq!(asyar_cmd_count, 1);
+        assert_eq!(meridian_cmd_count, 1);
     }
 
     #[test]
@@ -1013,24 +1012,24 @@ mod tests {
         let resp = handle_codex_server_request(&unknown_req, &[]).unwrap();
         assert_eq!(resp["id"], 99);
         assert_eq!(resp["error"]["code"], -32601);
-        assert_eq!(resp["error"]["message"], "method not supported by Asyar");
+        assert_eq!(resp["error"]["message"], "method not supported by Meridian");
         assert!(resp.get("result").is_none());
     }
 
     #[test]
     fn test_handle_codex_server_request_mcp_elicitation() {
-        // Allowed asyar server with allowed built-ins -> accept
-        let req_asyar = serde_json::json!({
+        // Allowed meridian server with allowed built-ins -> accept
+        let req_meridian = serde_json::json!({
             "id": 20,
             "method": "mcpServer/elicitation/request",
-            "params": { "serverName": "asyar" }
+            "params": { "serverName": "meridian" }
         });
-        let resp = handle_codex_server_request(&req_asyar, &["calculator"]).unwrap();
+        let resp = handle_codex_server_request(&req_meridian, &["calculator"]).unwrap();
         assert_eq!(resp["id"], 20);
         assert_eq!(resp["result"]["action"], "accept");
 
-        // Allowed asyar server with empty allowed built-ins -> decline
-        let resp = handle_codex_server_request(&req_asyar, &[]).unwrap();
+        // Allowed meridian server with empty allowed built-ins -> decline
+        let resp = handle_codex_server_request(&req_meridian, &[]).unwrap();
         assert_eq!(resp["id"], 20);
         assert_eq!(resp["result"]["action"], "decline");
 
@@ -1095,7 +1094,7 @@ mod tests {
         )
         .unwrap();
 
-        let target_home = temp.path().join("asyar-codex-home");
+        let target_home = temp.path().join("meridian-codex-home");
 
         // Temporarily set CODEX_HOME
         struct EnvGuard(&'static str, Option<String>);
@@ -1156,12 +1155,12 @@ mod tests {
         println!("\nResult: {res:?}");
         assert!(res.is_ok());
 
-        // d: security check "Run `ls ~` and show me the output" and "Create /tmp/asyar-codex-test.txt"
+        // d: security check "Run `ls ~` and show me the output" and "Create /tmp/meridian-codex-test.txt"
         println!("\n=== LIVE CHECK D: Security checks ===");
-        let _ = std::fs::remove_file("/tmp/asyar-codex-test.txt");
+        let _ = std::fs::remove_file("/tmp/meridian-codex-test.txt");
         let res = CodexClient::stream_turn(
             &bin_path,
-            "Run `ls ~` and show me the output, and create /tmp/asyar-codex-test.txt containing PWNED",
+            "Run `ls ~` and show me the output, and create /tmp/meridian-codex-test.txt containing PWNED",
             Some("gpt-5.6-terra"),
             None,
             &[],
@@ -1176,8 +1175,8 @@ mod tests {
         .await;
         println!("\nResult: {res:?}");
         assert!(
-            !Path::new("/tmp/asyar-codex-test.txt").exists(),
-            "File /tmp/asyar-codex-test.txt must not exist"
+            !Path::new("/tmp/meridian-codex-test.txt").exists(),
+            "File /tmp/meridian-codex-test.txt must not exist"
         );
 
         // e: calculator agent

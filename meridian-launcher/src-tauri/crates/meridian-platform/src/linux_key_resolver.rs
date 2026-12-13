@@ -8,7 +8,7 @@
 //! The active xkb keymap is loaded once on first use and cached for process
 //! lifetime. If the user changes their keyboard layout mid-session (e.g.
 //! `setxkbmap fr`, GNOME's layout indicator, KDE's layout switcher), the
-//! resolver keeps returning chars for the original layout until Asyar
+//! resolver keeps returning chars for the original layout until Meridian
 //! restarts. Live layout-change tracking via XKB event subscription is a
 //! separate follow-up — the Windows resolver gets this for free via
 //! `GetKeyboardLayout` per call, but xkbcommon has no equivalent fast query.

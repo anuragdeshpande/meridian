@@ -195,17 +195,17 @@ class FeedbackService implements IFeedbackService {
   }
 
   announce(announcement: FeedbackAnnouncement): Promise<void> {
-    return this.announceForExtension('asyar', announcement);
+    return this.announceForExtension('meridian', announcement);
   }
 
   async announceFromHost(options: HostAnnouncementOptions): Promise<void> {
     if (this.activeAnnouncement) return;
-    if (!(await feedbackCommands.acceptAnnouncement('asyar', options.id))) return;
-    this.activeAnnouncement = { ...options, extensionId: 'asyar' };
+    if (!(await feedbackCommands.acceptAnnouncement('meridian', options.id))) return;
+    this.activeAnnouncement = { ...options, extensionId: 'meridian' };
   }
 
   sendBackground(options: NotificationOptions): Promise<string> {
-    return this.sendBackgroundForSource('asyar', options);
+    return this.sendBackgroundForSource('meridian', options);
   }
 
   sendBackgroundForSource(sourceId: string, options: NotificationOptions): Promise<string> {
@@ -213,7 +213,7 @@ class FeedbackService implements IFeedbackService {
   }
 
   dismissBackground(feedbackId: string): Promise<void> {
-    return this.dismissBackgroundForSource('asyar', feedbackId);
+    return this.dismissBackgroundForSource('meridian', feedbackId);
   }
 
   dismissBackgroundForSource(sourceId: string, feedbackId: string): Promise<void> {

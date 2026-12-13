@@ -1024,8 +1024,11 @@ fn build_openrouter_request(
     let mut headers = HashMap::new();
     headers.insert("Content-Type".to_string(), "application/json".to_string());
     headers.insert("Authorization".to_string(), format!("Bearer {api_key}"));
-    headers.insert("HTTP-Referer".to_string(), "https://asyar.app".to_string());
-    headers.insert("X-Title".to_string(), "Asyar".to_string());
+    headers.insert(
+        "HTTP-Referer".to_string(),
+        "https://meridian.app".to_string(),
+    );
+    headers.insert("X-Title".to_string(), "Meridian".to_string());
 
     let mut msgs = Vec::new();
     if let Some(ref sys) = params.system_prompt {

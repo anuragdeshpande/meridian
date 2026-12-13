@@ -444,20 +444,20 @@ pub(crate) fn check_version_conflict(
     }
 }
 
-/// Validate that a file path exists and has a .meridian or .asyar extension.
+/// Validate that a file path exists and has a .meridian extension.
 pub(crate) fn validate_file_path(path: &Path) -> Result<(), AppError> {
     if !path.exists() {
         return Err(AppError::NotFound(format!("File not found: {:?}", path)));
     }
     match path.extension().and_then(|e| e.to_str()) {
-        Some("meridian") | Some("asyar") => Ok(()),
+        Some("meridian") => Ok(()),
         _ => Err(AppError::Validation(
-            "File must have .meridian or .asyar extension".to_string(),
+            "File must have .meridian extension".to_string(),
         )),
     }
 }
 
-/// Install an extension from a local .asyar file.
+/// Install an extension from a local .meridian file.
 pub(crate) async fn install_from_file(
     app_handle: &AppHandle,
     file_path: &str,
@@ -1296,16 +1296,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn validate_file_path_accepts_meridian_and_legacy_asyar() {
+    async fn validate_file_path_accepts_meridian_extension() {
         let tmp = tempfile::NamedTempFile::new().unwrap();
         let meridian_path = tmp.path().with_extension("meridian");
-        let asyar_path = tmp.path().with_extension("asyar");
         std::fs::copy(tmp.path(), &meridian_path).unwrap();
-        std::fs::copy(tmp.path(), &asyar_path).unwrap();
         assert!(validate_file_path(&meridian_path).is_ok());
-        assert!(validate_file_path(&asyar_path).is_ok());
         let _ = std::fs::remove_file(&meridian_path);
-        let _ = std::fs::remove_file(&asyar_path);
     }
 
     #[tokio::test]

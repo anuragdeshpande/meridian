@@ -1,7 +1,7 @@
 [package]
 name = "meridian-search"
 version = "0.1.0"
-description = "Pure fuzzy ranking, classification, and scoring engine for Asyar."
+description = "Pure fuzzy ranking, classification, and scoring engine for Meridian."
 authors = ["Khoshbin Ali <xoshbin@gmail.com>"]
 license = "GPL-3.0-only"
 edition = "2021"

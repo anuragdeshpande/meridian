@@ -426,7 +426,7 @@ pub async fn handle_rpc(
 
         // ── AI ────────────────────────────────────────────────────────────────
         "ai.ask" => Err(AppError::Validation(
-            "Raycast AI.ask is not bridged to an extension provider; configure an Asyar Agent instead".into(),
+            "Raycast AI.ask is not bridged to an extension provider; configure an Meridian Agent instead".into(),
         )),
 
         other => Err(AppError::Validation(format!(

@@ -65,7 +65,7 @@ describe('ThemePicker', () => {
           {
             id: 'com.archipelago.meridian.tokyo-night',
             name: 'Tokyo Night',
-            author: 'Asyar',
+            author: 'Meridian',
             version: '1.0.0',
           },
         ],

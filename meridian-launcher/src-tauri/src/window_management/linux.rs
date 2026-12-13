@@ -72,7 +72,7 @@ fn check_x11_inner(prev_wid: u64, is_wayland: bool) -> Result<(), AppError> {
     if is_wayland {
         return Err(AppError::Platform(
             "Window management is not supported on Wayland. \
-             Start Asyar in an X11/XOrg session."
+             Start Meridian in an X11/XOrg session."
                 .to_string(),
         ));
     }

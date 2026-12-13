@@ -301,7 +301,7 @@ export function describePermission(permission: string): PermissionDisplay {
   }
   return {
     title: permission,
-    description: 'Not recognized by this version of Asyar.',
+    description: 'Not recognized by this version of Meridian.',
     known: false,
   };
 }

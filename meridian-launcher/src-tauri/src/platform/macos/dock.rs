@@ -1,6 +1,6 @@
 use tauri::{AppHandle, Manager};
 
-/// Windows that behave like a normal app window: while one is visible, Asyar
+/// Windows that behave like a normal app window: while one is visible, Meridian
 /// shows in the Dock and Cmd+Tab switcher even when "Show in Dock" is off
 const APP_WINDOW_LABELS: [&str; 2] = [
     crate::SETTINGS_LABEL,
@@ -13,7 +13,7 @@ pub fn sync_activation_policy(app: &AppHandle) {
     apply_activation_policy(app, crate::bootstrap::windows::read_show_dock_icon(app));
 }
 
-/// Whether Asyar should present as a regular (Dock + Cmd+Tab) application.
+/// Whether Meridian should present as a regular (Dock + Cmd+Tab) application.
 ///
 /// `Regular` whenever the user opted into the Dock icon, and also — regardless
 /// of that setting — while an app-style window is on screen, so the window can

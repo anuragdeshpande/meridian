@@ -2,7 +2,7 @@
  * Lightweight, zero-dependency semver comparator and validator.
  *
  * Checks whether the host's supported SDK version satisfies the extension's
- * declared `asyarSdk` version requirement or semver range.
+ * declared `meridianSdk` version requirement or semver range.
  *
  * Decoupled from third-party CommonJS libraries (e.g. `semver`) to eliminate
  * Vite pre-bundling invalidation and 504 (Outdated Optimize Dep) errors on

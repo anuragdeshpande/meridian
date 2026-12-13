@@ -1,4 +1,4 @@
-/** All CSS custom property names that belong to the Asyar design system. */
+/** All CSS custom property names that belong to the Meridian design system. */
 export const THEME_VAR_NAMES: readonly string[] = [
   '--bg-primary',
   '--bg-secondary',
@@ -26,7 +26,7 @@ export const THEME_VAR_NAMES: readonly string[] = [
   '--accent-warning',
   '--accent-danger',
   // The fill ramp. Separate from the four above because a colour saturated
-  // enough to read as text on an Asyar surface is too light to carry white
+  // enough to read as text on an Meridian surface is too light to carry white
   // text on top of it — no single value satisfies both. These are the ones
   // verified to carry --text-on-accent at 4.5:1.
   '--accent-primary-fill',
@@ -164,7 +164,7 @@ export const THEMEABLE_VAR_NAMES: readonly string[] = THEME_VAR_NAMES.filter(
 );
 
 /**
- * Reads the current computed values of all Asyar design token CSS variables
+ * Reads the current computed values of all Meridian design token CSS variables
  * from the given element (should be document.documentElement).
  * Returns a plain object mapping variable name → computed value string.
  */

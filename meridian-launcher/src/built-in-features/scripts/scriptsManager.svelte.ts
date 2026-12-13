@@ -222,7 +222,7 @@ export class ScriptsManager {
           context: {
             script: name,
             path: s.absolutePath,
-            message: `Inline script ${name} requested a refreshTime below 10s. Raised to 10s (Asyar minimum).`,
+            message: `Inline script ${name} requested a refreshTime below 10s. Raised to 10s (Meridian minimum).`,
           },
         });
       }

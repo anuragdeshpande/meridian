@@ -53,7 +53,7 @@ async fn fetch_beta_manifest_url(repo: &str, app_version: &str) -> Result<Option
 
     let resp = client
         .get(github_releases_api_url(repo))
-        .header("User-Agent", format!("asyar/{app_version}"))
+        .header("User-Agent", format!("meridian/{app_version}"))
         .header("Accept", "application/vnd.github+json")
         .send()
         .await
@@ -91,7 +91,7 @@ pub async fn check_and_maybe_download(
     app: &AppHandle,
     channel: &str,
 ) -> Result<Option<String>, String> {
-    // Never self-update in dev builds: tauri-plugin-updater treats `target/debug/asyar`
+    // Never self-update in dev builds: tauri-plugin-updater treats `target/debug/meridian`
     // as a `.app` bundle, clobbering `target/debug/` and breaking macOS TCC/Accessibility.
     if cfg!(debug_assertions) {
         info!("app_updater: skipping update check in dev build");
@@ -347,7 +347,7 @@ mod tests {
             GitHubRelease {
                 draft: false,
                 assets: vec![GitHubReleaseAsset {
-                    name: "asyar_0.1.3_arm64.dmg".into(),
+                    name: "meridian_0.1.3_arm64.dmg".into(),
                     browser_download_url: "https://example.com/no-manifest.dmg".into(),
                 }],
             },
@@ -355,7 +355,7 @@ mod tests {
                 draft: false,
                 assets: vec![
                     GitHubReleaseAsset {
-                        name: "asyar_0.1.2-6_arm64.dmg".into(),
+                        name: "meridian_0.1.2-6_arm64.dmg".into(),
                         browser_download_url: "https://example.com/beta.dmg".into(),
                     },
                     GitHubReleaseAsset {

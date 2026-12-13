@@ -37,13 +37,13 @@
 /* ── Root Tokens ────────────────────────────────────────── */
 
 /* ═══════════════════════════════════════════════════════════════════════
-   MEASURE — Asyar's design language.
+   MEASURE — Meridian's design language.
 
    The full specification lives in docs/reference/design-system/design-language.md;
    the decision rules an agent needs live in .agents/skills/design-language/SKILL.md.
    This file is where both become real.
 
-   Every value in Asyar is measured, not chosen. This file is the set of
+   Every value in Meridian is measured, not chosen. This file is the set of
    measurements, and a value that is not in it does not exist. Four
    principles govern what goes in:
 
@@ -93,7 +93,7 @@
   border-radius: 20px;
 
   /* ── Typography ────────────────────────────────────────────────────────
-     Satoshi on every platform, macOS included. Asyar previously deferred to
+     Satoshi on every platform, macOS included. Meridian previously deferred to
      San Francisco on macOS; that made the app typographically anonymous on
      its primary platform, which is incompatible with having a design
      language at all. The variable font is vendored above, so this costs one
@@ -150,7 +150,7 @@
 
      Canvas surface for external content (URL previews, embedded HTML) that
      assumes a white page. Constant across themes — it is someone else's
-     document, not an Asyar surface. */
+     document, not an Meridian surface. */
   --surface-canvas: #ffffff;
 
   /* Text and icons sitting ON any filled, saturated surface — an accent
@@ -239,7 +239,7 @@
      At 38px with rows touching, nine rows fill 342px and the tenth peeks in
      below them — a cue that the list scrolls. It was 40px (an exact
      nine-row fit) before the launcher polish pass matched the reference
-     density. Change this and you change how much of Asyar is visible. */
+     density. Change this and you change how much of Meridian is visible. */
   --shell-row-h: 38px;
 
   /* List rows: the Balanced density. LauncherListRow and ListItem set these
@@ -389,7 +389,7 @@
 }
 
 /* Satoshi renders on every platform, macOS included — there is deliberately
-   no per-platform --font-ui override here any more. Asyar used to fall back
+   no per-platform --font-ui override here any more. Meridian used to fall back
    to San Francisco on macOS, which meant the app had no typographic identity
    on the platform most of its users are on.
 
@@ -426,7 +426,7 @@ select:focus-visible,
 }
 
 /* ── Reduced motion ───────────────────────────────────────
-   Motion in Asyar reports state; it never carries state on its own. That is
+   Motion in Meridian reports state; it never carries state on its own. That is
    what makes this blanket rule safe: every state in the app is distinguishable
    with all animation removed, so collapsing durations globally cannot hide
    anything. Previously only four components honoured this setting, which meant

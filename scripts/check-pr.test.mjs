@@ -22,7 +22,7 @@ const VALID_BODY = `## What changed
 ## AI usage
 
 - [ ] AI tools helped produce this change.
-- [ ] I ran the \`asyar-contribution\` skill (\`.agents/skills/asyar-contribution/SKILL.md\`), followed it, and reviewed every generated line.
+- [ ] I ran the \`meridian-contribution\` skill (\`.agents/skills/meridian-contribution/SKILL.md\`), followed it, and reviewed every generated line.
 
 ## Boundaries
 
@@ -33,8 +33,8 @@ const VALID_BODY = `## What changed
 `;
 
 const AI_BOTH_CHECKED = VALID_BODY.replace(
-  '- [ ] AI tools helped produce this change.\n- [ ] I ran the `asyar-contribution`',
-  '- [x] AI tools helped produce this change.\n- [x] I ran the `asyar-contribution`',
+  '- [ ] AI tools helped produce this change.\n- [ ] I ran the `meridian-contribution`',
+  '- [x] AI tools helped produce this change.\n- [x] I ran the `meridian-contribution`',
 );
 
 test('passes for a complete human-authored PR body', () => {
@@ -54,7 +54,7 @@ test('fails when AI tools helped is checked without running the skill', () => {
   );
   const result = validatePullRequestBody({ body, author: 'contributor' });
   assert.equal(result.ok, false);
-  assert.ok(result.errors.some((err) => err.includes('asyar-contribution')));
+  assert.ok(result.errors.some((err) => err.includes('meridian-contribution')));
 });
 
 test('fails when the AI usage section is removed', () => {

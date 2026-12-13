@@ -485,12 +485,12 @@ describe('agentSwitcherOptions', () => {
   it('lists chat agents by name and leaves silent agents out', () => {
     expect(
       agentSwitcherOptions([
-        { id: 'a', name: 'Asyar Assistant', silent: false },
+        { id: 'a', name: 'Meridian Assistant', silent: false },
         { id: 'b', name: 'Fix Grammar', silent: true },
         { id: 'c', name: 'Research', silent: false },
       ]),
     ).toEqual([
-      { value: 'a', title: 'Asyar Assistant' },
+      { value: 'a', title: 'Meridian Assistant' },
       { value: 'c', title: 'Research' },
     ]);
   });
@@ -512,11 +512,11 @@ describe('chatSubtitle', () => {
   it('uses a custom provider name and skips an empty model', () => {
     expect(
       chatSubtitle(
-        { name: 'Asyar Assistant', providerId: 'work', modelId: '' },
+        { name: 'Meridian Assistant', providerId: 'work', modelId: '' },
         { work: { enabled: true, providerType: 'anthropic', name: 'Work' } },
         plugins,
       ),
-    ).toBe('Asyar Assistant · Work');
+    ).toBe('Meridian Assistant · Work');
   });
 
   it('falls back to the provider id when it is unknown', () => {

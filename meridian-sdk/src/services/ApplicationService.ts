@@ -102,14 +102,14 @@ export interface IApplicationService {
 
   /**
    * Gracefully quits a running application (`NSRunningApplication.terminate`
-   * on macOS, `WM_CLOSE` / `SIGTERM` elsewhere). Refuses Asyar itself and
+   * on macOS, `WM_CLOSE` / `SIGTERM` elsewhere). Refuses Meridian itself and
    * OS-critical system processes. Requires 'application:quit' permission.
    */
   quit(target: AppQuitTarget): Promise<QuitApplicationResult>;
 
   /**
    * Force-quits a running application immediately (`forceTerminate` on macOS,
-   * `TerminateProcess` / `SIGKILL` elsewhere). Refuses Asyar itself and
+   * `TerminateProcess` / `SIGKILL` elsewhere). Refuses Meridian itself and
    * OS-critical system processes. Requires 'application:quit' permission.
    */
   forceQuit(target: AppQuitTarget): Promise<QuitApplicationResult>;

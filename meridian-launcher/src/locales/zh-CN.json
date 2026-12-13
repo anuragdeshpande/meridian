@@ -886,9 +886,7 @@
     }
   },
   "onboarding": {
-    "open_asyar": "打开 Meridian",
     "youre_set": "一切就绪",
-    "thats_asyar": "这就是 Meridian —— 开始飞速使用吧",
     "cheatsheet_desc": "记住这五个快捷键。你随时可以在设置中重新运行本引导。",
     "shortcut_toggle": "打开 / 隐藏 Meridian",
     "shortcut_ai": "向 AI 提问 · 填充命令参数",
@@ -1150,7 +1148,10 @@
     "shortcut_portals_tab": "Expand Live Search Portal arguments",
     "pers_migrate_raycast_password": "Archive password",
     "pers_migrate_imported": "Imported",
-    "shortcut_clipboard": "Open Clipboard History"
+    "shortcut_clipboard": "Open Clipboard History",
+    "perm_resumed_banner": "Resumed where you left off after restart",
+    "perm_relaunch_btn": "Relaunch Meridian",
+    "perm_relaunch_hint": "If macOS asks for a restart to apply permission, relaunch — onboarding resumes here."
   },
   "dev": {
     "no_enabled_extensions": "没有已启用的扩展",
@@ -1305,7 +1306,7 @@
         "clear_all_desc": "永久删除所有片段"
       },
       "ui": {
-        "accessibility_warning": "后台展开需要辅助功能权限。请打开“系统设置 → 隐私与安全性 → 辅助功能”并添加 Meridian。如果处于开发环境，请添加位于以下路径的二进制文件：src-tauri/target/debug/asyar",
+        "accessibility_warning": "后台展开需要辅助功能权限。请打开“系统设置 → 隐私与安全性 → 辅助功能”并添加 Meridian。如果处于开发环境，请添加位于以下路径的二进制文件：src-tauri/target/debug/meridian",
         "open_settings": "打开系统设置",
         "recheck": "重新检查权限",
         "all": "所有片段",
@@ -1873,7 +1874,7 @@
       "action_build_another": "再构建一个",
       "action_build_another_desc": "开始一个新的 AI 辅助扩展构建",
       "action_publish_store": "发布到 Meridian 商店",
-      "action_publish_store_desc": "通过 asyar publish 将此扩展发布到 Meridian 商店",
+      "action_publish_store_desc": "通过 meridian publish 将此扩展发布到 Meridian 商店",
       "action_retry_build": "优化并重试",
       "action_retry_build_desc": "使用相同的提示词重试构建",
       "action_start_over": "重新开始",

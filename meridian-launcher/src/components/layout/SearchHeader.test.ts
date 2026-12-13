@@ -49,7 +49,7 @@ describe('SearchHeader context hints', () => {
 
 describe('SearchHeader searchbar accessory', () => {
   const options = [
-    { value: 'a', title: 'Asyar Assistant' },
+    { value: 'a', title: 'Meridian Assistant' },
     { value: 'b', title: 'Research' },
   ];
 
@@ -65,7 +65,7 @@ describe('SearchHeader searchbar accessory', () => {
     });
 
     expect(view.container.querySelector('.context-search-row')).not.toBeNull();
-    expect(view.container.textContent).toContain('Asyar Assistant');
+    expect(view.container.textContent).toContain('Meridian Assistant');
     searchBarAccessoryService.clear();
   });
 
@@ -74,7 +74,7 @@ describe('SearchHeader searchbar accessory', () => {
     const view = render(SearchHeader, {
       activeContext: { id: 'agents:default', name: 'AI', icon: '💬' },
     });
-    expect(view.container.textContent).not.toContain('Asyar Assistant');
+    expect(view.container.textContent).not.toContain('Meridian Assistant');
   });
 
   it('does not crash when exiting context mode in the same flush that unmounts the active view and clears its accessory', async () => {
@@ -152,7 +152,7 @@ describe('SearchHeader searchbar accessory', () => {
 
     const view = render(SingleRoot as any);
     expect(view.container.querySelector('.context-search-row')).not.toBeNull();
-    expect(view.container.textContent).toContain('Asyar Assistant');
+    expect(view.container.textContent).toContain('Meridian Assistant');
 
     expect(() =>
       flushSync(() => {
@@ -163,6 +163,6 @@ describe('SearchHeader searchbar accessory', () => {
 
     expect(view.container.querySelector('.context-search-row')).toBeNull();
     expect(view.container.querySelector('.search-input-row')).not.toBeNull();
-    expect(view.container.textContent).not.toContain('Asyar Assistant');
+    expect(view.container.textContent).not.toContain('Meridian Assistant');
   });
 });

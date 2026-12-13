@@ -26,7 +26,7 @@ pub(crate) async fn fetch_url_with_secrets_inner(
 fn require_secret_caller(caller: &Option<String>) -> Result<&str, AppError> {
     caller
         .as_deref()
-        .filter(|id| !id.is_empty() && *id != "asyar")
+        .filter(|id| !id.is_empty() && *id != "meridian")
         .ok_or_else(|| AppError::Permission("Secret requests require an extension caller".into()))
 }
 
@@ -84,10 +84,10 @@ mod secret_tests {
         }
     }
     #[tokio::test]
-    async fn fetch_url_with_secrets_rejects_none_and_asyar_caller() {
+    async fn fetch_url_with_secrets_rejects_none_and_meridian_caller() {
         let r = ExtensionPermissionRegistry::new();
         let env = SecretEnv::insecure_for_tests();
-        for caller in [None, Some("asyar".into())] {
+        for caller in [None, Some("meridian".into())] {
             assert!(fetch_url_with_secrets_inner(
                 &r,
                 caller,
@@ -135,7 +135,7 @@ pub struct WebSocketConnectRequest {
     origin_role: Option<String>,
 }
 
-/// Enables or disables launching Asyar at login (autostart).
+/// Enables or disables launching Meridian at login (autostart).
 #[tauri::command]
 pub async fn initialize_autostart_from_settings(
     app_handle: AppHandle,
@@ -176,7 +176,7 @@ pub async fn initialize_autostart_from_settings(
     Ok(())
 }
 
-/// Returns `true` if Asyar is configured to launch at login.
+/// Returns `true` if Meridian is configured to launch at login.
 #[tauri::command]
 pub async fn get_autostart_status(app_handle: AppHandle) -> Result<bool, AppError> {
     #[cfg(desktop)]
@@ -374,7 +374,7 @@ mod remote_icon_tests {
     fn remote_icons_require_a_real_extension_with_network() {
         let registry = ExtensionPermissionRegistry::new();
 
-        for owner in ["", "asyar"] {
+        for owner in ["", "meridian"] {
             assert!(
                 check_remote_icon_caller(&registry, owner).is_err(),
                 "{owner}"

@@ -495,7 +495,7 @@ pub struct ExtensionManifest {
     pub permission_args: Option<serde_json::Map<String, serde_json::Value>>,
     #[serde(default)]
     pub min_app_version: Option<String>,
-    #[serde(default, alias = "asyarSdk")]
+    #[serde(default, alias = "meridianSdk")]
     pub meridian_sdk: Option<String>,
     #[serde(default)]
     pub platforms: Option<Vec<String>>,
@@ -653,7 +653,7 @@ pub struct ExtensionRecord {
     /// extension has no view commands. Computed from `manifest` at discovery
     /// time so the frontend does not need to re-derive it.
     pub first_view_component: Option<String>,
-    /// Execution runtime kind (`native` for built-ins/Asyar SDK extensions, `raycast` for imported Raycast extensions).
+    /// Execution runtime kind (`native` for built-ins/Meridian SDK extensions, `raycast` for imported Raycast extensions).
     #[serde(default)]
     pub runtime_kind: ExtensionRuntimeKind,
     /// Sorted command names declared as `mode: "menu-bar"` (Raycast extensions).
@@ -1145,7 +1145,7 @@ mod tests {
                 "version": "0.1.0",
                 "permissions": ["fs:watch"],
                 "permissionArgs": {
-                    "fs:watch": ["/tmp/asyar-fs-watch/**", "/tmp/asyar-ssh-config"]
+                    "fs:watch": ["/tmp/meridian-fs-watch/**", "/tmp/meridian-ssh-config"]
                 }
             }),
         );

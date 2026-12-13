@@ -17,7 +17,7 @@ pub fn validate_keychain_source(
         || account.is_some_and(|s| s.chars().any(char::is_control))
         || lower == crate::crypto::keystore::KEYCHAIN_SERVICE.to_lowercase()
         || lower == crate::browser::bridge::token_store::KEYRING_SERVICE.to_lowercase()
-        || lower.starts_with("asyar")
+        || lower.starts_with("meridian")
         || lower.starts_with("com.archipelago.meridian.")
         || lower.ends_with("safe storage")
         || lower.starts_with("com.apple.")

@@ -6,7 +6,7 @@ use crate::extensions::CommandArgument;
 /// Lowest legal refreshTime; Raycast parity.
 pub const MIN_REFRESH_TIME_SECONDS: u64 = 10;
 
-/// Execution mode declared by `# @asyar.mode <value>`. Mirrors Raycast's
+/// Execution mode declared by `# @meridian.mode <value>`. Mirrors Raycast's
 /// `mode` script directive. `Compact` is the default when no directive is
 /// present and matches today's "run-once, show subtitle on the row while
 /// active" behavior. Only `Inline` is fully wired in this iteration; the
@@ -27,15 +27,15 @@ pub struct ParsedScriptHeader {
     pub title: Option<String>,
     pub icon: Option<String>,
     pub arguments: Vec<CommandArgument>,
-    /// Names from `@asyar.requireAnyOf`, validated against the declared
+    /// Names from `@meridian.requireAnyOf`, validated against the declared
     /// arguments with the same rules as a manifest group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub require_any_of: Option<Vec<String>>,
     /// Declared execution mode. Defaults to `Compact` when the script
-    /// omits `@asyar.mode`.
+    /// omits `@meridian.mode`.
     #[serde(default)]
     pub mode: ScriptMode,
-    /// `Some(seconds)` when the script declared a `@asyar.refreshTime`,
+    /// `Some(seconds)` when the script declared a `@meridian.refreshTime`,
     /// already clamped to the 10s floor. `None` when the directive is
     /// absent — required for inline mode to actually tick.
     #[serde(default)]
@@ -87,13 +87,13 @@ pub fn parse_header(content: &str) -> Result<ParsedScriptHeader, HeaderError> {
         // Strip leading '#' and any whitespace
         let body = line.trim_start_matches('#').trim_start();
 
-        if let Some(value) = body.strip_prefix("@asyar.title ") {
+        if let Some(value) = body.strip_prefix("@meridian.title ") {
             header.title = Some(value.trim().to_string());
-        } else if let Some(value) = body.strip_prefix("@asyar.icon ") {
+        } else if let Some(value) = body.strip_prefix("@meridian.icon ") {
             header.icon = Some(value.trim().to_string());
-        } else if let Some(value) = body.strip_prefix("@asyar.mode ") {
+        } else if let Some(value) = body.strip_prefix("@meridian.mode ") {
             header.mode = parse_mode(value.trim())?;
-        } else if let Some(value) = body.strip_prefix("@asyar.requireAnyOf ") {
+        } else if let Some(value) = body.strip_prefix("@meridian.requireAnyOf ") {
             let group = serde_json::from_str::<Vec<String>>(value.trim()).map_err(|e| {
                 HeaderError::InvalidRequireAnyOf {
                     line: line_no,
@@ -101,11 +101,11 @@ pub fn parse_header(content: &str) -> Result<ParsedScriptHeader, HeaderError> {
                 }
             })?;
             require_any_of = Some((line_no, group));
-        } else if let Some(value) = body.strip_prefix("@asyar.refreshTime ") {
+        } else if let Some(value) = body.strip_prefix("@meridian.refreshTime ") {
             let (secs, clamped) = parse_refresh_time(value.trim())?;
             header.refresh_time_seconds = Some(secs);
             header.refresh_time_clamped = clamped;
-        } else if let Some(rest) = body.strip_prefix("@asyar.argument:") {
+        } else if let Some(rest) = body.strip_prefix("@meridian.argument:") {
             // Read digits for the index
             let digit_end = rest
                 .find(|c: char| !c.is_ascii_digit())
@@ -228,10 +228,10 @@ mod tests {
 
     #[test]
     fn parses_a_valid_require_any_of_group() {
-        let content = "# @asyar.title Timer\n\
-            # @asyar.argument:1 { \"name\": \"hours\", \"type\": \"number\" }\n\
-            # @asyar.argument:2 { \"name\": \"minutes\", \"type\": \"number\" }\n\
-            # @asyar.requireAnyOf [\"hours\", \"minutes\"]\n";
+        let content = "# @meridian.title Timer\n\
+            # @meridian.argument:1 { \"name\": \"hours\", \"type\": \"number\" }\n\
+            # @meridian.argument:2 { \"name\": \"minutes\", \"type\": \"number\" }\n\
+            # @meridian.requireAnyOf [\"hours\", \"minutes\"]\n";
         let result = parse_header(content).unwrap();
         assert_eq!(
             result.require_any_of.as_deref(),
@@ -241,26 +241,26 @@ mod tests {
 
     #[test]
     fn require_any_of_naming_an_undeclared_argument_is_a_header_error() {
-        let content = "# @asyar.title Timer\n\
-            # @asyar.argument:1 { \"name\": \"hours\", \"type\": \"number\" }\n\
-            # @asyar.argument:2 { \"name\": \"minutes\", \"type\": \"number\" }\n\
-            # @asyar.requireAnyOf [\"hours\", \"days\"]\n";
+        let content = "# @meridian.title Timer\n\
+            # @meridian.argument:1 { \"name\": \"hours\", \"type\": \"number\" }\n\
+            # @meridian.argument:2 { \"name\": \"minutes\", \"type\": \"number\" }\n\
+            # @meridian.requireAnyOf [\"hours\", \"days\"]\n";
         let err = parse_header(content).unwrap_err();
         assert!(matches!(err, HeaderError::InvalidRequireAnyOf { .. }));
     }
 
     #[test]
     fn require_any_of_with_a_single_member_is_a_header_error() {
-        let content = "# @asyar.title Timer\n\
-            # @asyar.argument:1 { \"name\": \"hours\", \"type\": \"number\" }\n\
-            # @asyar.requireAnyOf [\"hours\"]\n";
+        let content = "# @meridian.title Timer\n\
+            # @meridian.argument:1 { \"name\": \"hours\", \"type\": \"number\" }\n\
+            # @meridian.requireAnyOf [\"hours\"]\n";
         let err = parse_header(content).unwrap_err();
         assert!(matches!(err, HeaderError::InvalidRequireAnyOf { .. }));
     }
 
     #[test]
     fn require_any_of_with_malformed_json_is_a_header_error() {
-        let content = "# @asyar.title Timer\n# @asyar.requireAnyOf not-json\n";
+        let content = "# @meridian.title Timer\n# @meridian.requireAnyOf not-json\n";
         let err = parse_header(content).unwrap_err();
         assert!(matches!(
             err,
@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     fn parses_title_only() {
-        let content = "# @asyar.title Hello World\n";
+        let content = "# @meridian.title Hello World\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.title, Some("Hello World".to_string()));
         assert_eq!(result.icon, None);
@@ -279,21 +279,21 @@ mod tests {
 
     #[test]
     fn parses_shebang_then_title() {
-        let content = "#!/bin/bash\n# @asyar.title Test\n";
+        let content = "#!/bin/bash\n# @meridian.title Test\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.title, Some("Test".to_string()));
     }
 
     #[test]
     fn parses_title_with_extra_whitespace() {
-        let content = "#  @asyar.title    Trimmed Value   \n";
+        let content = "#  @meridian.title    Trimmed Value   \n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.title, Some("Trimmed Value".to_string()));
     }
 
     #[test]
     fn parses_icon() {
-        let content = "# @asyar.icon icon:wave\n";
+        let content = "# @meridian.icon icon:wave\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.icon, Some("icon:wave".to_string()));
         assert_eq!(result.title, None);
@@ -302,7 +302,7 @@ mod tests {
     #[test]
     fn parses_one_argument() {
         let content =
-            "# @asyar.argument:1 { \"name\": \"target\", \"type\": \"text\", \"required\": true }\n";
+            "# @meridian.argument:1 { \"name\": \"target\", \"type\": \"text\", \"required\": true }\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.arguments.len(), 1);
         let arg = &result.arguments[0];
@@ -314,9 +314,9 @@ mod tests {
     #[test]
     fn parses_three_arguments() {
         let content = concat!(
-            "# @asyar.argument:1 { \"name\": \"first\", \"type\": \"text\", \"required\": true }\n",
-            "# @asyar.argument:2 { \"name\": \"second\", \"type\": \"text\", \"required\": false }\n",
-            "# @asyar.argument:3 { \"name\": \"third\", \"type\": \"number\", \"required\": false }\n",
+            "# @meridian.argument:1 { \"name\": \"first\", \"type\": \"text\", \"required\": true }\n",
+            "# @meridian.argument:2 { \"name\": \"second\", \"type\": \"text\", \"required\": false }\n",
+            "# @meridian.argument:3 { \"name\": \"third\", \"type\": \"number\", \"required\": false }\n",
         );
         let result = parse_header(content).unwrap();
         assert_eq!(result.arguments.len(), 3);
@@ -331,16 +331,16 @@ mod tests {
 
     #[test]
     fn header_without_shebang_is_valid() {
-        let content = "# @asyar.title Direct\n";
+        let content = "# @meridian.title Direct\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.title, Some("Direct".to_string()));
     }
 
     #[test]
-    fn non_asyar_comments_ignored() {
+    fn non_meridian_comments_ignored() {
         let content = concat!(
             "# this is just a comment\n",
-            "# @asyar.title Real\n",
+            "# @meridian.title Real\n",
             "# something else\n",
         );
         let result = parse_header(content).unwrap();
@@ -351,7 +351,7 @@ mod tests {
 
     #[test]
     fn windows_line_endings_tolerated() {
-        let content = "#!/bin/bash\r\n# @asyar.title Windows\r\n# @asyar.icon icon:wave\r\n";
+        let content = "#!/bin/bash\r\n# @meridian.title Windows\r\n# @meridian.icon icon:wave\r\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.title, Some("Windows".to_string()));
         assert_eq!(result.icon, Some("icon:wave".to_string()));
@@ -360,10 +360,10 @@ mod tests {
     #[test]
     fn body_after_header_is_ignored() {
         let content = concat!(
-            "# @asyar.title T\n",
+            "# @meridian.title T\n",
             "\n",
             "echo hello\n",
-            "# @asyar.icon ignored\n",
+            "# @meridian.icon ignored\n",
         );
         let result = parse_header(content).unwrap();
         assert_eq!(result.title, Some("T".to_string()));
@@ -375,7 +375,7 @@ mod tests {
     #[test]
     fn argument_index_zero_rejected() {
         let content =
-            "# @asyar.argument:0 { \"name\": \"x\", \"type\": \"text\", \"required\": false }\n";
+            "# @meridian.argument:0 { \"name\": \"x\", \"type\": \"text\", \"required\": false }\n";
         let err = parse_header(content).unwrap_err();
         assert_eq!(err, HeaderError::InvalidArgumentIndex { index: 0 });
     }
@@ -383,7 +383,7 @@ mod tests {
     #[test]
     fn argument_index_four_rejected() {
         let content =
-            "# @asyar.argument:4 { \"name\": \"x\", \"type\": \"text\", \"required\": false }\n";
+            "# @meridian.argument:4 { \"name\": \"x\", \"type\": \"text\", \"required\": false }\n";
         let err = parse_header(content).unwrap_err();
         assert_eq!(err, HeaderError::InvalidArgumentIndex { index: 4 });
     }
@@ -391,8 +391,8 @@ mod tests {
     #[test]
     fn duplicate_argument_index_rejected() {
         let content = concat!(
-            "# @asyar.argument:1 { \"name\": \"first\", \"type\": \"text\", \"required\": true }\n",
-            "# @asyar.argument:1 { \"name\": \"second\", \"type\": \"text\", \"required\": false }\n",
+            "# @meridian.argument:1 { \"name\": \"first\", \"type\": \"text\", \"required\": true }\n",
+            "# @meridian.argument:1 { \"name\": \"second\", \"type\": \"text\", \"required\": false }\n",
         );
         let err = parse_header(content).unwrap_err();
         assert_eq!(err, HeaderError::DuplicateArgumentIndex { index: 1 });
@@ -400,7 +400,7 @@ mod tests {
 
     #[test]
     fn malformed_argument_json_rejected() {
-        let content = "# @asyar.argument:1 { not valid json\n";
+        let content = "# @meridian.argument:1 { not valid json\n";
         let err = parse_header(content).unwrap_err();
         assert!(
             matches!(err, HeaderError::InvalidArgumentJson { line: 1, .. }),
@@ -412,42 +412,42 @@ mod tests {
 
     #[test]
     fn mode_defaults_to_compact_when_absent() {
-        let content = "# @asyar.title Demo\n";
+        let content = "# @meridian.title Demo\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.mode, ScriptMode::Compact);
     }
 
     #[test]
     fn mode_inline_parsed() {
-        let content = "# @asyar.title Demo\n# @asyar.mode inline\n";
+        let content = "# @meridian.title Demo\n# @meridian.mode inline\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.mode, ScriptMode::Inline);
     }
 
     #[test]
     fn mode_silent_parsed() {
-        let content = "# @asyar.mode silent\n";
+        let content = "# @meridian.mode silent\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.mode, ScriptMode::Silent);
     }
 
     #[test]
     fn mode_full_output_parsed() {
-        let content = "# @asyar.mode fullOutput\n";
+        let content = "# @meridian.mode fullOutput\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.mode, ScriptMode::FullOutput);
     }
 
     #[test]
     fn mode_compact_parsed_explicit() {
-        let content = "# @asyar.mode compact\n";
+        let content = "# @meridian.mode compact\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.mode, ScriptMode::Compact);
     }
 
     #[test]
     fn mode_unknown_value_rejected() {
-        let content = "# @asyar.mode galaxy\n";
+        let content = "# @meridian.mode galaxy\n";
         let err = parse_header(content).unwrap_err();
         assert!(
             matches!(err, HeaderError::InvalidMode { .. }),
@@ -459,7 +459,7 @@ mod tests {
 
     #[test]
     fn refresh_time_absent_is_none() {
-        let content = "# @asyar.title Demo\n";
+        let content = "# @meridian.title Demo\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.refresh_time_seconds, None);
         assert!(!result.refresh_time_clamped);
@@ -467,7 +467,7 @@ mod tests {
 
     #[test]
     fn refresh_time_seconds_parsed() {
-        let content = "# @asyar.refreshTime 30s\n";
+        let content = "# @meridian.refreshTime 30s\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.refresh_time_seconds, Some(30));
         assert!(!result.refresh_time_clamped);
@@ -475,28 +475,28 @@ mod tests {
 
     #[test]
     fn refresh_time_minutes_parsed() {
-        let content = "# @asyar.refreshTime 5m\n";
+        let content = "# @meridian.refreshTime 5m\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.refresh_time_seconds, Some(300));
     }
 
     #[test]
     fn refresh_time_hours_parsed() {
-        let content = "# @asyar.refreshTime 2h\n";
+        let content = "# @meridian.refreshTime 2h\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.refresh_time_seconds, Some(7200));
     }
 
     #[test]
     fn refresh_time_days_parsed() {
-        let content = "# @asyar.refreshTime 1d\n";
+        let content = "# @meridian.refreshTime 1d\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.refresh_time_seconds, Some(86400));
     }
 
     #[test]
     fn refresh_time_clamped_to_ten_seconds_floor() {
-        let content = "# @asyar.refreshTime 5s\n";
+        let content = "# @meridian.refreshTime 5s\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.refresh_time_seconds, Some(10));
         assert!(
@@ -507,7 +507,7 @@ mod tests {
 
     #[test]
     fn refresh_time_clamp_floor_inclusive_at_ten() {
-        let content = "# @asyar.refreshTime 10s\n";
+        let content = "# @meridian.refreshTime 10s\n";
         let result = parse_header(content).unwrap();
         assert_eq!(result.refresh_time_seconds, Some(10));
         assert!(
@@ -518,7 +518,7 @@ mod tests {
 
     #[test]
     fn refresh_time_invalid_unit_rejected() {
-        let content = "# @asyar.refreshTime 5y\n";
+        let content = "# @meridian.refreshTime 5y\n";
         let err = parse_header(content).unwrap_err();
         assert!(
             matches!(err, HeaderError::InvalidRefreshTime { .. }),
@@ -528,14 +528,14 @@ mod tests {
 
     #[test]
     fn refresh_time_invalid_number_rejected() {
-        let content = "# @asyar.refreshTime abcs\n";
+        let content = "# @meridian.refreshTime abcs\n";
         let err = parse_header(content).unwrap_err();
         assert!(matches!(err, HeaderError::InvalidRefreshTime { .. }));
     }
 
     #[test]
     fn refresh_time_missing_unit_rejected() {
-        let content = "# @asyar.refreshTime 30\n";
+        let content = "# @meridian.refreshTime 30\n";
         let err = parse_header(content).unwrap_err();
         assert!(matches!(err, HeaderError::InvalidRefreshTime { .. }));
     }

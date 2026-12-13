@@ -20,7 +20,7 @@ const SERPLY_SEARCH_URL: &str = "https://api.serply.io/v1/search";
 const SERPLY_MAX_NUM: usize = 10;
 // Sent on authenticated API provider requests so providers can identify the client application.
 pub const MERIDIAN_API_USER_AGENT: &str = concat!(
-    "asyar/",
+    "meridian/",
     env!("CARGO_PKG_VERSION"),
     " (https://github.com/anuragdeshpande/meridian)"
 );
@@ -183,7 +183,7 @@ impl WebSearchTool {
                     }
                 }
                 Err(AppError::Validation(
-                    "This search engine's API key is only available to Asyar's built-in AI chat, not to CLI providers".into(),
+                    "This search engine's API key is only available to Meridian's built-in AI chat, not to CLI providers".into(),
                 ))
             }
         }

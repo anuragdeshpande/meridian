@@ -94,7 +94,7 @@ where
 {
     let (tx, rx) = mpsc::channel();
     std::thread::Builder::new()
-        .name("asyar-eventkit".into())
+        .name("meridian-eventkit".into())
         .spawn(move || {
             let result = autoreleasepool(|_| guard(f));
             let _ = tx.send(result);
@@ -216,7 +216,7 @@ fn ensure_access(store: &Obj, entity: usize) -> Result<(), PlatformError> {
         }
         _ => {
             return Err(os_err(format!(
-                "{} access was denied; allow Asyar in System Settings → Privacy & Security → {}",
+                "{} access was denied; allow Meridian in System Settings → Privacy & Security → {}",
                 access_label(entity),
                 access_label(entity)
             )))

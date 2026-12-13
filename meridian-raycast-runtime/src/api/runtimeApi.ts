@@ -539,7 +539,7 @@ export function captureException(exception: unknown): void {
 
 export const BrowserExtension = {
   async getContent(): Promise<string> {
-    throw new Error('BrowserExtension API is not available in Asyar');
+    throw new Error('BrowserExtension API is not available in Meridian');
   },
   async getTabs(): Promise<Array<{ id: number; url: string; title?: string; active: boolean }>> {
     return [];

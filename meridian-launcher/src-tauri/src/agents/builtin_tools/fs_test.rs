@@ -83,13 +83,13 @@ async fn read_returns_file_content() {
 async fn read_returns_error_when_file_missing() {
     let tool = FsReadTool::new();
     let result = tool
-        .invoke(json!({ "path": "/nonexistent/path/blah_asyar_test_404.txt" }))
+        .invoke(json!({ "path": "/nonexistent/path/blah_meridian_test_404.txt" }))
         .await;
 
     assert!(result.is_err(), "expected Err for missing file, got Ok");
     let err_str = format!("{:?}", result.unwrap_err());
     assert!(
-        err_str.contains("blah_asyar_test_404")
+        err_str.contains("blah_meridian_test_404")
             || err_str.contains("not found")
             || err_str.contains("No such file"),
         "error message should mention the path or 'not found', got: {err_str}"

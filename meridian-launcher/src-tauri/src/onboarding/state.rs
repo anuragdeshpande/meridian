@@ -19,6 +19,7 @@ pub struct OnboardingState {
     pub total: u8,
     pub position: u8, // 1-indexed for display
     pub is_macos: bool,
+    pub resumed_from_relaunch: bool,
 }
 
 pub fn step_order(_is_macos: bool) -> Vec<OnboardingStep> {
@@ -40,6 +41,7 @@ pub fn initial(is_macos: bool) -> OnboardingState {
         total: order.len() as u8,
         position: 1,
         is_macos,
+        resumed_from_relaunch: false,
     }
 }
 
@@ -52,6 +54,7 @@ pub fn advance(state: OnboardingState) -> OnboardingState {
         total: order.len() as u8,
         position: (next_idx + 1) as u8,
         is_macos: state.is_macos,
+        resumed_from_relaunch: false,
     }
 }
 
@@ -64,6 +67,7 @@ pub fn go_back(state: OnboardingState) -> OnboardingState {
         total: order.len() as u8,
         position: (prev_idx + 1) as u8,
         is_macos: state.is_macos,
+        resumed_from_relaunch: false,
     }
 }
 
@@ -75,6 +79,19 @@ pub fn go_to_step(state: OnboardingState, target: OnboardingStep) -> OnboardingS
         total: order.len() as u8,
         position: (idx + 1) as u8,
         is_macos: state.is_macos,
+        resumed_from_relaunch: false,
+    }
+}
+
+pub fn resume_at(is_macos: bool, target: OnboardingStep) -> OnboardingState {
+    let order = step_order(is_macos);
+    let idx = order.iter().position(|s| *s == target).unwrap_or(0);
+    OnboardingState {
+        current: order[idx],
+        total: order.len() as u8,
+        position: (idx + 1) as u8,
+        is_macos,
+        resumed_from_relaunch: order[idx] != OnboardingStep::Welcome,
     }
 }
 
@@ -168,5 +185,17 @@ mod tests {
         assert_eq!(s.current, OnboardingStep::Personalize);
         assert_eq!(s.position, 5);
         assert_eq!(s.total, 7);
+        assert!(!s.resumed_from_relaunch);
+    }
+
+    #[test]
+    fn resume_at_sets_resumed_flag_for_non_welcome_step() {
+        let s = resume_at(true, OnboardingStep::Permissions);
+        assert_eq!(s.current, OnboardingStep::Permissions);
+        assert_eq!(s.position, 4);
+        assert!(s.resumed_from_relaunch);
+
+        let w = resume_at(true, OnboardingStep::Welcome);
+        assert!(!w.resumed_from_relaunch);
     }
 }

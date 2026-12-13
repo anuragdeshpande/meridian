@@ -246,7 +246,7 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
     return true;
   }
 
-  // Cmd/Ctrl+Q: block quit — users quit via the "Quit Asyar" command
+  // Cmd/Ctrl+Q: block quit — users quit via the "Quit Meridian" command
   function tryBlockQuit(event: KeyboardEvent): boolean {
     if (!((event.key === 'q' || event.key === 'Q') && (event.metaKey || event.ctrlKey)))
       return false;

@@ -1,4 +1,4 @@
-//! Centralized locale subsystem for Asyar.
+//! Centralized locale subsystem for Meridian.
 //!
 //! Provides BCP-47 / POSIX locale parsing, candidate resolution chains for
 //! UI and bundle assets, CLDR-based number formatting, and reactive `LocaleService`.

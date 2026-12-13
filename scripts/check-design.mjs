@@ -272,7 +272,7 @@ for (const file of files) {
   });
 
   // The voice/fill split. --accent-* is the voice: bright enough to read as
-  // text on an Asyar surface, and therefore too bright to carry white text on
+  // text on an Meridian surface, and therefore too bright to carry white text on
   // top of it. --accent-*-fill is the ground: verified to carry
   // --text-on-accent at 4.5:1. Pairing a voice background with --text-on-accent
   // produces text at roughly 2:1, which is the exact defect this split exists

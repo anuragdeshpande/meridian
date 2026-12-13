@@ -159,7 +159,7 @@ export interface ExtensionManifest {
   commands: ExtensionCommand[];
   meridianSdk?: string;
   /** @deprecated Use meridianSdk. */
-  asyarSdk?: string;
+  meridianSdk?: string;
   minAppVersion?: string;
   platforms?: string[];
   permissions?: string[];

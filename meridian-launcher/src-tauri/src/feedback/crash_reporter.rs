@@ -109,10 +109,10 @@ mod tests {
 
     #[test]
     fn marker_path_is_under_data_dir() {
-        let dir = PathBuf::from("/tmp/asyar");
+        let dir = PathBuf::from("/tmp/meridian");
         assert_eq!(
             marker_path(&dir),
-            PathBuf::from("/tmp/asyar/running.marker")
+            PathBuf::from("/tmp/meridian/running.marker")
         );
     }
 

@@ -4,11 +4,6 @@ import { feedbackService } from '../feedback/feedbackService.svelte';
 import { iframeReadyAck, type IpcPendingMessage } from '../../lib/ipc/iframeLifecycleCommands';
 import { toWireMessage } from './extensionWireMessage';
 import { extensionPendingState } from './extensionPendingState.svelte';
-import {
-  formatOutgoingWireType,
-  recordExtensionWirePrefix,
-  normalizeIncomingWireType,
-} from './ipc/legacyWireCompat';
 
 export type PreferenceProvider = (extensionId: string) => Promise<{
   extension: Record<string, unknown>;
@@ -45,10 +40,10 @@ export function createWorkerBootstrap(
     self.__MERIDIAN_ROLE__ = 'worker';
     self.__MERIDIAN_EXTENSION_ID__ = ${JSON.stringify(extensionId)};
     self.__MERIDIAN_MOUNT_TOKEN__ = ${mountToken};
-    // COMPAT(remove in 0.2.0): pre-rebrand asyar-sdk extension bundles read __ASYAR_*__
-    self.__ASYAR_ROLE__ = 'worker';
-    self.__ASYAR_EXTENSION_ID__ = ${JSON.stringify(extensionId)};
-    self.__ASYAR_MOUNT_TOKEN__ = ${mountToken};
+    // COMPAT(remove in 0.2.0): pre-rebrand meridian-sdk extension bundles read __MERIDIAN_*__
+    self.__MERIDIAN_ROLE__ = 'worker';
+    self.__MERIDIAN_EXTENSION_ID__ = ${JSON.stringify(extensionId)};
+    self.__MERIDIAN_MOUNT_TOKEN__ = ${mountToken};
     import(${JSON.stringify(workerUrl)}).catch(err => self.postMessage({
       type: 'meridian:feedback:uncaught',
       payload: { kind: 'worker_bootstrap_error', developerDetail: String(err && err.stack ? err.stack : err) }
@@ -175,29 +170,13 @@ export class WorkerHost {
     }
     const wire = toWireMessage(message);
     if (!wire) return;
-    channel.postMessage({
-      ...wire,
-      type: formatOutgoingWireType(extensionId, wire.type),
-    });
+    channel.postMessage(wire);
   }
 
   public post(extensionId: string, message: unknown): void {
     const channel = this.activeWorkers.get(extensionId);
     if (!channel) {
       logService.warn(`[workerHost] cannot post to missing worker: ${extensionId}`);
-      return;
-    }
-    if (
-      message &&
-      typeof message === 'object' &&
-      'type' in message &&
-      typeof (message as { type: unknown }).type === 'string'
-    ) {
-      const msgObj = message as { type: string };
-      channel.postMessage({
-        ...msgObj,
-        type: formatOutgoingWireType(extensionId, msgObj.type),
-      });
       return;
     }
     channel.postMessage(message);
@@ -211,7 +190,7 @@ export class WorkerHost {
     },
   ): void {
     this.post(extensionId, {
-      type: formatOutgoingWireType(extensionId, 'meridian:event:preferences:set-all'),
+      type: 'meridian:event:preferences:set-all',
       payload: { extension: bundle.extension, commands: bundle.commands },
     });
   }
@@ -358,16 +337,15 @@ export class WorkerHost {
     if (this.activeWorkers.get(extensionId) !== channel) return;
     if (!data || typeof data !== 'object') return;
 
-    const normalized = normalizeIncomingWireType(data.type);
-    recordExtensionWirePrefix(extensionId, normalized.wirePrefix);
+    const msgType = typeof data.type === 'string' ? data.type : '';
 
-    if (normalized.type === 'meridian:extension:loaded') {
+    if (msgType === 'meridian:extension:loaded') {
       this.readyWorkers.add(extensionId);
       void this.handleReadiness(extensionId, mountToken, channel);
       return;
     }
 
-    if (normalized.type === 'meridian:feedback:uncaught') {
+    if (msgType === 'meridian:feedback:uncaught') {
       if (data.payload?.kind === 'worker_bootstrap_error') {
         this.fallbackToIframe(extensionId, mountToken, data.payload?.developerDetail);
         return;

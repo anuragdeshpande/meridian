@@ -472,8 +472,8 @@ fn authorize_fetch_target(
             .any(|addr| crate::network::lan_policy::is_never_allowed(&addr.ip()));
     if result.is_err() && legacy_hostname {
         log::warn!(
-            "[deprecated] Extension '{}' fetched '{host}', which resolves to a private address, without declaring network:lan. This will be blocked in Asyar 0.2.0; add network:lan to the manifest.",
-            caller_extension_id.unwrap_or("asyar")
+            "[deprecated] Extension '{}' fetched '{host}', which resolves to a private address, without declaring network:lan. This will be blocked in Meridian 0.2.0; add network:lan to the manifest.",
+            caller_extension_id.unwrap_or("meridian")
         );
         return Ok(());
     }

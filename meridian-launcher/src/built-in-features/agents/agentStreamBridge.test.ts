@@ -117,14 +117,14 @@ describe('createAgentStreamChannel', () => {
       tool_call_id: 'call-ws-1',
       extension_id: 'org.example.keenable',
       tool_id: 'websearch:keenable',
-      arguments: { query: 'asyar' },
+      arguments: { query: 'meridian' },
     });
     await vi.waitFor(() => expect(agentsReportToolResult).toHaveBeenCalledOnce());
 
     expect(invokeExtensionWebSearch).toHaveBeenCalledWith(
       'org.example.keenable',
       'keenable',
-      { query: 'asyar' },
+      { query: 'meridian' },
       expect.any(AbortSignal),
     );
     expect(agentsReportToolResult).toHaveBeenCalledWith('stream-1', 'call-ws-1', {

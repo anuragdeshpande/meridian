@@ -1251,11 +1251,11 @@ describe('CommandArgumentsService', () => {
     });
 
     it('lastUsed falls back to the default, then to empty', async () => {
-      const withDefault: CommandArgument[] = [{ name: 'q', type: 'text', default: 'asyar' }];
+      const withDefault: CommandArgument[] = [{ name: 'q', type: 'text', default: 'meridian' }];
       const d1 = makeDeps({ args: withDefault });
       const s1 = new CommandArgumentsService(d1);
       await s1.enter(d1.commandObjectId);
-      expect(s1.active!.values.q).toBe('asyar');
+      expect(s1.active!.values.q).toBe('meridian');
 
       const bare: CommandArgument[] = [{ name: 'q', type: 'text' }];
       const d2 = makeDeps({ args: bare });
@@ -1265,7 +1265,9 @@ describe('CommandArgumentsService', () => {
     });
 
     it('seed "none" starts empty even with a saved value and a default', async () => {
-      const args: CommandArgument[] = [{ name: 'q', type: 'text', default: 'asyar', seed: 'none' }];
+      const args: CommandArgument[] = [
+        { name: 'q', type: 'text', default: 'meridian', seed: 'none' },
+      ];
       commandArgDefaultsGet.mockResolvedValueOnce({ q: 'previous' });
       const d = makeDeps({ args });
       const svc = new CommandArgumentsService(d);
@@ -1275,13 +1277,13 @@ describe('CommandArgumentsService', () => {
 
     it('seed "default" ignores the saved value', async () => {
       const args: CommandArgument[] = [
-        { name: 'q', type: 'text', default: 'asyar', seed: 'default' },
+        { name: 'q', type: 'text', default: 'meridian', seed: 'default' },
       ];
       commandArgDefaultsGet.mockResolvedValueOnce({ q: 'previous' });
       const d = makeDeps({ args });
       const svc = new CommandArgumentsService(d);
       await svc.enter(d.commandObjectId);
-      expect(svc.active!.values.q).toBe('asyar');
+      expect(svc.active!.values.q).toBe('meridian');
     });
 
     it('a password is always seeded "none", even unwritten', async () => {

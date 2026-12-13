@@ -98,7 +98,7 @@ impl McpClient {
                     "protocolVersion": "2025-06-18",
                     "capabilities": {},
                     "clientInfo": {
-                        "name": "Asyar",
+                        "name": "Meridian",
                         "version": env!("CARGO_PKG_VERSION"),
                     },
                 }),
@@ -217,8 +217,8 @@ mod tests {
             );
             assert!(req.contains("\"clientInfo\""), "missing clientInfo: {req}");
             assert!(
-                req.contains("\"Asyar\""),
-                "clientInfo name must be Asyar: {req}"
+                req.contains("\"Meridian\""),
+                "clientInfo name must be Meridian: {req}"
             );
             server
                 .send_line(

@@ -240,11 +240,11 @@ describe('agent runner commands', () => {
       },
     ] as any;
     vi.mocked(invokeRaw).mockResolvedValueOnce(
-      "Can't remove OpenAI — it's the last configured provider and these agents still use it: Asyar Assistant. Reassign or delete them first.",
+      "Can't remove OpenAI — it's the last configured provider and these agents still use it: Meridian Assistant. Reassign or delete them first.",
     );
 
     await expect(agentsProviderRemovalBlockers('openai', providers, configs)).resolves.toBe(
-      "Can't remove OpenAI — it's the last configured provider and these agents still use it: Asyar Assistant. Reassign or delete them first.",
+      "Can't remove OpenAI — it's the last configured provider and these agents still use it: Meridian Assistant. Reassign or delete them first.",
     );
 
     expect(invokeRaw).toHaveBeenCalledWith('agents_provider_removal_blockers', {

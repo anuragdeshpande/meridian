@@ -1,7 +1,7 @@
 //! macOS backend.
 //!
 //! All actions go through Apple's System Events application via AppleScript
-//! rather than private frameworks. This is unrelated to Asyar's read-only
+//! rather than private frameworks. This is unrelated to Meridian's read-only
 //! `system_events` subscription service.
 //!
 //! - Sleep uses System Events' native `sleep` command.

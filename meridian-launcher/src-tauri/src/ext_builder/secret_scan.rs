@@ -79,7 +79,7 @@ mod tests {
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("asyar-secret-scan-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("meridian-secret-scan-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -151,7 +151,7 @@ mod tests {
 
     #[test]
     fn missing_base_dir_yields_none() {
-        let missing = std::env::temp_dir().join("asyar-secret-scan-missing-xyz");
+        let missing = std::env::temp_dir().join("meridian-secret-scan-missing-xyz");
         let _ = std::fs::remove_dir_all(&missing);
         assert_eq!(
             scan_dir_for_secret(&missing, "secret-ABC-123").unwrap(),

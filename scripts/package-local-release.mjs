@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Local macOS release packager for Asyar fork (`anuragdeshpande/meridian`).
+ * Local macOS release packager for Meridian fork (`anuragdeshpande/meridian`).
  *
  * Builds the signed (local Apple Development cert or `--unsigned` ad-hoc) `.app` + `.dmg`,
  * generates the Tauri updater bundle (`.app.tar.gz` + `.app.tar.gz.sig`) signed with
- * `~/.tauri/asyar-updater.key`, writes `latest.json`, and optionally publishes to GitHub
+ * `~/.tauri/meridian-updater.key`, writes `latest.json`, and optionally publishes to GitHub
  * Releases (`--publish`).
  */
 import { execFileSync, execSync } from 'node:child_process';
@@ -80,14 +80,14 @@ const outDir = resolve(root, 'release-artifacts', tag);
 const signingKey =
   process.env.TAURI_SIGNING_PRIVATE_KEY ||
   (() => {
-    const keyPath = join(homedir(), '.tauri', 'asyar-updater.key');
+    const keyPath = join(homedir(), '.tauri', 'meridian-updater.key');
     if (existsSync(keyPath)) return readFileSync(keyPath, 'utf8');
     return null;
   })();
 
 if (!signingKey) {
   console.error(
-    'No Tauri updater signing key found. Set TAURI_SIGNING_PRIVATE_KEY or run `pnpm --dir meridian-launcher tauri signer generate -w ~/.tauri/asyar-updater.key`.',
+    'No Tauri updater signing key found. Set TAURI_SIGNING_PRIVATE_KEY or run `pnpm --dir meridian-launcher tauri signer generate -w ~/.tauri/meridian-updater.key`.',
   );
   process.exit(1);
 }
@@ -108,7 +108,7 @@ execSync('pnpm --dir meridian-raycast-runtime run build', { cwd: root, stdio: 'i
 const sidecarDest = resolve(root, 'meridian-ext-builder', 'dist', 'sidecar.js');
 if (!existsSync(sidecarDest)) {
   const installedSidecar =
-    '/Applications/asyar.app/Contents/Resources/resources/ext-builder/sidecar.js';
+    '/Applications/meridian.app/Contents/Resources/resources/ext-builder/sidecar.js';
   if (existsSync(installedSidecar)) {
     mkdirSync(dirname(sidecarDest), { recursive: true });
     copyFileSync(installedSidecar, sidecarDest);

@@ -47,7 +47,7 @@ export interface ClipboardHistoryItem {
   metadata?: ClipboardItemMetadata;
   sourceApp?: ClipboardSourceApp;
   /**
-   * Set when Asyar's secret detector matched and redacted one or more
+   * Set when Meridian's secret detector matched and redacted one or more
    * substrings in this item's content. Each entry is the kind name from
    * the bundled detector catalog (e.g. `"aws_access_key"`, `"jwt"`,
    * `"credit_card"`). Extensions should display a "secret hidden"

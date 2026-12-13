@@ -1,6 +1,6 @@
-# Asyar Extension Authoring Guide (for the AI builder)
+# Meridian Extension Authoring Guide (for the AI builder)
 
-You are building a Tier-2 (sandboxed iframe) Asyar extension. You MUST stay
+You are building a Tier-2 (sandboxed iframe) Meridian extension. You MUST stay
 within the capabilities in `capabilities.json`. If the user's request needs a
 capability that is not listed, declare the request INFEASIBLE.
 
@@ -32,7 +32,7 @@ always-on worker; requires `background.main`).
 
 ## AI tools
 
-An extension may expose AI tools to the Asyar chat agent via a `tools[]` array
+An extension may expose AI tools to the Meridian chat agent via a `tools[]` array
 in the manifest. Any extension that declares `tools[]` MUST also declare the
 `tools:register` permission — without it the tools are silently rejected.
 

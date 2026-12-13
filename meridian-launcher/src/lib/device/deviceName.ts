@@ -12,5 +12,5 @@ export async function getDeviceName(): Promise<string> {
   } catch {
     // Non-fatal: fallback to default if OS plugin fails
   }
-  return 'Asyar Device';
+  return 'Meridian Device';
 }

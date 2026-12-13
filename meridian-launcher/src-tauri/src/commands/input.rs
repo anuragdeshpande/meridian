@@ -48,7 +48,7 @@ pub fn simulate_paste() {
                 return;
             }
             log::warn!(
-                "[paste] frontmost app is Asyar itself (pid={}), using fallback",
+                "[paste] frontmost app is Meridian itself (pid={}), using fallback",
                 pid
             );
         }

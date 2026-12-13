@@ -6,7 +6,7 @@
   "lifecycle": {
     "disableable": true
   },
-  "description": "Bring your Raycast snippets, quicklinks, and app hotkeys into Asyar",
+  "description": "Bring your Raycast snippets, quicklinks, and app hotkeys into Meridian",
   "type": "extension",
   "searchable": false,
   "commands": [

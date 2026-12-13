@@ -8,10 +8,10 @@ describe('themeInjector', () => {
     vi.restoreAllMocks();
   });
 
-  it('injectThemeVariables creates a <style id="asyar-theme-vars"> in document.head', () => {
+  it('injectThemeVariables creates a <style id="meridian-theme-vars"> in document.head', () => {
     injectThemeVariables({ '--bg-primary': 'red' });
 
-    const style = document.getElementById('asyar-theme-vars') as HTMLStyleElement;
+    const style = document.getElementById('meridian-theme-vars') as HTMLStyleElement;
     expect(style).toBeTruthy();
     expect(style.parentElement).toBe(document.head);
     expect(style.textContent).toContain('--bg-primary: red;');
@@ -23,7 +23,7 @@ describe('themeInjector', () => {
       '--text-primary': 'white',
     });
 
-    const style = document.getElementById('asyar-theme-vars')!;
+    const style = document.getElementById('meridian-theme-vars')!;
     expect(style.textContent).toContain(':root {');
     expect(style.textContent).toContain('--bg-primary: red;');
     expect(style.textContent).toContain('--text-primary: white;');
@@ -31,10 +31,10 @@ describe('themeInjector', () => {
 
   it('calling injectThemeVariables twice updates the existing style element', () => {
     injectThemeVariables({ '--bg-primary': 'red' });
-    const initialStyle = document.getElementById('asyar-theme-vars');
+    const initialStyle = document.getElementById('meridian-theme-vars');
 
     injectThemeVariables({ '--bg-primary': 'blue' });
-    const updatedStyle = document.getElementById('asyar-theme-vars');
+    const updatedStyle = document.getElementById('meridian-theme-vars');
 
     expect(initialStyle).toBe(updatedStyle);
     expect(updatedStyle?.textContent).toContain('--bg-primary: blue;');
@@ -42,7 +42,7 @@ describe('themeInjector', () => {
 
   it('injectThemeVariables with empty object produces an empty :root {} block', () => {
     injectThemeVariables({});
-    const style = document.getElementById('asyar-theme-vars');
+    const style = document.getElementById('meridian-theme-vars');
     expect(style?.textContent).toContain(':root {\n\n}');
   });
 
@@ -59,7 +59,7 @@ describe('themeInjector', () => {
 
     window.dispatchEvent(event);
 
-    const style = document.getElementById('asyar-theme-vars');
+    const style = document.getElementById('meridian-theme-vars');
     expect(style?.textContent).toContain('--bg-primary: green;');
   });
 
@@ -69,15 +69,15 @@ describe('themeInjector', () => {
       'color-scheme': 'dark',
     });
 
-    const style = document.getElementById('asyar-theme-vars');
+    const style = document.getElementById('meridian-theme-vars');
     expect(style?.textContent).toContain('color-scheme: dark;');
   });
 
-  it('injectFontFaceCSS creates a <style id="asyar-theme-fonts"> in document.head', () => {
+  it('injectFontFaceCSS creates a <style id="meridian-theme-fonts"> in document.head', () => {
     const mockCSS = '@font-face { font-family: "Satoshi"; }';
     injectFontFaceCSS(mockCSS);
 
-    const style = document.getElementById('asyar-theme-fonts') as HTMLStyleElement;
+    const style = document.getElementById('meridian-theme-fonts') as HTMLStyleElement;
     expect(style).toBeTruthy();
     expect(style.parentElement).toBe(document.head);
     expect(style.textContent).toBe(mockCSS);
@@ -85,10 +85,10 @@ describe('themeInjector', () => {
 
   it('calling injectFontFaceCSS twice updates the existing style element', () => {
     injectFontFaceCSS('body { font-family: Satoshi; }');
-    const initialStyle = document.getElementById('asyar-theme-fonts');
+    const initialStyle = document.getElementById('meridian-theme-fonts');
 
     injectFontFaceCSS('body { font-family: JetBrains; }');
-    const updatedStyle = document.getElementById('asyar-theme-fonts');
+    const updatedStyle = document.getElementById('meridian-theme-fonts');
 
     expect(initialStyle).toBe(updatedStyle);
     expect(updatedStyle?.textContent).toBe('body { font-family: JetBrains; }');
@@ -107,7 +107,7 @@ describe('themeInjector', () => {
 
     window.dispatchEvent(event);
 
-    const style = document.getElementById('asyar-theme-fonts');
+    const style = document.getElementById('meridian-theme-fonts');
     expect(style?.textContent).toBe(mockCSS);
   });
 
@@ -123,7 +123,7 @@ describe('themeInjector', () => {
 
     window.dispatchEvent(event);
 
-    const style = document.getElementById('asyar-theme-fonts');
+    const style = document.getElementById('meridian-theme-fonts');
     expect(style).toBeNull();
   });
 });

@@ -2610,9 +2610,9 @@ mod service_tests {
     fn test_search_returns_app_path_for_non_default_location() {
         // Pick a path guaranteed not to be a default scan location on any OS.
         let custom_parent = if cfg!(target_os = "windows") {
-            "C:\\ProgramData\\AsyarTest"
+            "C:\\ProgramData\\MeridianTest"
         } else {
-            "/opt/asyar-test"
+            "/opt/meridian-test"
         };
         let custom_path = format!("{}{}Ice.app", custom_parent, std::path::MAIN_SEPARATOR);
 
@@ -3469,7 +3469,7 @@ mod service_tests {
             models::ExternalSearchResult {
                 object_id: "cmd_walkthrough_show-walkthrough".to_string(),
                 name: "Walkthrough".to_string(),
-                description: Some("Learn Asyar".to_string()),
+                description: Some("Learn Meridian".to_string()),
                 result_type: "command".to_string(),
                 score: 1.0,
                 icon: Some("icon:star".to_string()),

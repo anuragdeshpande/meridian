@@ -214,7 +214,7 @@ describe('meridian-raycast-runtime reconciler & APIs', () => {
           React.createElement(Action.SubmitForm, { title: 'Submit', onSubmit: () => {} }),
         ),
       },
-      React.createElement(Form.TextField, { id: 'name', title: 'Name', defaultValue: 'Asyar' }),
+      React.createElement(Form.TextField, { id: 'name', title: 'Name', defaultValue: 'Meridian' }),
       React.createElement(
         MenuBarExtra,
         { title: 'Weather' },
@@ -233,7 +233,7 @@ describe('meridian-raycast-runtime reconciler & APIs', () => {
 
     await new Promise((r) => setTimeout(r, 20));
     const tree = commits[commits.length - 1];
-    expect(findNode(tree, 'Form.TextField')?.props.defaultValue).toBe('Asyar');
+    expect(findNode(tree, 'Form.TextField')?.props.defaultValue).toBe('Meridian');
     expect(findNode(tree, 'Action.SubmitForm')?.props.title).toBe('Submit');
     expect(findNode(tree, 'MenuBarExtra.Item')?.props.title).toBe('72°F');
     mounted.unmount();

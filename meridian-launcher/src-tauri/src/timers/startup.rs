@@ -1,4 +1,4 @@
-//! One-shot startup scan for timers whose `fire_at` elapsed while Asyar
+//! One-shot startup scan for timers whose `fire_at` elapsed while Meridian
 //! was quit.
 //!
 //! If the launcher was closed for three days and 50 timers accrued, firing

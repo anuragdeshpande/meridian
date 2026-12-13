@@ -45,10 +45,10 @@ describe('worker — meridian:webSearch:query dispatch', () => {
     const ctx = new ExtensionContext();
 
     const mockSearch = vi.fn().mockResolvedValue({
-      sources: [{ title: 'Asyar', url: 'https://github.com/anuragdeshpande/meridian' }],
+      sources: [{ title: 'Meridian', url: 'https://github.com/anuragdeshpande/meridian' }],
       results: [
         {
-          title: 'Asyar',
+          title: 'Meridian',
           url: 'https://github.com/anuragdeshpande/meridian',
           snippet: 'Fast Launcher',
         },
@@ -67,7 +67,7 @@ describe('worker — meridian:webSearch:query dispatch', () => {
           messageId: 'msg-search-123',
           payload: {
             engineId: 'keenable',
-            query: 'Asyar desktop',
+            query: 'Meridian desktop',
             limit: 5,
             apiKey: 'test-key',
           },
@@ -79,7 +79,7 @@ describe('worker — meridian:webSearch:query dispatch', () => {
 
     expect(mockSearch).toHaveBeenCalledWith(
       {
-        query: 'Asyar desktop',
+        query: 'Meridian desktop',
         limit: 5,
         apiKey: 'test-key',
         baseUrl: undefined,
@@ -92,10 +92,10 @@ describe('worker — meridian:webSearch:query dispatch', () => {
         type: 'meridian:webSearch:response',
         messageId: 'msg-search-123',
         result: {
-          sources: [{ title: 'Asyar', url: 'https://github.com/anuragdeshpande/meridian' }],
+          sources: [{ title: 'Meridian', url: 'https://github.com/anuragdeshpande/meridian' }],
           results: [
             {
-              title: 'Asyar',
+              title: 'Meridian',
               url: 'https://github.com/anuragdeshpande/meridian',
               snippet: 'Fast Launcher',
             },

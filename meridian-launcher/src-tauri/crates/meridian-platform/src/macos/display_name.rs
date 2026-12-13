@@ -62,7 +62,7 @@ mod tests {
 
     fn bundle_with_loctable(dir_name: &str, entries: &[(&str, &str)]) -> std::path::PathBuf {
         let bundle = std::env::temp_dir()
-            .join("asyar_test_display_name")
+            .join("meridian_test_display_name")
             .join(dir_name);
         let _ = std::fs::remove_dir_all(&bundle);
         let resources = bundle.join("Contents/Resources");
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn returns_none_for_a_bundle_without_any_translation() {
-        let bundle = std::env::temp_dir().join("asyar_test_display_name/Plain.app");
+        let bundle = std::env::temp_dir().join("meridian_test_display_name/Plain.app");
         let _ = std::fs::remove_dir_all(&bundle);
         std::fs::create_dir_all(bundle.join("Contents/Resources")).unwrap();
         assert_eq!(localized_bundle_name_in_locale(&bundle, "de-DE"), None);
@@ -136,7 +136,7 @@ mod tests {
 
     #[test]
     fn returns_none_for_a_missing_path() {
-        let missing = Path::new("/nonexistent/asyar/Ghost.app");
+        let missing = Path::new("/nonexistent/meridian/Ghost.app");
         assert_eq!(localized_bundle_name_in_locale(missing, "de-DE"), None);
     }
 

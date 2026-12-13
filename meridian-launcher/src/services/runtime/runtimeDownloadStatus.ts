@@ -51,6 +51,6 @@ export function describeMissingRuntimesForConfirm(missing: RuntimeDownload[]): {
   const names = missing.map((r) => `${r.name} (${formatBytes(r.sizeBytes)})`).join(', ');
   return {
     title: missing.length > 1 ? 'Download required runtimes?' : 'Download required runtime?',
-    message: `This needs ${names}, totaling ${formatBytes(totalBytes)}. Asyar downloads it once and reuses it everywhere it's needed.`,
+    message: `This needs ${names}, totaling ${formatBytes(totalBytes)}. Meridian downloads it once and reuses it everywhere it's needed.`,
   };
 }

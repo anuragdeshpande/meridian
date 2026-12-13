@@ -2,7 +2,7 @@
 //!
 //! Presents the shared `QLPreviewPanel` — the same panel Finder uses — for a
 //! file, replacing the old `qlmanage -p` debug spawn whose window titles
-//! began with "[Debug]" and whose lifecycle Asyar could not manage. Escape
+//! began with "[Debug]" and whose lifecycle Meridian could not manage. Escape
 //! closes the panel natively once it is key; calling `quick_look_toggle`
 //! again with the same path dismisses it.
 //!
@@ -76,7 +76,7 @@ fn ensure_data_source() -> *mut AnyObject {
         let Some(nsobject) = AnyClass::get("NSObject") else {
             return 0;
         };
-        let Some(mut builder) = ClassBuilder::new("AsyarQLDataSource", nsobject) else {
+        let Some(mut builder) = ClassBuilder::new("MeridianQLDataSource", nsobject) else {
             return 0;
         };
         builder.add_method(
@@ -176,7 +176,7 @@ mod tests {
     #[test]
     #[ignore = "presents the real Quick Look panel; run manually with --ignored"]
     fn quick_look_panel_smoke_present_and_dismiss() {
-        let tmp = std::env::temp_dir().join("__asyar_ql_smoke__.txt");
+        let tmp = std::env::temp_dir().join("__meridian_ql_smoke__.txt");
         std::fs::write(&tmp, "quick look smoke").unwrap();
 
         assert!(

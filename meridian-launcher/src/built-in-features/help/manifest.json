@@ -6,7 +6,7 @@
   "lifecycle": {
     "disableable": true
   },
-  "description": "Keyboard shortcuts, feature guides, and the Asyar user manual",
+  "description": "Keyboard shortcuts, feature guides, and the Meridian user manual",
   "type": "extension",
   "searchable": true,
   "commands": [

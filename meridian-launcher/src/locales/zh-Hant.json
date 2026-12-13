@@ -886,9 +886,7 @@
     }
   },
   "onboarding": {
-    "open_asyar": "開啟 Meridian",
     "youre_set": "一切就緒",
-    "thats_asyar": "這就是 Meridian —— 開始飛速使用吧",
     "cheatsheet_desc": "記住這五個快速鍵。你隨時可以在設定中重新執行本引導。",
     "shortcut_toggle": "開啟 / 隱藏 Meridian",
     "shortcut_ai": "向 AI 提問 · 填充命令引數",
@@ -1150,7 +1148,10 @@
     "shortcut_portals_tab": "Expand Live Search Portal arguments",
     "pers_migrate_raycast_password": "Archive password",
     "pers_migrate_imported": "Imported",
-    "shortcut_clipboard": "Open Clipboard History"
+    "shortcut_clipboard": "Open Clipboard History",
+    "perm_resumed_banner": "Resumed where you left off after restart",
+    "perm_relaunch_btn": "Relaunch Meridian",
+    "perm_relaunch_hint": "If macOS asks for a restart to apply permission, relaunch — onboarding resumes here."
   },
   "dev": {
     "no_enabled_extensions": "沒有已啟用的擴充套件",
@@ -1305,7 +1306,7 @@
         "clear_all_desc": "永久移除所有片段"
       },
       "ui": {
-        "accessibility_warning": "背景展開需要輔助使用權限。請開啟「系統設定 → 隱私權與安全性 → 輔助使用」並加入 Meridian。若處於開發環境，請加入位於以下路徑的執行檔：src-tauri/target/debug/asyar",
+        "accessibility_warning": "背景展開需要輔助使用權限。請開啟「系統設定 → 隱私權與安全性 → 輔助使用」並加入 Meridian。若處於開發環境，請加入位於以下路徑的執行檔：src-tauri/target/debug/meridian",
         "open_settings": "開啟系統設定",
         "recheck": "重新檢查權限",
         "all": "所有片段",
@@ -1873,7 +1874,7 @@
       "action_build_another": "再建置一個",
       "action_build_another_desc": "開始一個新的 AI 輔助擴充套件建置",
       "action_publish_store": "釋出到 Meridian 商店",
-      "action_publish_store_desc": "透過 asyar publish 將此擴充套件釋出到 Meridian 商店",
+      "action_publish_store_desc": "透過 meridian publish 將此擴充套件釋出到 Meridian 商店",
       "action_retry_build": "最佳化並重試",
       "action_retry_build_desc": "使用相同的提示詞重試建置",
       "action_start_over": "重新開始",

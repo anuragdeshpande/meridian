@@ -3,7 +3,7 @@
 //! Reads every calendar the user has signed in to (Outlook, Google, …) through
 //! the appointment store. Writes go to a calendar the app owns: WinRT only lets
 //! an app save into calendars it created, so `create_event` targets (and, on
-//! first use, creates) an "Asyar" calendar rather than the user's own ones.
+//! first use, creates) an "Meridian" calendar rather than the user's own ones.
 //!
 //! Windows has no local Reminders store, so every reminder call is
 //! [`PlatformError::Unsupported`].
@@ -22,8 +22,8 @@ use windows::Foundation::{DateTime, TimeSpan, Uri};
 
 /// `E_ACCESSDENIED`.
 const E_ACCESSDENIED: i32 = 0x8007_0005_u32 as i32;
-/// Name of the calendar Asyar creates for events it writes.
-const APP_CALENDAR_NAME: &str = "Asyar";
+/// Name of the calendar Meridian creates for events it writes.
+const APP_CALENDAR_NAME: &str = "Meridian";
 /// `DateTime.UniversalTime` is 100 ns ticks since 1601-01-01 UTC.
 const TICKS_PER_MS: i64 = 10_000;
 const UNIX_EPOCH_TICKS: i64 = 116_444_736_000_000_000;
@@ -88,7 +88,7 @@ fn open_store(access: AppointmentStoreAccessType) -> Result<AppointmentStore, Pl
         })
 }
 
-/// Ids of the calendars Asyar itself can write: the ones an
+/// Ids of the calendars Meridian itself can write: the ones an
 /// `AppCalendarsReadWrite` store returns. (`OtherAppWriteAccess` describes what
 /// *other* apps may do to a calendar the owning app made, not what we can.)
 fn writable_ids() -> Vec<String> {
@@ -223,7 +223,7 @@ fn to_event(appt: &Appointment, calendar_id: &str, titles: &[(String, String)]) 
     }
 }
 
-/// The calendar new events are written to: the named one, else Asyar's own
+/// The calendar new events are written to: the named one, else Meridian's own
 /// (created on first use).
 fn write_calendar(
     store: &AppointmentStore,
@@ -236,7 +236,7 @@ fn write_calendar(
             .find(|c| c.LocalId().is_ok_and(|l| l == id))
             .ok_or_else(|| {
                 PlatformError::OsError(format!(
-                    "calendar {id} is not writable by Asyar (apps can only write calendars they created)"
+                    "calendar {id} is not writable by Meridian (apps can only write calendars they created)"
                 ))
             }),
         None => match own.into_iter().next() {

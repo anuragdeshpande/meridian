@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '../../services/i18n';
   let {
-    title = 'Asyar',
+    title = 'Meridian',
     showBackButton = false,
     onback,
   }: {

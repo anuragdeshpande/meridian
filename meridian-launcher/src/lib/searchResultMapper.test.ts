@@ -210,14 +210,14 @@ describe('kindLabel / sourceLabel resolution', () => {
     expect(typeLabel).toBe('My Extension');
   });
 
-  it('shows "Asyar" as the source of a built-in feature instead of repeating its name', () => {
+  it('shows "Meridian" as the source of a built-in feature instead of repeating its name', () => {
     const getManifest = (_id: string) => ({ name: 'Clipboard History' });
     const { kindLabel, sourceLabel } = resolveItemMeta(
       makeResult({ type: 'command', extensionId: 'clipboard-history' }),
       getManifest,
     );
     expect(kindLabel).toBe('Command');
-    expect(sourceLabel).toBe('Asyar');
+    expect(sourceLabel).toBe('Meridian');
   });
 
   it('keeps a per-command label as the kind and still names the source', () => {
@@ -350,8 +350,8 @@ describe('buildMappedItems command action returns result', () => {
     vi.mocked(extensionManager.handleCommandAction).mockResolvedValueOnce({ type: 'no-view' });
 
     const cmdResult = makeResult({
-      objectId: 'cmd_quit_quit-asyar',
-      name: 'Quit Asyar',
+      objectId: 'cmd_quit_quit-meridian',
+      name: 'Quit Meridian',
       type: 'command',
       score: 1.0,
     });
@@ -373,8 +373,8 @@ describe('buildMappedItems command action returns result', () => {
     vi.mocked(extensionManager.handleCommandAction).mockResolvedValueOnce(undefined);
 
     const cmdResult = makeResult({
-      objectId: 'cmd_quit_quit-asyar',
-      name: 'Quit Asyar',
+      objectId: 'cmd_quit_quit-meridian',
+      name: 'Quit Meridian',
       type: 'command',
       score: 1.0,
     });
@@ -482,8 +482,8 @@ describe('buildMappedItems command action consults the orchestrator result-actio
     vi.mocked(searchOrchestrator.tryExecuteResultAction).mockReturnValue(false);
 
     const cmdResult = makeResult({
-      objectId: 'cmd_quit_quit-asyar',
-      name: 'Quit Asyar',
+      objectId: 'cmd_quit_quit-meridian',
+      name: 'Quit Meridian',
       type: 'command',
     });
 
@@ -499,10 +499,10 @@ describe('buildMappedItems command action consults the orchestrator result-actio
     await mappedItems[0].action();
 
     expect(vi.mocked(searchOrchestrator.tryExecuteResultAction)).toHaveBeenCalledWith(
-      'cmd_quit_quit-asyar',
+      'cmd_quit_quit-meridian',
     );
     expect(vi.mocked(extensionManager.handleCommandAction)).toHaveBeenCalledWith(
-      'cmd_quit_quit-asyar',
+      'cmd_quit_quit-meridian',
       { query: 'quit' },
     );
   });

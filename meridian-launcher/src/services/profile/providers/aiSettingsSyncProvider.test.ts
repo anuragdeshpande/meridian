@@ -152,7 +152,7 @@ describe('AISettingsSyncProvider', () => {
   });
 
   it('old-export fixture: imports legacy apiKey into aiSaveCredential and deletes from updateSettings payload', async () => {
-    // COMPAT(remove in 0.2.0): old .asyar exports carry apiKey
+    // COMPAT(remove in 0.2.0): old .meridian exports carry apiKey
     const oldExportData: SyncProviderData = {
       providerId: 'ai-settings',
       version: 2,
@@ -205,7 +205,7 @@ describe('AISettingsSyncProvider', () => {
   });
 
   it("old-export fixture: a web-search key is saved for the export's own engine", async () => {
-    // COMPAT(remove in 0.2.0): old .asyar exports carry apiKey
+    // COMPAT(remove in 0.2.0): old .meridian exports carry apiKey
     const res = await provider.applyImport(
       {
         providerId: 'ai-settings',
@@ -228,7 +228,7 @@ describe('AISettingsSyncProvider', () => {
   it.each(['duckduckgo', 'searxng', undefined])(
     'old-export fixture: a web-search key with engine %s is skipped with a warning',
     async (engine) => {
-      // COMPAT(remove in 0.2.0): old .asyar exports carry apiKey
+      // COMPAT(remove in 0.2.0): old .meridian exports carry apiKey
       const res = await provider.applyImport(
         {
           providerId: 'ai-settings',

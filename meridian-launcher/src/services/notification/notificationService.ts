@@ -28,14 +28,14 @@ export class NotificationService {
       title: options.title,
       body: options.body,
       actions: normalisedActions,
-      callerExtensionId: callerExtensionId === 'asyar' ? null : callerExtensionId,
+      callerExtensionId: callerExtensionId === 'meridian' ? null : callerExtensionId,
     });
   }
 
   async dismiss(callerExtensionId: string | null, notificationId: string): Promise<void> {
     await commands.dismissNotification({
       notificationId,
-      callerExtensionId: callerExtensionId === 'asyar' ? null : callerExtensionId,
+      callerExtensionId: callerExtensionId === 'meridian' ? null : callerExtensionId,
     });
   }
 }

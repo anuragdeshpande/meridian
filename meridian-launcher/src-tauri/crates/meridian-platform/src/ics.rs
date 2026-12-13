@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 const DAY_MS: i64 = 86_400_000;
-const PRODID: &str = "-//Asyar//Calendar//EN";
+const PRODID: &str = "-//Meridian//Calendar//EN";
 
 fn os_err(msg: impl Into<String>) -> PlatformError {
     PlatformError::OsError(msg.into())
@@ -453,7 +453,7 @@ fn todo_fields(block: &Block, fallback_id: &str) -> TodoFields {
 /// directories; tests point it at a temp dir.
 #[derive(Debug, Clone)]
 pub(crate) struct Roots {
-    /// Asyar's own directory; `default.ics` is created here on first write.
+    /// Meridian's own directory; `default.ics` is created here on first write.
     pub meridian_dir: PathBuf,
     /// Evolution's system calendar. Listed read-only: Evolution Data Server
     /// owns that file and would not see (or could clobber) our edits.
@@ -615,12 +615,12 @@ impl Store {
         }
     }
 
-    /// Every calendar file, in priority order: Asyar's own, Evolution, shared.
+    /// Every calendar file, in priority order: Meridian's own, Evolution, shared.
     pub(crate) fn sources(&self) -> Vec<Source> {
         let mut out = Vec::new();
         for path in ics_files(&self.roots.meridian_dir) {
             let ro = file_read_only(&path);
-            out.push(self.source_for(path, Some("Asyar".into()), ro));
+            out.push(self.source_for(path, Some("Meridian".into()), ro));
         }
         if let Some(path) = self.roots.evolution_file.as_ref().filter(|p| p.is_file()) {
             out.push(self.source_for(path.clone(), Some("Evolution".into()), true));
@@ -650,7 +650,7 @@ impl Store {
     }
 
     /// The file a new item goes into: the named one (must be writable), else
-    /// the first writable one, else a fresh `default.ics` in Asyar's directory.
+    /// the first writable one, else a fresh `default.ics` in Meridian's directory.
     fn write_target(&self, id: Option<&str>, what: &str) -> Result<PathBuf, PlatformError> {
         let sources = self.sources();
         if let Some(id) = id {
@@ -756,7 +756,7 @@ impl Store {
             write_file(&path, &insert_block(&existing, &block)?)?;
         }
 
-        let src = self.source_for(path, Some("Asyar".into()), false);
+        let src = self.source_for(path, Some("Meridian".into()), false);
         let lines: Vec<Line> = block
             .iter()
             .map(|l| Line {
@@ -839,7 +839,7 @@ impl Store {
             write_file(&path, &insert_block(&existing, &block)?)?;
         }
 
-        let src = self.source_for(path, Some("Asyar".into()), false);
+        let src = self.source_for(path, Some("Meridian".into()), false);
         let lines: Vec<Line> = block
             .iter()
             .map(|l| Line {

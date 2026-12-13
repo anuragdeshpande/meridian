@@ -53,7 +53,7 @@ fn config(enabled: bool, _api_key: Option<&str>, base_url: Option<&str>) -> Prov
 fn agent(id: &str, provider_id: &str, model_id: &str) -> AgentRow {
     AgentRow {
         id: id.to_string(),
-        name: "Asyar Assistant".to_string(),
+        name: "Meridian Assistant".to_string(),
         description: None,
         system_prompt: "You are helpful.".to_string(),
         provider_id: provider_id.to_string(),
@@ -529,7 +529,7 @@ fn provider_removal_blocked_message_uses_the_providers_display_name() {
             .expect("should be blocked");
 
     assert!(message.contains("Anthropic"));
-    assert!(message.contains("Asyar Assistant"));
+    assert!(message.contains("Meridian Assistant"));
 }
 
 #[test]
@@ -551,7 +551,7 @@ fn provider_removal_blocked_message_uses_custom_connection_name_when_available()
         .expect("should be blocked");
 
     assert!(message.contains("Local Ollama"));
-    assert!(message.contains("Asyar Assistant"));
+    assert!(message.contains("Meridian Assistant"));
 }
 
 #[test]

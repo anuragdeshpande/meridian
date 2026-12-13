@@ -1,6 +1,6 @@
 //! Runtime catalog: `name -> version -> platform key -> download artifact`.
 //!
-//! Fetched from a raw GitHub URL owned by the Asyar org, with a baked-in
+//! Fetched from a raw GitHub URL owned by the Meridian org, with a baked-in
 //! fallback (`catalog.fallback.json`) so first-run works even when the
 //! network fetch fails or the app is offline. The fallback is authoritative
 //! for `bun`, `uv`, and `claude` today; `yt-dlp`/`ffmpeg` entries land later

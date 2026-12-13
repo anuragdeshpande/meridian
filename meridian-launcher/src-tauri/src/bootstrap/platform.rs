@@ -89,7 +89,7 @@ pub fn init_diagnostics(app: &mut tauri::App) -> Result<(), Box<dyn std::error::
                     let log_path = app
                         .path()
                         .app_log_dir()
-                        .map(|d| d.join("asyar.log"))
+                        .map(|d| d.join("meridian.log"))
                         .unwrap_or_default();
                     let log_tail =
                         crate::feedback::crash_reporter::read_log_tail(&log_path, 64 * 1024);

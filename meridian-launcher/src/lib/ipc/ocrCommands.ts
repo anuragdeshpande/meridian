@@ -33,7 +33,7 @@ export async function ocrRecognizeImageFile(imagePath: string): Promise<string |
 
 /**
  * Runs OCR on a local image file, applies secret redaction, copies the text
- * to the system clipboard, and displays an Asyar HUD notification.
+ * to the system clipboard, and displays an Meridian HUD notification.
  */
 export async function ocrCopyImageText(imagePath: string): Promise<string | null> {
   return invokeSafe<string | null>('ocr_copy_image_text', { imagePath });

@@ -1,6 +1,6 @@
 # {{EXTENSION_NAME}}
 
-An [Asyar](https://github.com/anuragdeshpande/meridian) extension.
+An [Meridian](https://github.com/anuragdeshpande/meridian) extension.
 
 ## Development
 
@@ -13,24 +13,24 @@ pnpm run dev      # watch mode (hot reload)
 Once built, register the extension for dev loading:
 
 ```bash
-asyar attach .
+meridian attach .
 ```
 
 Validate your manifest before publishing:
 
 ```bash
-asyar validate
+meridian validate
 ```
 
 ## Publishing
 
 ```bash
-asyar publish
+meridian publish
 ```
 
 ## Extension architecture
 
-This extension follows the Asyar Tier 2 bootstrap pattern:
+This extension follows the Meridian Tier 2 bootstrap pattern:
 
 1. **`src/main.ts`** creates a single `ExtensionContext`, calls
    `setExtensionId(id)` (which self-registers with the iframe's
@@ -55,8 +55,8 @@ This extension follows the Asyar Tier 2 bootstrap pattern:
 
 | Field | Description |
 |---|---|
-| `asyarSdk` | Minimum SDK version required (semver range, e.g. `"^1.12.0"`) |
-| `minAppVersion` | Minimum Asyar app version required (semver, e.g. `"1.0.0"`) |
+| `meridianSdk` | Minimum SDK version required (semver range, e.g. `"^1.12.0"`) |
+| `minAppVersion` | Minimum Meridian app version required (semver, e.g. `"1.0.0"`) |
 | `platforms` | Restrict to specific OSes. Omit for universal. Valid values: `"macos"`, `"windows"`, `"linux"` |
 | `permissions` | Declare every permission your extension uses (clipboard, network, notifications, etc.) |
 | `preferences` | Typed user-configurable settings. Auto-rendered in the Extensions settings tab and injected into `context.preferences`. See [Preferences docs](https://github.com/anuragdeshpande/meridian/blob/main/meridian-launcher/docs/reference/sdk/preferences.md). |

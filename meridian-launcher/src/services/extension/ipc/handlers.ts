@@ -4,7 +4,6 @@ import { feedbackService } from '../../feedback/feedbackService.svelte';
 import { extensionPreferencesService } from '../extensionPreferencesService.svelte';
 import { streamDispatcher } from '../streamDispatcher.svelte';
 import { isDevInspectorActive } from './devTracing';
-import { formatOutgoingWireType } from './legacyWireCompat';
 import type { IframeRole, IpcContext, IpcHandler } from './types';
 
 /**
@@ -93,7 +92,7 @@ const extensionLoaded: IpcHandler = {
     if (!ctx.extensionId) return;
     const bundle = await extensionPreferencesService.getEffectivePreferences(ctx.extensionId);
     const prefMsg = {
-      type: formatOutgoingWireType(ctx.extensionId, 'meridian:event:preferences:set-all'),
+      type: 'meridian:event:preferences:set-all',
       payload: { extension: bundle.extension, commands: bundle.commands },
     };
     if (

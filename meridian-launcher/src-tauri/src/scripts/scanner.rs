@@ -316,7 +316,7 @@ mod tests {
         let file_path = write_script(
             dir.path(),
             "hello.sh",
-            "#!/bin/bash\n# @asyar.title Hello\n",
+            "#!/bin/bash\n# @meridian.title Hello\n",
             true,
         );
         let result = scan_directories(&[dir.path().to_path_buf()]);
@@ -394,19 +394,19 @@ mod tests {
         write_script(
             dir.path(),
             "one.sh",
-            "#!/bin/bash\n# @asyar.title Alpha\n",
+            "#!/bin/bash\n# @meridian.title Alpha\n",
             true,
         );
         write_script(
             dir.path(),
             "two.sh",
-            "#!/bin/bash\n# @asyar.title Beta\n",
+            "#!/bin/bash\n# @meridian.title Beta\n",
             true,
         );
         write_script(
             dir.path(),
             "three.sh",
-            "#!/bin/bash\n# @asyar.title Gamma\n",
+            "#!/bin/bash\n# @meridian.title Gamma\n",
             true,
         );
 
@@ -435,7 +435,7 @@ mod tests {
         write_script(
             dir.path(),
             "top.sh",
-            "#!/bin/bash\n# @asyar.title Top\n",
+            "#!/bin/bash\n# @meridian.title Top\n",
             true,
         );
 
@@ -444,7 +444,7 @@ mod tests {
         write_script(
             &subdir,
             "nested.sh",
-            "#!/bin/bash\n# @asyar.title Nested\n",
+            "#!/bin/bash\n# @meridian.title Nested\n",
             true,
         );
 
@@ -460,13 +460,13 @@ mod tests {
         write_script(
             dir.path(),
             "exec.sh",
-            "#!/bin/bash\n# @asyar.title Exec\n",
+            "#!/bin/bash\n# @meridian.title Exec\n",
             true,
         );
         write_script(
             dir.path(),
             "noexec.sh",
-            "#!/bin/bash\n# @asyar.title NoExec\n",
+            "#!/bin/bash\n# @meridian.title NoExec\n",
             false,
         );
 
@@ -500,13 +500,13 @@ mod tests {
         write_script(
             dir.path(),
             "valid.sh",
-            "#!/bin/bash\n# @asyar.title Valid\n",
+            "#!/bin/bash\n# @meridian.title Valid\n",
             true,
         );
         write_script(
             dir.path(),
             "bad.sh",
-            "#!/bin/bash\n# @asyar.argument:1 { not valid\n",
+            "#!/bin/bash\n# @meridian.argument:1 { not valid\n",
             true,
         );
 
@@ -527,13 +527,13 @@ mod tests {
         write_script(
             dir1.path(),
             "script1.sh",
-            "#!/bin/bash\n# @asyar.title One\n",
+            "#!/bin/bash\n# @meridian.title One\n",
             true,
         );
         write_script(
             dir2.path(),
             "script2.sh",
-            "#!/bin/bash\n# @asyar.title Two\n",
+            "#!/bin/bash\n# @meridian.title Two\n",
             true,
         );
 
@@ -552,8 +552,9 @@ mod tests {
     // 9. nonexistent directory skipped — no panic
     #[test]
     fn nonexistent_directory_skipped() {
-        let result =
-            scan_directories(&[PathBuf::from("/this/does/not/exist/asyar_test_dir_12345")]);
+        let result = scan_directories(&[PathBuf::from(
+            "/this/does/not/exist/meridian_test_dir_12345",
+        )]);
         assert!(result.scripts.is_empty());
     }
 
@@ -580,7 +581,7 @@ mod tests {
         write_script(
             dir.path(),
             "only.sh",
-            "#!/bin/bash\n# @asyar.title Only\n",
+            "#!/bin/bash\n# @meridian.title Only\n",
             true,
         );
 
@@ -632,7 +633,7 @@ mod tests {
         write_script(
             dir.path(),
             "clock.sh",
-            "#!/bin/bash\n# @asyar.title Clock\n# @asyar.mode inline\n# @asyar.refreshTime 30s\n",
+            "#!/bin/bash\n# @meridian.title Clock\n# @meridian.mode inline\n# @meridian.refreshTime 30s\n",
             true,
         );
 
@@ -644,21 +645,21 @@ mod tests {
     }
 
     // 13. large file — title after line 50 is NOT picked up
-    // (parser stops at first non-comment line; the @asyar.title at line 60
+    // (parser stops at first non-comment line; the @meridian.title at line 60
     // is placed after 55 blank comment lines, then a non-comment separator)
     #[test]
     fn large_file_only_first_50_lines_read() {
         let dir = TempDir::new().unwrap();
 
         // Build content: shebang, 55 plain comment lines, an empty line (breaks header),
-        // then @asyar.title TooLate at line ~58. The parser must stop at the empty line.
+        // then @meridian.title TooLate at line ~58. The parser must stop at the empty line.
         let mut content = String::from("#!/bin/bash\n");
         for _ in 0..55 {
             content.push_str("# just a comment\n");
         }
         // This non-comment line ends the header section
         content.push('\n');
-        content.push_str("# @asyar.title TooLate\n");
+        content.push_str("# @meridian.title TooLate\n");
         // Pad to 200 lines
         for _ in 0..140 {
             content.push_str("echo fill\n");
@@ -714,7 +715,7 @@ mod tests {
         write_script(
             dir.path(),
             "invalid.sh",
-            "#!/bin/bash\n# @asyar.argument:1 { not valid\n",
+            "#!/bin/bash\n# @meridian.argument:1 { not valid\n",
             true,
         );
 

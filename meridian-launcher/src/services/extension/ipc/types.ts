@@ -29,7 +29,6 @@ export interface IpcContext {
   /** The raw message body — `meridian:stream:abort` reads `streamId` off it. */
   readonly data: any;
   readonly type: string;
-  readonly wirePrefix?: 'meridian' | 'asyar';
   readonly payload: any;
   readonly messageId: string | undefined;
   readonly source: MessageEventSource | null;

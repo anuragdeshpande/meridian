@@ -181,7 +181,7 @@ describe('BackupHandler', () => {
     };
 
     beforeEach(() => {
-      vi.mocked(commands.showOpenProfileDialog).mockResolvedValue('/path/backup.asyar');
+      vi.mocked(commands.showOpenProfileDialog).mockResolvedValue('/path/backup.meridian');
       vi.mocked(commands.importProfile).mockResolvedValue(unencryptedContents);
       mockGetProviderById.mockReturnValue(makeProvider());
     });
@@ -269,7 +269,7 @@ describe('BackupHandler', () => {
     };
 
     beforeEach(async () => {
-      vi.mocked(commands.showOpenProfileDialog).mockResolvedValue('/path/backup.asyar');
+      vi.mocked(commands.showOpenProfileDialog).mockResolvedValue('/path/backup.meridian');
       vi.mocked(commands.importProfile).mockResolvedValue(archiveContents);
       mockGetProviderById.mockReturnValue(provider);
       await handler.init();
@@ -360,14 +360,17 @@ describe('BackupHandler', () => {
     beforeEach(() => {
       vi.mocked(commands.importProfile).mockResolvedValue(archiveContents);
       mockGetProviderById.mockReturnValue(makeProvider());
-      handler.importFile = '/path/backup.asyar';
+      handler.importFile = '/path/backup.meridian';
       handler.importPassword = 'correct-password';
       handler.importNeedsPassword = true;
     });
 
     it('opens modal and clears importNeedsPassword on success', async () => {
       await handler.handleFileWithPassword();
-      expect(commands.importProfile).toHaveBeenCalledWith('/path/backup.asyar', 'correct-password');
+      expect(commands.importProfile).toHaveBeenCalledWith(
+        '/path/backup.meridian',
+        'correct-password',
+      );
       expect(handler.importModalOpen).toBe(true);
       expect(handler.importNeedsPassword).toBe(false);
       expect(handler.importStatus).toBe('idle');
@@ -386,7 +389,7 @@ describe('BackupHandler', () => {
     it('resets all import state', async () => {
       // Set up some state first
       handler.importModalOpen = true;
-      handler.importFile = '/path/backup.asyar';
+      handler.importFile = '/path/backup.meridian';
       handler.importStatus = 'success';
       handler.importMessage = 'Backup restored successfully.';
       handler.importNeedsPassword = true;
@@ -433,16 +436,16 @@ describe('BackupHandler', () => {
     };
 
     beforeEach(() => {
-      vi.mocked(commands.showSaveProfileDialog).mockResolvedValue('/path/backup.asyar');
+      vi.mocked(commands.showSaveProfileDialog).mockResolvedValue('/path/backup.meridian');
       mockCollectExportData.mockResolvedValue(mockExportData);
       mockBuildManifest.mockReturnValue(mockManifest);
-      vi.mocked(commands.exportProfile).mockResolvedValue('/path/backup.asyar');
+      vi.mocked(commands.exportProfile).mockResolvedValue('/path/backup.meridian');
     });
 
     it('calls showSaveProfileDialog then exportProfile and sets success status', async () => {
       await handler.init();
       await handler.handleExport();
-      expect(commands.showSaveProfileDialog).toHaveBeenCalledWith('asyar-backup.asyar');
+      expect(commands.showSaveProfileDialog).toHaveBeenCalledWith('meridian-backup.meridian');
       expect(commands.exportProfile).toHaveBeenCalled();
       expect(handler.exportStatus).toBe('success');
       expect(handler.exportMessage).toBe('Backup saved successfully.');

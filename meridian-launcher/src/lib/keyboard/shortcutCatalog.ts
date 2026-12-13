@@ -10,8 +10,8 @@ import { t } from '../../services/i18n';
  *
  * The global show/hide hotkey is user-configurable (Settings → Shortcuts) and
  * is rendered separately by the Help view, so it is intentionally not listed
- * here. ⌘Q is intentionally omitted — Asyar blocks it; users quit via the
- * "Quit Asyar" command.
+ * here. ⌘Q is intentionally omitted — Meridian blocks it; users quit via the
+ * "Quit Meridian" command.
  */
 export interface ShortcutEntry {
   /** Display tokens, rendered as individual keycaps, e.g. ['⌘', 'K']. */

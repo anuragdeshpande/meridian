@@ -8,13 +8,13 @@
 //! - Plain JSON files from Raycast's "Export Snippets" / "Export Quicklinks"
 //!
 //! Everything returned is normalized into an [`ImportBundle`] of items ready
-//! to insert through Asyar's existing snippet/portal/shortcut paths.
+//! to insert through Meridian's existing snippet/portal/shortcut paths.
 
 use crate::error::AppError;
 use crate::search_engine::models::Application;
 use serde::{Deserialize, Serialize};
 
-/// A snippet candidate, already translated to Asyar placeholder tokens.
+/// A snippet candidate, already translated to Meridian placeholder tokens.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ImportSnippet {
@@ -49,7 +49,7 @@ pub struct ImportPortal {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ShortcutTarget {
     /// An application hotkey. `object_id`/`item_name`/`item_icon` are filled
-    /// by [`resolve_app_targets`] when the app exists in Asyar's index.
+    /// by [`resolve_app_targets`] when the app exists in Meridian's index.
     #[serde(rename_all = "camelCase")]
     App {
         path: String,
@@ -65,7 +65,7 @@ pub enum ShortcutTarget {
     Portal { raycast_quicklink_id: String },
 }
 
-/// A hotkey candidate with the shortcut already in Asyar's canonical
+/// A hotkey candidate with the shortcut already in Meridian's canonical
 /// `Control+Alt+Shift+Super+K` string form.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -74,10 +74,10 @@ pub struct ImportShortcut {
     pub shortcut: String,
 }
 
-/// An alias candidate. Asyar's alias system (see
+/// An alias candidate. Meridian's alias system (see
 /// `built-in-features/aliases`) binds a short typed string to an app or
 /// command object_id, same as Raycast's command aliases — so unlike
-/// hotkeys, this always has a real Asyar destination as long as the alias
+/// hotkeys, this always has a real Meridian destination as long as the alias
 /// text itself is valid and the target resolves.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -86,18 +86,18 @@ pub struct ImportAlias {
     pub alias: String,
 }
 
-/// Counts of items present in the export that cannot be represented in Asyar.
+/// Counts of items present in the export that cannot be represented in Meridian.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkippedCounts {
-    /// Hotkeys bound to Raycast commands/extensions (no Asyar equivalent),
+    /// Hotkeys bound to Raycast commands/extensions (no Meridian equivalent),
     /// plus hotkeys whose key/modifiers could not be mapped, plus app
-    /// hotkeys whose application is not present in Asyar's index.
+    /// hotkeys whose application is not present in Meridian's index.
     pub hotkeys: u32,
-    /// Aliases bound to a Raycast command/extension with no Asyar
-    /// equivalent, aliases with characters Asyar's alias validator rejects
+    /// Aliases bound to a Raycast command/extension with no Meridian
+    /// equivalent, aliases with characters Meridian's alias validator rejects
     /// (must be 1-10 lowercase letters/digits), plus app aliases whose
-    /// application is not present in Asyar's index.
+    /// application is not present in Meridian's index.
     pub aliases: u32,
 }
 
@@ -191,7 +191,7 @@ fn parse_json_value(
     ))
 }
 
-/// Attach Asyar index identity (`object_id`, display name, icon) to app
+/// Attach Meridian index identity (`object_id`, display name, icon) to app
 /// hotkeys and app aliases by matching the exported app path against the
 /// installed-app list. Entries with no matching installed app are dropped
 /// and counted in `skipped.hotkeys`/`skipped.aliases` respectively. Portal
@@ -592,7 +592,7 @@ const X_APP_COMMAND_PREFIX: &str = "c:r:applications::*::application::=::";
 const X_QUICKLINK_COMMAND_PREFIX: &str = "c:r:quicklinks::*::quicklink::=::";
 
 /// Hotkeys and aliases in Raycast X commands share the same addressing
-/// scheme; only app and quicklink commands have an Asyar equivalent target.
+/// scheme; only app and quicklink commands have an Meridian equivalent target.
 fn shortcut_target_from_command_id(id: &str) -> Option<ShortcutTarget> {
     if let Some(path) = id.strip_prefix(X_APP_COMMAND_PREFIX) {
         return Some(ShortcutTarget::App {
@@ -608,7 +608,7 @@ fn shortcut_target_from_command_id(id: &str) -> Option<ShortcutTarget> {
         })
 }
 
-/// Mirrors Asyar's alias validator (`aliasValidation.ts::ALIAS_REGEX`):
+/// Mirrors Meridian's alias validator (`aliasValidation.ts::ALIAS_REGEX`):
 /// 1-10 lowercase letters/digits after trimming and lowercasing.
 fn normalize_and_validate_alias(raw: &str) -> Option<String> {
     let lowered = raw.trim().to_ascii_lowercase();
@@ -833,14 +833,14 @@ fn parse_plain_json(items: &[serde_json::Value]) -> Result<ImportBundle, AppErro
 // Placeholder translation
 // ---------------------------------------------------------------------------
 
-/// Default icon for imported portals (Raycast icon names have no Asyar
+/// Default icon for imported portals (Raycast icon names have no Meridian
 /// equivalent — portals use emoji).
 const PORTAL_ICON: &str = "🔗";
 
-/// Rewrite Raycast `{token args...}` placeholders into Asyar's canonical
+/// Rewrite Raycast `{token args...}` placeholders into Meridian's canonical
 /// tokens (see `src/lib/placeholders/placeholderResolver.ts`). Unknown
-/// tokens are left untouched — Asyar renders them literally, which degrades
-/// gracefully. `{cursor}` is dropped: Asyar has no cursor-position concept.
+/// tokens are left untouched — Meridian renders them literally, which degrades
+/// gracefully. `{cursor}` is dropped: Meridian has no cursor-position concept.
 fn extract_portal_extras(q: &serde_json::Value) -> (Option<String>, Vec<String>) {
     let open_with = q
         .get("openWith")
@@ -941,9 +941,9 @@ fn translate_placeholders(text: &str, is_url: bool) -> String {
 // Hotkey translation
 // ---------------------------------------------------------------------------
 
-/// Convert a Raycast X hotkey JSON blob into Asyar's canonical
+/// Convert a Raycast X hotkey JSON blob into Meridian's canonical
 /// `Control+Alt+Shift+Super+K` string. Returns `None` for multi-step
-/// hotkeys, unknown modifiers, or keys Asyar cannot represent.
+/// hotkeys, unknown modifiers, or keys Meridian cannot represent.
 fn translate_hotkey(hotkey: &serde_json::Value) -> Option<String> {
     let kind = hotkey.get("kind")?;
     if kind.get("type")?.as_str()? != "SingleStep" {
@@ -977,13 +977,13 @@ fn translate_hotkey(hotkey: &serde_json::Value) -> Option<String> {
         }
     }
     if parts.is_empty() {
-        return None; // Asyar item shortcuts require at least one modifier
+        return None; // Meridian item shortcuts require at least one modifier
     }
     parts.push(key_name);
     Some(parts.join("+"))
 }
 
-/// macOS virtual key codes (kVK_ANSI_*) → Asyar key names as accepted by
+/// macOS virtual key codes (kVK_ANSI_*) → Meridian key names as accepted by
 /// `shortcutFormatter.ts` / the Rust hotkey registrar.
 fn macos_keycode_to_key(code: u64) -> Option<&'static str> {
     Some(match code {
@@ -1154,7 +1154,7 @@ mod tests {
         );
         assert_eq!(ql.shortcut, "Shift+Super+T");
 
-        // system-command hotkey (no Asyar target) skipped
+        // system-command hotkey (no Meridian target) skipped
         assert_eq!(b.skipped.hotkeys, 1);
     }
 
@@ -1184,8 +1184,8 @@ mod tests {
         );
         assert_eq!(portal_alias.alias, "gg");
 
-        // Foo.app's alias "?" fails Asyar's validator; xxxx's "tr" is bound
-        // to a Raycast extension command with no Asyar target.
+        // Foo.app's alias "?" fails Meridian's validator; xxxx's "tr" is bound
+        // to a Raycast extension command with no Meridian target.
         assert_eq!(b.skipped.aliases, 2);
     }
 

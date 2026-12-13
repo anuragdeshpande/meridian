@@ -52,14 +52,14 @@ describe('RaycastExtensionImporter deeplink toggle', () => {
       raycastInstalled: true,
       raycastHandler: 'com.raycast.macos',
       comRaycastHandler: 'com.raycast.macos',
-      asyarBundleId: 'com.asyar.launcher',
+      meridianBundleId: 'com.meridian.launcher',
     });
     mockSetDeeplinkEnabled.mockImplementation(async (enabled) => ({
       enabled,
       raycastInstalled: true,
-      raycastHandler: enabled ? 'com.asyar.launcher' : 'com.raycast.macos',
-      comRaycastHandler: enabled ? 'com.asyar.launcher' : 'com.raycast.macos',
-      asyarBundleId: 'com.asyar.launcher',
+      raycastHandler: enabled ? 'com.meridian.launcher' : 'com.raycast.macos',
+      comRaycastHandler: enabled ? 'com.meridian.launcher' : 'com.raycast.macos',
+      meridianBundleId: 'com.meridian.launcher',
     }));
   });
 
@@ -95,9 +95,9 @@ describe('RaycastExtensionImporter deeplink toggle', () => {
     mockDeeplinkStatus.mockResolvedValue({
       enabled: true,
       raycastInstalled: false,
-      raycastHandler: 'com.asyar.launcher',
-      comRaycastHandler: 'com.asyar.launcher',
-      asyarBundleId: 'com.asyar.launcher',
+      raycastHandler: 'com.meridian.launcher',
+      comRaycastHandler: 'com.meridian.launcher',
+      meridianBundleId: 'com.meridian.launcher',
     });
 
     render(RaycastExtensionImporter);

@@ -312,7 +312,7 @@ pub async fn show_open_extension_dialog(app_handle: AppHandle) -> Result<Option<
     app_handle
         .dialog()
         .file()
-        .add_filter("Asyar Package", &["asyar"])
+        .add_filter("Meridian Package", &["meridian"])
         .pick_file(move |file_path| {
             let _ = tx.send(file_path);
         });

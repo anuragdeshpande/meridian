@@ -1,9 +1,9 @@
 //! Screen OCR service ("Capture Text from Screen").
 //!
 //! Provides on-device, privacy-preserving interactive screen snippet capture and
-//! local text recognition. Extracted text is checked against Asyar's Layer 2
+//! local text recognition. Extracted text is checked against Meridian's Layer 2
 //! secret redaction engine before being written to the system clipboard and
-//! signaled via an Asyar native HUD notification.
+//! signaled via an Meridian native HUD notification.
 
 use crate::error::AppError;
 use crate::AppState;
@@ -155,7 +155,7 @@ pub async fn capture_screen_text(
 }
 
 /// Dispatches an evaluated OCR result: records secret telemetry, writes text to
-/// the system clipboard, and presents a native Asyar HUD notification.
+/// the system clipboard, and presents a native Meridian HUD notification.
 pub fn dispatch_ocr_result(
     app_handle: &tauri::AppHandle,
     evaluation: OcrEvaluation,
@@ -233,7 +233,7 @@ pub fn extract_text_from_image_file(image_path: &std::path::Path) -> Result<Stri
 }
 
 /// Runs OCR on a local image file, applies secret redaction, writes the text to
-/// the system clipboard, and triggers an Asyar HUD notification.
+/// the system clipboard, and triggers an Meridian HUD notification.
 pub async fn copy_text_from_image_file(
     app_handle: &tauri::AppHandle,
     image_path: &std::path::Path,

@@ -37,7 +37,7 @@ mod secret_tests {
             GateDecision::Require("network:secrets")
         );
         assert_eq!(
-            get_required_permission("asyar:api:application:quit"),
+            get_required_permission("meridian:api:application:quit"),
             Some("application:quit")
         );
     }
@@ -68,7 +68,7 @@ impl ExtensionPermissionRegistry {
         }
     }
 
-    /// Returns Ok(()) if allowed. None or "asyar" caller = system/core call, always allowed.
+    /// Returns Ok(()) if allowed. None or "meridian" caller = system/core call, always allowed.
     pub fn check(
         &self,
         caller_extension_id: &Option<String>,
@@ -77,7 +77,7 @@ impl ExtensionPermissionRegistry {
         let Some(id) = caller_extension_id else {
             return Ok(());
         };
-        if id == "asyar" {
+        if id == "meridian" {
             return Ok(());
         }
         let registry = self.inner.lock().map_err(|_| AppError::Lock)?;
@@ -206,9 +206,9 @@ impl ExtensionPermissionRegistry {
     }
 }
 
-/// COMPAT(remove in 0.2.0): Normalize legacy `asyar:api:*` extension calls to `meridian:api:*`.
+/// COMPAT(remove in 0.2.0): Normalize legacy `meridian:api:*` extension calls to `meridian:api:*`.
 fn normalize_wire_call(call_type: &str) -> std::borrow::Cow<'_, str> {
-    if let Some(rest) = call_type.strip_prefix("asyar:api:") {
+    if let Some(rest) = call_type.strip_prefix("meridian:api:") {
         std::borrow::Cow::Owned(format!("meridian:api:{rest}"))
     } else {
         std::borrow::Cow::Borrowed(call_type)
@@ -1765,11 +1765,11 @@ mod tests {
     }
 
     #[test]
-    fn check_allows_none_and_asyar_host() {
+    fn check_allows_none_and_meridian_host() {
         let reg = ExtensionPermissionRegistry::default();
         assert!(reg.check(&None, "notifications:send").is_ok());
         assert!(reg
-            .check(&Some("asyar".to_string()), "notifications:send")
+            .check(&Some("meridian".to_string()), "notifications:send")
             .is_ok());
     }
 

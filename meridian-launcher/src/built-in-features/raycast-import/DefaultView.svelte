@@ -272,7 +272,7 @@
                 {rcImport.bundle.skipped.aliases} alias{rcImport.bundle.skipped.aliases === 1
                   ? ''
                   : 'es'}
-                bound to Raycast commands, missing apps, or with characters Asyar can't use{/if}.
+                bound to Raycast commands, missing apps, or with characters Meridian can't use{/if}.
             </p>
           {/if}
         </div>

@@ -6,7 +6,7 @@
   "lifecycle": {
     "disableable": true
   },
-  "description": "Send feedback, feature ideas, or report a problem to the Asyar team",
+  "description": "Send feedback, feature ideas, or report a problem to the Meridian team",
   "type": "extension",
   "searchable": false,
   "commands": [

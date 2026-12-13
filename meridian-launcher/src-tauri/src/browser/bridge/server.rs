@@ -64,7 +64,7 @@ fn throttle<R: tauri::Runtime>(
 
 async fn discover_handler() -> Json<serde_json::Value> {
     Json(json!({
-        "name": "asyar",
+        "name": "meridian",
         "version": env!("CARGO_PKG_VERSION"),
     }))
 }
@@ -139,7 +139,7 @@ struct BridgeQuery {
 
 /// Browsers can't set the Authorization header on a WebSocket, so the companion
 /// smuggles the token through `Sec-WebSocket-Protocol` as a `bearer.<token>`
-/// entry alongside the protocol marker `asyar.v1`. Returns the token if present.
+/// entry alongside the protocol marker `meridian.v1`. Returns the token if present.
 pub fn token_from_subprotocols(header_value: &str) -> Option<String> {
     header_value
         .split(',')
@@ -207,7 +207,7 @@ async fn bridge_ws_handler<R: tauri::Runtime>(
         .and_then(|h| h.to_str().ok())
         .and_then(|s| s.strip_prefix("Bearer "))
         .map(|s| s.to_string());
-    // 2. Sec-WebSocket-Protocol: asyar.v1, bearer.<token>  (browsers)
+    // 2. Sec-WebSocket-Protocol: meridian.v1, bearer.<token>  (browsers)
     let subproto_token = headers
         .get("sec-websocket-protocol")
         .and_then(|v| v.to_str().ok())
@@ -218,7 +218,7 @@ async fn bridge_ws_handler<R: tauri::Runtime>(
     // subprotocols — including on the rejection paths below, otherwise our close
     // frame (and its reason code) would never reach the companion.
     let ws = if used_subprotocol {
-        ws.protocols(["asyar.v1"])
+        ws.protocols(["meridian.v1"])
     } else {
         ws
     };
@@ -356,7 +356,7 @@ mod tests {
         let handle = start_server(state).await.unwrap();
         let url = format!("http://127.0.0.1:{}/discover", handle.port());
         let resp: serde_json::Value = reqwest::get(&url).await.unwrap().json().await.unwrap();
-        assert_eq!(resp["name"], "asyar");
+        assert_eq!(resp["name"], "meridian");
         handle.shutdown().await;
     }
 
@@ -665,10 +665,10 @@ mod tests {
         );
         let mut req = url.into_client_request().unwrap();
         // No Authorization header: token arrives only via the subprotocol channel,
-        // exactly as a browser `new WebSocket(url, ['asyar.v1', 'bearer.<token>'])`.
+        // exactly as a browser `new WebSocket(url, ['meridian.v1', 'bearer.<token>'])`.
         req.headers_mut().insert(
             "sec-websocket-protocol",
-            HeaderValue::from_static("asyar.v1, bearer.secret-token"),
+            HeaderValue::from_static("meridian.v1, bearer.secret-token"),
         );
         let (mut socket, resp) = tokio_tungstenite::connect_async(req).await.unwrap();
         // Server must echo back the selected subprotocol or browsers close the socket.
@@ -676,7 +676,7 @@ mod tests {
             resp.headers()
                 .get("sec-websocket-protocol")
                 .and_then(|v| v.to_str().ok()),
-            Some("asyar.v1")
+            Some("meridian.v1")
         );
         use futures_util::SinkExt;
         socket
@@ -701,7 +701,7 @@ mod tests {
     #[test]
     fn extracts_bearer_token_from_subprotocol_header() {
         assert_eq!(
-            token_from_subprotocols("asyar.v1, bearer.TOKEN123"),
+            token_from_subprotocols("meridian.v1, bearer.TOKEN123"),
             Some("TOKEN123".to_string())
         );
     }
@@ -709,14 +709,14 @@ mod tests {
     #[test]
     fn subprotocol_token_tolerates_no_spaces() {
         assert_eq!(
-            token_from_subprotocols("asyar.v1,bearer.abc"),
+            token_from_subprotocols("meridian.v1,bearer.abc"),
             Some("abc".to_string())
         );
     }
 
     #[test]
     fn subprotocol_without_bearer_entry_returns_none() {
-        assert_eq!(token_from_subprotocols("asyar.v1"), None);
+        assert_eq!(token_from_subprotocols("meridian.v1"), None);
     }
 
     #[test]

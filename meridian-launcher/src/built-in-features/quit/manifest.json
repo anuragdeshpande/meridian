@@ -1,19 +1,19 @@
 {
   "id": "quit",
-  "name": "Asyar",
+  "name": "Meridian",
   "icon": "assets/icon.png",
   "version": "1.0.0",
   "lifecycle": {
     "disableable": true
   },
-  "description": "Quit the Asyar application",
+  "description": "Quit the Meridian application",
   "type": "extension",
   "searchable": true,
   "commands": [
     {
-      "id": "quit-asyar",
-      "name": "Quit Asyar",
-      "description": "Quit the Asyar application",
+      "id": "quit-meridian",
+      "name": "Quit Meridian",
+      "description": "Quit the Meridian application",
       "mode": "background"
     }
   ]

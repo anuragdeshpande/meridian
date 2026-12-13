@@ -5,7 +5,7 @@ use crate::storage::agents::{
 };
 use rusqlite::Connection;
 
-pub const DEFAULT_AGENT_SYSTEM_PROMPT: &str = "You are Asyar Assistant, a friendly and helpful AI built into the Asyar launcher. Help the user with quick questions, explanations, drafting, summarizing, and general thinking-through. Be concise, accurate, and direct. If you don't know something, say so. Use Markdown for code and lists when it improves clarity.";
+pub const DEFAULT_AGENT_SYSTEM_PROMPT: &str = "You are Meridian Assistant, a friendly and helpful AI built into the Meridian launcher. Help the user with quick questions, explanations, drafting, summarizing, and general thinking-through. Be concise, accurate, and direct. If you don't know something, say so. Use Markdown for code and lists when it improves clarity.";
 
 /// Fixed id for the bundled Grammar Fix agent. It is an identity key, not a
 /// display name: renaming the agent never changes it. Agents are not
@@ -40,7 +40,7 @@ fn default_agent(provider_id: &str, model_id: &str) -> AgentRow {
     let now = now_ms();
     AgentRow {
         id: uuid::Uuid::new_v4().to_string(),
-        name: "Asyar Assistant".to_string(),
+        name: "Meridian Assistant".to_string(),
         description: Some("Your built-in AI assistant. Editable from the Agents view.".to_string()),
         system_prompt: DEFAULT_AGENT_SYSTEM_PROMPT.to_string(),
         provider_id: provider_id.to_string(),
@@ -105,7 +105,7 @@ pub fn upsert_default_agent(
         Some(agent) => Some(agent),
         None => list_agents(conn)?
             .into_iter()
-            .find(|agent| agent.name == "Asyar Assistant"),
+            .find(|agent| agent.name == "Meridian Assistant"),
     };
 
     if let Some(mut existing) = existing {
@@ -429,7 +429,7 @@ mod tests {
 
         let agent = upsert_default_agent(&conn, None, "anthropic", "claude-sonnet").unwrap();
 
-        assert_eq!(agent.name, "Asyar Assistant");
+        assert_eq!(agent.name, "Meridian Assistant");
         assert_eq!(agent.provider_id, "anthropic");
         assert_eq!(agent.model_id, "claude-sonnet");
         assert_eq!(agent.system_prompt, DEFAULT_AGENT_SYSTEM_PROMPT);

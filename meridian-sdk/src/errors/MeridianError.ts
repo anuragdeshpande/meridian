@@ -51,6 +51,3 @@ export class IpcTimeoutError extends MeridianError {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
-
-/** @deprecated Use MeridianError. */
-export const AsyarError = MeridianError;

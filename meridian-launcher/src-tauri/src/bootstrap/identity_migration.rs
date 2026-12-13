@@ -359,7 +359,7 @@ mod tests {
     impl TestDirGuard {
         fn new(name: &str) -> Self {
             let path = std::env::temp_dir().join(format!(
-                "asyar_test_migration_{}_{}",
+                "meridian_test_migration_{}_{}",
                 name,
                 std::process::id()
             ));

@@ -1,7 +1,7 @@
 [package]
 name = "meridian-calculator"
 version = "0.1.0"
-description = "Natural-language calculator, unit converter, and currency engine for Asyar."
+description = "Natural-language calculator, unit converter, and currency engine for Meridian."
 authors = ["Khoshbin Ali <xoshbin@gmail.com>"]
 license = "GPL-3.0-only"
 edition = "2021"

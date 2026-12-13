@@ -32,7 +32,7 @@ pub fn set_snippets_enabled(
     if enabled {
         if !check_snippet_permission() {
             return Err(AppError::Platform(
-                "Background expansion requires Accessibility permission. Open System Settings → Privacy & Security → Accessibility and add Asyar, then try again.".to_string(),
+                "Background expansion requires Accessibility permission. Open System Settings → Privacy & Security → Accessibility and add Meridian, then try again.".to_string(),
             ));
         }
         // Start the listener thread exactly once (rdev::listen is not restartable)

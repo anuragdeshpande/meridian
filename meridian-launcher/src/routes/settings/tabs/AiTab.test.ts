@@ -110,14 +110,14 @@ describe('AiTab', () => {
 
   it('blocks removing the last usable provider and shows why', async () => {
     vi.mocked(agentsProviderRemovalBlockers).mockResolvedValue(
-      "Can't remove Anthropic — it's the last configured provider and these agents still use it: Asyar Assistant. Reassign or delete them first.",
+      "Can't remove Anthropic — it's the last configured provider and these agents still use it: Meridian Assistant. Reassign or delete them first.",
     );
 
     render(AiTab, { mode: 'providers-only' });
 
     await fireEvent.click(screen.getByRole('button', { name: 'Remove Anthropic' }));
 
-    expect(await screen.findByText(/Can't remove Anthropic.*Asyar Assistant/)).toBeTruthy();
+    expect(await screen.findByText(/Can't remove Anthropic.*Meridian Assistant/)).toBeTruthy();
     expect(settingsService.updateSettings).not.toHaveBeenCalled();
   });
 

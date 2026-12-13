@@ -71,7 +71,7 @@ vi.mock('../../../services/i18n', () => ({
         'settings.applications.error_not_found': '{path} does not exist',
         'settings.applications.error_save_paths': 'Failed to save directory list',
         'settings.applications.error_refresh_paths':
-          'The directory was saved, but the application index could not refresh. Restart Asyar to retry.',
+          'The directory was saved, but the application index could not refresh. Restart Meridian to retry.',
       }[key] ?? key;
     return params ? value.replaceAll('{path}', params.path ?? '') : value;
   },

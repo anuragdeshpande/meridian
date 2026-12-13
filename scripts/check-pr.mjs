@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
  * CI enforces only two things:
  *   1. `## What changed` has a real description (not the untouched template).
  *   2. `## AI usage` keeps both boxes, and ticking "AI tools helped" requires
- *      ticking the `asyar-contribution` skill box too.
+ *      ticking the `meridian-contribution` skill box too.
  *
  * Every other template section (Affected areas, Manual smoke test, Boundaries)
  * is a guide for the author and the reviewer, not a CI gate.
@@ -85,7 +85,7 @@ function parseCheckboxes(section) {
 }
 
 /**
- * Validate a pull request body against Asyar's contribution policy.
+ * Validate a pull request body against Meridian's contribution policy.
  *
  * @param {{ body?: string, author?: string, exemptLogins?: string[] }} input
  * @returns {{ ok: boolean, skipped?: string, errors: string[] }}
@@ -127,14 +127,14 @@ export function validatePullRequestBody({ body = '', author = '', exemptLogins =
   const aiUsage = extractSection(normalizedBody, 'AI usage');
   const boxes = aiUsage === null ? [] : parseCheckboxes(aiUsage);
   const aiHelped = boxes.find((box) => /AI tools helped/i.test(box.label));
-  const skillRan = boxes.find((box) => /asyar-contribution/i.test(box.label));
+  const skillRan = boxes.find((box) => /meridian-contribution/i.test(box.label));
   if (!aiHelped || !skillRan) {
     errors.push(
       'The description is missing the `## AI usage` section from the pull request template. Restore both checkboxes, then tick the ones that apply (leave both empty if no AI tool was used).',
     );
   } else if (aiHelped.checked && !skillRan.checked) {
     errors.push(
-      'AI tools helped produce this change, so the `asyar-contribution` skill must be run and its box ticked. See `.agents/skills/asyar-contribution/SKILL.md`.',
+      'AI tools helped produce this change, so the `meridian-contribution` skill must be run and its box ticked. See `.agents/skills/meridian-contribution/SKILL.md`.',
     );
   }
 
@@ -186,7 +186,7 @@ function main() {
     console.error(`  - ${error}`);
   }
   console.error(
-    '\nTip: Use `.github/PULL_REQUEST_TEMPLATE.md` or run the `.agents/skills/asyar-contribution/SKILL.md` skill to generate a valid PR description.',
+    '\nTip: Use `.github/PULL_REQUEST_TEMPLATE.md` or run the `.agents/skills/meridian-contribution/SKILL.md` skill to generate a valid PR description.',
   );
   process.exit(1);
 }

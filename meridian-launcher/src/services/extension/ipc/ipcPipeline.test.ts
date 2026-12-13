@@ -131,7 +131,7 @@ type MatrixRow = {
 };
 
 const MATRIX: MatrixRow[] = [
-  { label: 'non-asyar frame', data: { type: 'webpack:hmr' }, gate: false, reply: false },
+  { label: 'non-meridian frame', data: { type: 'webpack:hmr' }, gate: false, reply: false },
   {
     label: 'meridian:window:hide',
     data: { type: 'meridian:window:hide' },

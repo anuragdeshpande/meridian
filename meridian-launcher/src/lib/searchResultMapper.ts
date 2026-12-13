@@ -83,7 +83,7 @@ export function resolveItemMeta(
     kindLabel = result.typeLabel || t('search.kind_command');
     if (result.extensionId) {
       sourceLabel = isBuiltInFeature(result.extensionId)
-        ? 'Asyar'
+        ? 'Meridian'
         : getManifestById(result.extensionId)?.name;
     }
   } else if (type === 'file' && result.kindLabel) {

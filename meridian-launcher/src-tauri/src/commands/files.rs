@@ -1635,7 +1635,7 @@ mod tests {
     async fn test_read_nonexistent_file_returns_err() {
         let app = tauri::test::mock_app();
         // Use a path in the OS temp dir to satisfy validation
-        let temp_file = std::env::temp_dir().join("__does_not_exist_asyar_test__");
+        let temp_file = std::env::temp_dir().join("__does_not_exist_meridian_test__");
         let result = read_text_file_absolute(
             app.handle().clone(),
             temp_file.to_str().unwrap().to_string(),
@@ -1797,7 +1797,7 @@ mod tests {
     #[tokio::test]
     async fn test_read_text_preview_nonexistent_file_returns_err() {
         let app = tauri::test::mock_app();
-        let temp_file = std::env::temp_dir().join("__does_not_exist_asyar_preview_test__");
+        let temp_file = std::env::temp_dir().join("__does_not_exist_meridian_preview_test__");
         let result = read_text_preview(
             app.handle().clone(),
             temp_file.to_str().unwrap().to_string(),

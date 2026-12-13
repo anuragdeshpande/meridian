@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 
-pub(crate) const KEYRING_SERVICE: &str = "asyar-browser-bridge";
+pub(crate) const KEYRING_SERVICE: &str = "meridian-browser-bridge";
 
 /// The durable secret backend behind [`KeyringTokenStore`]. Abstracted so the
 /// caching layer can be tested without touching the real OS keychain.
@@ -21,7 +21,7 @@ pub trait SecretBackend: Send + Sync {
     }
 }
 
-/// Legacy OS-keychain backend via `keyring` (`asyar-browser-bridge` service).
+/// Legacy OS-keychain backend via `keyring` (`meridian-browser-bridge` service).
 /// Kept for one-time migration into [`EncryptedFileBackend`] in release builds
 /// and factory-reset cleanup.
 pub struct KeyringBackend;
@@ -55,7 +55,7 @@ pub const ENCRYPTED_TOKENS_FILENAME: &str = "browser-bridge-tokens.enc";
 /// encrypted under the app's 32-byte master key (`AES-256-GCM`).
 ///
 /// This avoids creating separate OS Keychain items per browser under
-/// `"asyar-browser-bridge"` and eliminates Keychain password prompts in dev
+/// `"meridian-browser-bridge"` and eliminates Keychain password prompts in dev
 /// builds.
 pub struct EncryptedFileBackend {
     path: PathBuf,

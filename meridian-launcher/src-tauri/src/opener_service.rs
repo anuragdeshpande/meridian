@@ -113,7 +113,7 @@ fn restore_launcher_panel(app_handle: &AppHandle) {
 
 /// Picks a local file or folder path.
 ///
-/// On macOS dev builds (`debug_assertions`), the unbundled `target/debug/asyar`
+/// On macOS dev builds (`debug_assertions`), the unbundled `target/debug/meridian`
 /// binary lacks an `.app` bundle/signature, causing `com.apple.view-bridge` to
 /// drop `+[NSOpenPanel openPanel]` (`NULL` panic); we therefore use
 /// out-of-process `osascript` in debug builds and the instant native

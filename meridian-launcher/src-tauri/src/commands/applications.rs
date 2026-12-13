@@ -344,9 +344,9 @@ mod tests {
         // macOS/Windows for a non-existent path, Platform on Linux).
         let perms = ExtensionPermissionRegistry::new();
         #[cfg(target_os = "macos")]
-        let probe = "/tmp/__asyar_nonexistent_uninstall_cmd_test__.app".to_string();
+        let probe = "/tmp/__meridian_nonexistent_uninstall_cmd_test__.app".to_string();
         #[cfg(target_os = "windows")]
-        let probe = r"C:\__asyar_nonexistent_uninstall_cmd_test__.lnk".to_string();
+        let probe = r"C:\__meridian_nonexistent_uninstall_cmd_test__.lnk".to_string();
         #[cfg(not(any(target_os = "macos", target_os = "windows")))]
         let probe = "/anything".to_string();
 
@@ -389,7 +389,7 @@ mod tests {
         let err = scan_uninstall_targets_inner(
             &perms,
             None,
-            "/tmp/__asyar_nonexistent_uninstall_scan_test__.app".to_string(),
+            "/tmp/__meridian_nonexistent_uninstall_scan_test__.app".to_string(),
         )
         .unwrap_err();
         assert!(matches!(err, AppError::NotFound(_)), "got: {err:?}");

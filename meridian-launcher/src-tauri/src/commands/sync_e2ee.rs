@@ -325,7 +325,7 @@ pub async fn pairing_poll_inner(
             &expected_kcv,
         )?;
 
-        // Compute 6-word confirmation code from SHA-256("asyar-pair-confirm-v1" || R || A)
+        // Compute 6-word confirmation code from SHA-256("meridian-pair-confirm-v1" || R || A)
         let confirmation_words = crate::sync::e2ee::pairing::compute_confirmation_words(
             &requester_pub,
             &approver_pub_bytes,

@@ -101,7 +101,7 @@ mod watcher {
             let _ = HUB_PTR.set(arc_ptr);
 
             std::thread::Builder::new()
-                .name("asyar-app-events-foreground".into())
+                .name("meridian-app-events-foreground".into())
                 .spawn(move || {
                     if let Err(e) = run_foreground_hook() {
                         warn!("[app_events/windows] foreground hook ended: {e}");
@@ -110,7 +110,7 @@ mod watcher {
                 .ok();
 
             std::thread::Builder::new()
-                .name("asyar-app-events-wmi".into())
+                .name("meridian-app-events-wmi".into())
                 .spawn(move || {
                     if let Err(e) = run_wmi_loop(hub) {
                         warn!("[app_events/windows] WMI source failed: {e}");
@@ -219,7 +219,7 @@ mod watcher {
         // behaviour one thread is enough because we alternate via
         // raw_notification and peek.
         std::thread::Builder::new()
-            .name("asyar-app-events-wmi-term".into())
+            .name("meridian-app-events-wmi-term".into())
             .spawn({
                 let hub = hub.clone();
                 move || {

@@ -66,7 +66,7 @@ const mockedAgentService = vi.mocked(agentService);
 
 const agent = {
   id: 'agent-1',
-  name: 'Asyar Assistant',
+  name: 'Meridian Assistant',
   description: null,
   systemPrompt: '',
   providerId: 'provider-1',
@@ -394,7 +394,7 @@ describe('AgentChatView', () => {
   it('shows the agent, provider and model in the bottom bar, and clears it on leave', async () => {
     const view = render(AgentChatView);
     await waitFor(() =>
-      expect(viewManager.activeViewSubtitle).toBe('Asyar Assistant · provider-1 · model-1'),
+      expect(viewManager.activeViewSubtitle).toBe('Meridian Assistant · provider-1 · model-1'),
     );
     view.unmount();
     expect(viewManager.activeViewSubtitle).toBeNull();
@@ -409,7 +409,7 @@ describe('AgentChatView', () => {
     ]);
     render(AgentChatView);
     await waitFor(() =>
-      expect(viewManager.activeViewSubtitle).toBe('Asyar Assistant · provider-2 · model-2'),
+      expect(viewManager.activeViewSubtitle).toBe('Meridian Assistant · provider-2 · model-2'),
     );
   });
 
@@ -420,7 +420,7 @@ describe('AgentChatView', () => {
     ]);
     render(AgentChatView);
     await waitFor(() =>
-      expect(viewManager.activeViewSubtitle).toBe('Asyar Assistant · provider-1 · model-1'),
+      expect(viewManager.activeViewSubtitle).toBe('Meridian Assistant · provider-1 · model-1'),
     );
   });
 
@@ -503,7 +503,7 @@ describe('AgentChatView', () => {
       commandId: 'ask',
       value: agent.id,
       options: [
-        { value: agent.id, title: 'Asyar Assistant' },
+        { value: agent.id, title: 'Meridian Assistant' },
         { value: research.id, title: 'Research' },
       ],
     });

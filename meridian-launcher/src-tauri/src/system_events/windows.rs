@@ -142,7 +142,7 @@ mod watcher {
     impl SystemEventsWatcher for WindowsWatcher {
         fn start(&self, hub: Arc<SystemEventsHub>) -> Result<(), AppError> {
             std::thread::Builder::new()
-                .name("asyar-system-events-win".into())
+                .name("meridian-system-events-win".into())
                 .spawn(move || {
                     if let Err(e) = run_message_loop(hub) {
                         warn!("[system_events/windows] message loop ended: {e}");
@@ -212,7 +212,7 @@ mod watcher {
                 .map_err(|e| format!("GetModuleHandleW failed: {e}"))?
                 .into();
 
-            let class_name = w!("AsyarSystemEventsWindow");
+            let class_name = w!("MeridianSystemEventsWindow");
             let wc = WNDCLASSEXW {
                 cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
                 lpfnWndProc: Some(wnd_proc),

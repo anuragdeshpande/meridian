@@ -1,6 +1,6 @@
 /**
  * Contracts for the Web Content Scraper / Markdown Reader Service Provider Interface (SPI).
- * Allows Tier 2 extensions to contribute custom web scrapers and Markdown readers to Asyar.
+ * Allows Tier 2 extensions to contribute custom web scrapers and Markdown readers to Meridian.
  */
 
 /**

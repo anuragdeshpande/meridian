@@ -107,7 +107,7 @@ pub struct RaycastPackageJson {
 }
 
 /// Companion metadata persisted as `raycast-meta.json` inside an imported
-/// Raycast extension directory so Asyar's native `manifest.json` remains pure
+/// Raycast extension directory so Meridian's native `manifest.json` remains pure
 /// while the Raycast host retains full fidelity (original modes, intervals,
 /// and unsanitized preference/argument key names).
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -418,7 +418,7 @@ fn translate_arguments(
         });
     }
 
-    // Asyar enforces required arguments before optional ones and at most 3 arguments.
+    // Meridian enforces required arguments before optional ones and at most 3 arguments.
     let mut required_args = Vec::new();
     let mut optional_args = Vec::new();
     for arg in translated {
@@ -451,7 +451,7 @@ fn map_platforms(raw: Option<&Vec<String>>) -> Option<Vec<String>> {
     }
 }
 
-/// Translates a Raycast `package.json` manifest into an Asyar `ExtensionManifest`
+/// Translates a Raycast `package.json` manifest into an Meridian `ExtensionManifest`
 /// plus companion `RaycastExtensionMeta` (`raycast-meta.json`).
 pub fn translate_raycast_package(
     pkg: &RaycastPackageJson,
@@ -497,7 +497,7 @@ pub fn translate_raycast_package(
 
         command_modes.insert(cmd.name.clone(), mode_raw.to_string());
 
-        let (asyar_mode, component, schedule) = match mode_raw {
+        let (meridian_mode, component, schedule) = match mode_raw {
             "view" => ("view".to_string(), Some(cmd.name.clone()), None),
             "no-view" => {
                 has_background = true;
@@ -539,7 +539,7 @@ pub fn translate_raycast_package(
             name: display_name,
             description: cmd.description.clone().unwrap_or_default(),
             trigger: None,
-            mode: Some(asyar_mode),
+            mode: Some(meridian_mode),
             icon: resolve_icon_rel(ext_dir, cmd.icon.as_deref()),
             resolved_icon: None,
             component,
@@ -641,7 +641,7 @@ mod tests {
     use crate::extensions::discovery::{validate_manifest, validate_preferences};
 
     #[test]
-    fn translates_complex_raycast_package_and_passes_asyar_validators() {
+    fn translates_complex_raycast_package_and_passes_meridian_validators() {
         let tmp = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(tmp.path().join("assets")).unwrap();
         std::fs::write(tmp.path().join("assets/icon.png"), b"png").unwrap();

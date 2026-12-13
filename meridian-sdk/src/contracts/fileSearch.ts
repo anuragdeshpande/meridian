@@ -1,7 +1,7 @@
 /**
  * Remote / Cloud File Search SPI contracts.
  * Allows Tier 2 extensions (e.g. Google Drive, Notion, OneDrive) to contribute
- * remote file search results to Asyar's unified search.
+ * remote file search results to Meridian's unified search.
  */
 
 export interface FileSearchResultItem {

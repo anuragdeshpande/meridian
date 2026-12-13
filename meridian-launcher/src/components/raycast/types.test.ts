@@ -5,7 +5,7 @@ import {
   getCallbackId,
   getSlotNode,
   matchesRaycastFilter,
-  raycastShortcutToAsyar,
+  raycastShortcutToMeridian,
   type SerializedVNode,
 } from './types';
 
@@ -55,10 +55,10 @@ describe('Raycast VNode helpers', () => {
     expect(actions[0].shortcut).toBe('Super+Shift+C');
   });
 
-  it('converts Raycast shortcuts to Asyar chords', () => {
-    expect(raycastShortcutToAsyar({ modifiers: ['cmd'], key: 'enter' })).toBe('Super+Enter');
-    expect(raycastShortcutToAsyar({ modifiers: ['ctrl', 'opt'], key: 'x' })).toBe('Ctrl+Alt+X');
-    expect(raycastShortcutToAsyar(undefined)).toBeUndefined();
+  it('converts Raycast shortcuts to Meridian chords', () => {
+    expect(raycastShortcutToMeridian({ modifiers: ['cmd'], key: 'enter' })).toBe('Super+Enter');
+    expect(raycastShortcutToMeridian({ modifiers: ['ctrl', 'opt'], key: 'x' })).toBe('Ctrl+Alt+X');
+    expect(raycastShortcutToMeridian(undefined)).toBeUndefined();
   });
 
   it('extracts Dropdown options across sections', () => {

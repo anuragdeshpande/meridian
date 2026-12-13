@@ -152,7 +152,7 @@ pub async fn fetch_rates() -> Result<HashMap<String, f64>, String> {
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(15))
         .user_agent(concat!(
-            "Asyar/",
+            "Meridian/",
             env!("CARGO_PKG_VERSION"),
             " (+https://github.com/anuragdeshpande/meridian)"
         ))

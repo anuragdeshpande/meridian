@@ -368,9 +368,9 @@ describe('DeeplinkService.handleExtensionDeeplink', () => {
     });
   });
 
-  // ── Store browse with slug (Open in Asyar) ──────────────────────────
+  // ── Store browse with slug (Open in Meridian) ──────────────────────────
 
-  it('passes slug arg to store browse command for Open in Asyar deeplink', async () => {
+  it('passes slug arg to store browse command for Open in Meridian deeplink', async () => {
     const storeManifest = {
       id: 'store',
       name: 'Store',

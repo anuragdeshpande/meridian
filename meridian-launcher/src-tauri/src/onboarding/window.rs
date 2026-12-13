@@ -91,10 +91,21 @@ pub fn open(app: &AppHandle) -> Result<(), AppError> {
 }
 
 /// Open the onboarding window only if `settings.onboarding.completed != true`.
-/// Called from `setup_app` (Task 7 owns the call site).
+/// When a saved step exists from before an OS permission restart, restores the
+/// cursor to that step ("continue where you left off").
 pub fn open_if_needed(app: &AppHandle) -> Result<(), AppError> {
     if crate::onboarding::persistence::read_onboarding_completed(app) {
         return Ok(());
+    }
+    if let Some(saved_step) = crate::onboarding::persistence::read_onboarding_step(app) {
+        if saved_step != crate::onboarding::state::OnboardingStep::Welcome {
+            if let Some(cursor) = app.try_state::<crate::onboarding::commands::OnboardingCursor>() {
+                if let Ok(mut guard) = cursor.0.lock() {
+                    *guard =
+                        crate::onboarding::state::resume_at(cfg!(target_os = "macos"), saved_step);
+                }
+            }
+        }
     }
     open(app)
 }
@@ -102,6 +113,7 @@ pub fn open_if_needed(app: &AppHandle) -> Result<(), AppError> {
 /// Close the onboarding window if open. No-op if not.
 pub fn close(app: &AppHandle) -> Result<(), AppError> {
     if let Some(w) = app.get_webview_window(WINDOW_LABEL) {
+        let _ = w.hide();
         w.close()
             .map_err(|e| AppError::Other(format!("close onboarding: {e}")))?;
     }

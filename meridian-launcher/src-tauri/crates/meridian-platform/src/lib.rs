@@ -1,4 +1,4 @@
-//! OS platform abstractions for Asyar.
+//! OS platform abstractions for Meridian.
 //!
 //! Provides isolated, safe wrappers around platform-specific OS APIs for macOS,
 //! Windows, and Linux without dependencies on the desktop framework.

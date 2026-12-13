@@ -39,7 +39,7 @@ export function getTextContent(node: SerializedVNode): string {
   return node.children.map(getTextContent).join('');
 }
 
-export function raycastShortcutToAsyar(shortcut: unknown): string | undefined {
+export function raycastShortcutToMeridian(shortcut: unknown): string | undefined {
   if (!shortcut || typeof shortcut !== 'object') return undefined;
   const s = shortcut as { modifiers?: unknown; key?: unknown };
   if (typeof s.key !== 'string' || !s.key) return undefined;
@@ -113,7 +113,7 @@ export function flattenActionPanel(panelNode: SerializedVNode | null): Flattened
           id: `rc_act_${node.id}`,
           title,
           icon: node.props.icon,
-          shortcut: raycastShortcutToAsyar(node.props.shortcut),
+          shortcut: raycastShortcutToMeridian(node.props.shortcut),
           style: node.props.style === 'destructive' ? 'destructive' : 'regular',
           type: node.type,
           props: node.props,

@@ -60,7 +60,7 @@ function normalizeWebReaderResult(raw: unknown): ExtensionWebReaderResult {
   const title = typeof obj.title === 'string' ? obj.title : undefined;
   let content = typeof obj.content === 'string' ? obj.content : '';
   if (content.length > WEB_READER_MAX_CHARS) {
-    content = `${content.slice(0, WEB_READER_MAX_CHARS)}\n\n[Content truncated by Asyar Web Reader limit]`;
+    content = `${content.slice(0, WEB_READER_MAX_CHARS)}\n\n[Content truncated by Meridian Web Reader limit]`;
   }
   const status = typeof obj.status === 'number' ? obj.status : undefined;
   const metadata =

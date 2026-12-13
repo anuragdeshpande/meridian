@@ -180,7 +180,9 @@ describe('GeneralTab hotkey', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Hyprland \(Omarchy\)/)).toBeTruthy();
-      expect(screen.getByText(/bindd = SUPER, SPACE, Asyar, exec, meridian-summon/)).toBeTruthy();
+      expect(
+        screen.getByText(/bindd = SUPER, SPACE, Meridian, exec, meridian-summon/),
+      ).toBeTruthy();
     });
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Contracts for the AI Model & Inference Providers SPI (aiProviders).
- * Allows Tier 2 extensions to contribute custom LLM inference engines to Asyar.
+ * Allows Tier 2 extensions to contribute custom LLM inference engines to Meridian.
  */
 
 export interface AiToolCall {

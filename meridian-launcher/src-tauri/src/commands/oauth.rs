@@ -28,7 +28,7 @@ pub async fn oauth_start_flow(
 ) -> Result<OAuthStartResponse, AppError> {
     let (code_verifier, code_challenge) = crate::oauth::pkce::generate_pkce_pair();
     let state = crate::oauth::pkce::generate_state();
-    // Use this instance's own deep-link scheme (asyar vs meridian-dev) so the
+    // Use this instance's own deep-link scheme (meridian vs meridian-dev) so the
     // provider's redirect comes back to the flavor that started the flow.
     let redirect_uri = format!("{}://oauth/callback", deep_link_scheme(&app));
 

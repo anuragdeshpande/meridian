@@ -5,7 +5,6 @@ import { messageBroker, type Namespace } from 'meridian-sdk/contracts';
 import type { ServiceRegistry } from './defineServiceRegistry';
 import type { ExtendedManifest } from '../../types/ExtendedManifest';
 import { HandledDispatchError } from './ipc/errors';
-import { normalizeIncomingWireType, recordExtensionWirePrefix } from './ipc/legacyWireCompat';
 import { runIpcPipeline } from './ipc/pipeline';
 import type { IframeRole, IpcContext, IpcDeps } from './ipc/types';
 import { workerHost } from './workerHost.svelte';
@@ -421,16 +420,12 @@ export class ExtensionIpcRouter {
 
   private createContext(event: MessageEvent): IpcContext {
     const data = event.data ?? {};
-    const { type, wirePrefix } = normalizeIncomingWireType(data.type);
+    const type = typeof data.type === 'string' ? data.type : '';
     const source = event.source;
     const messageId = data.messageId;
     const isWorker = workerHost.hasSource(source);
-    const detectedExtensionId = this.findExtensionIdForSource(source);
-    if (detectedExtensionId && source !== window) {
-      recordExtensionWirePrefix(detectedExtensionId, wirePrefix);
-    }
     const post = (body: Record<string, unknown>) => {
-      const resp = { type: `${wirePrefix}:response`, messageId, ...body };
+      const resp = { type: 'meridian:response', messageId, ...body };
       if (isWorker && source && typeof (source as any).postMessage === 'function') {
         (source as any).postMessage(resp);
       } else {
@@ -442,7 +437,6 @@ export class ExtensionIpcRouter {
       event,
       data,
       type,
-      wirePrefix,
       payload: data.payload,
       messageId,
       source,

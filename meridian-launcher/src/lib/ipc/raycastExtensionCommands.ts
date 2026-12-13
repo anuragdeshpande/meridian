@@ -107,7 +107,7 @@ export interface RaycastDeeplinkStatus {
   raycastInstalled: boolean;
   raycastHandler: string | null;
   comRaycastHandler: string | null;
-  asyarBundleId: string;
+  meridianBundleId: string;
 }
 
 export async function raycastConfirmReply(confirmId: string, confirmed: boolean): Promise<void> {

@@ -166,12 +166,14 @@ describe('ExtensionIpcRouter — auto-inject extensionId for fsWatcher', () => {
 
     await dispatchAs(router)(
       'meridian:api:fsWatcher:create',
-      { paths: ['/tmp/asyar-fs-watch'], opts: { recursive: true } },
+      { paths: ['/tmp/meridian-fs-watch'], opts: { recursive: true } },
       'ext.demo',
       false,
     );
 
-    expect(create).toHaveBeenCalledWith('ext.demo', ['/tmp/asyar-fs-watch'], { recursive: true });
+    expect(create).toHaveBeenCalledWith('ext.demo', ['/tmp/meridian-fs-watch'], {
+      recursive: true,
+    });
   });
 
   it('fsWatcher:dispose from an iframe receives extensionId, handleId in that order', async () => {
@@ -2241,18 +2243,18 @@ describe('ExtensionIpcRouter — real IPC pipeline tests (Calculator, Screen OCR
             payload: {
               serverId: 'github',
               toolId: 'search_repos',
-              args: { q: 'asyar' },
+              args: { q: 'meridian' },
             },
           },
         }),
       );
 
       expect(invokeTool).toHaveBeenCalledWith('org.example.tier2', 'github', 'search_repos', {
-        q: 'asyar',
+        q: 'meridian',
       });
       const replies = getReplies();
       expect(replies.find((r) => r.messageId === 'mcp-invoke-1')?.result).toEqual({
-        result: 'Invoked with {"q":"asyar"}',
+        result: 'Invoked with {"q":"meridian"}',
       });
     });
 
@@ -2495,7 +2497,7 @@ describe('ExtensionIpcRouter — action owner identity', () => {
     await dispatchAs(router)(
       'meridian:api:actions:registerAction',
       { action: { id: 'timer', title: 'Timer', extensionId: 'builtin.timer' } },
-      'asyar',
+      'meridian',
       true,
     );
 

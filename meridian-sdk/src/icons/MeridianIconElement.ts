@@ -30,17 +30,10 @@ export class MeridianIconElement extends HTMLElementClass {
   }
 }
 
-/** Register the <meridian-icon> (and legacy <asyar-icon>) custom element. */
+/** Register the <meridian-icon> custom element. */
 export function registerIconElement(tagName?: string): void {
   const tag = tagName || 'meridian-icon';
   if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
     customElements.define(tag, MeridianIconElement);
   }
-  if (!tagName && typeof customElements !== 'undefined' && !customElements.get('asyar-icon')) {
-    // COMPAT(remove in 0.2.0): keep legacy <asyar-icon> custom element tag working
-    customElements.define('asyar-icon', class extends MeridianIconElement {});
-  }
 }
-
-/** @deprecated Use MeridianIconElement. */
-export const AsyarIconElement = MeridianIconElement;

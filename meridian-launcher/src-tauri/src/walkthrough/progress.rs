@@ -81,7 +81,7 @@ pub fn build_views(
 /// Only an unfinished `launch` or `count` task consults it: `state` rules read
 /// probes, `manual` rules read nothing, and finished tasks derive their
 /// progress from the rule. So a walkthrough that is complete — the steady
-/// state for anyone who has been using Asyar a while — can skip the read
+/// state for anyone who has been using Meridian a while — can skip the read
 /// entirely rather than loading every launch ever recorded.
 pub fn needs_history(tasks: &[WalkthroughTask], latched: &Latched) -> bool {
     tasks

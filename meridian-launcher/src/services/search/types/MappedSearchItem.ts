@@ -17,7 +17,7 @@ export type MappedSearchItem = {
   typeLabel?: string;
   /** What the row is, shown on its right edge ("Command", "Application"). */
   kindLabel?: string;
-  /** Where the row comes from, shown muted after the title ("Asyar", an extension name). */
+  /** Where the row comes from, shown muted after the title ("Meridian", an extension name). */
   sourceLabel?: string;
   /** The selected row shows the search bar's "Input" hint when true. */
   hasArguments?: boolean;

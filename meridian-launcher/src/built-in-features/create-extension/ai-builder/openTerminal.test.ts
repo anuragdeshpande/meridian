@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildTerminalCommand } from './openTerminal';
 
 const DIR = '/Users/me/MeridianExtensions/com.user.notion';
-const CMD = 'pnpm exec asyar publish';
+const CMD = 'pnpm exec meridian publish';
 
 describe('buildTerminalCommand', () => {
   it('macOS: launches Terminal via allowlisted /bin/sh + osascript', () => {

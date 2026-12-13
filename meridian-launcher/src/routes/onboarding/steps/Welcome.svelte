@@ -3,6 +3,7 @@
   import { onboardingNav } from '../onboardingNav.svelte';
   import { advanceStep } from '../stepLogic';
   import { t } from '../../../services/i18n';
+  import meridianAppIcon from '../../../resources/images/Square142x142Logo.png';
 
   $effect(() => {
     onboardingNav.set({
@@ -21,28 +22,8 @@
 </script>
 
 <div class="welcome-step">
-  <div class="welcome-crest" aria-hidden="true">
-    <svg viewBox="0 0 64 64" fill="none" class="welcome-crest__svg">
-      <rect
-        x="4"
-        y="4"
-        width="56"
-        height="56"
-        rx="16"
-        stroke="currentColor"
-        stroke-opacity="0.24"
-        stroke-width="1.5"
-      />
-      <circle cx="32" cy="32" r="15" stroke="currentColor" stroke-width="2" />
-      <path
-        d="M32 13v38M13 32h38"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-opacity="0.45"
-      />
-      <path d="M32 19l5.5 13L32 45l-5.5-13L32 19z" fill="currentColor" />
-    </svg>
+  <div class="welcome-crest">
+    <img src={meridianAppIcon} alt="Meridian" class="welcome-crest__img" />
   </div>
 
   <span class="welcome-badge">{t('onboarding.welcome_badge')}</span>
@@ -75,20 +56,17 @@
   .welcome-crest {
     width: var(--size-3xl);
     height: var(--size-3xl);
-    border-radius: var(--onboarding-radius-row);
-    background: var(--onboarding-glass-bg);
-    border: 1px solid var(--onboarding-glass-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--onboarding-text-primary);
-    box-shadow: 0 12px 32px var(--meridian-brand-muted);
     margin-bottom: var(--space-2);
   }
 
-  .welcome-crest__svg {
-    width: 40px;
-    height: 40px;
+  .welcome-crest__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 28px var(--meridian-brand-muted));
   }
 
   .welcome-badge {

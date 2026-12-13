@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import capabilities from './capabilities.json';
 
-// An Asyar extension may declare a permission only if the manifest validator
+// An Meridian extension may declare a permission only if the manifest validator
 // accepts it. The authoritative declarable set is the union of two sources:
 //
 //   1. GET_REQUIRED_PERMISSIONS — the Rust IPC gate. Every entry is a

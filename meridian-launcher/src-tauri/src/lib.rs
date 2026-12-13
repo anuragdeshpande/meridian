@@ -65,7 +65,7 @@ pub struct AppState {
     /// Handle to the previously focused window, restored when the launcher hides (Windows only).
     #[cfg(target_os = "windows")]
     pub previous_hwnd: Mutex<isize>,
-    /// The X11 window ID of the window active before Asyar was shown (Linux only).
+    /// The X11 window ID of the window active before Meridian was shown (Linux only).
     #[cfg(target_os = "linux")]
     pub linux_prev_window_id: Mutex<u64>,
     /// Set during snippet expansion to suppress the monitor from re-triggering.
@@ -75,7 +75,7 @@ pub struct AppState {
     /// compositor has granted keyboard focus. See `blur_hide_is_spurious`.
     #[cfg(target_os = "linux")]
     pub launcher_shown_at: Mutex<Option<std::time::Instant>>,
-    /// Timestamp of the last user interaction with Asyar.
+    /// Timestamp of the last user interaction with Meridian.
     /// Used by the auto-update idle restart scheduler.
     pub last_interaction: Mutex<std::time::Instant>,
 }
@@ -422,7 +422,7 @@ pub fn apply_linux_colrv1_font_workaround() {
     }
     let Some(base) = linux_host_fontconfig_base(std::env::var("FONTCONFIG_PATH").ok().as_deref())
     else {
-        eprintln!("[asyar linux] no host fonts.conf found; skipping COLRv1 workaround");
+        eprintln!("[meridian linux] no host fonts.conf found; skipping COLRv1 workaround");
         return;
     };
     let xml = linux_colrv1_fontconfig_xml(&base);
@@ -434,7 +434,7 @@ pub fn apply_linux_colrv1_font_workaround() {
     let path = linux_colrv1_fontconfig_path(&cache_root, &xml);
     if let Err(err) = write_if_changed(&path, &xml) {
         eprintln!(
-            "[asyar linux] could not write fontconfig workaround at {}: {err}",
+            "[meridian linux] could not write fontconfig workaround at {}: {err}",
             path.display()
         );
         return;
@@ -452,7 +452,7 @@ pub fn run() {
         {
             Ok(rt) => rt,
             Err(e) => {
-                eprintln!("[asyar mcp] Failed to create Tokio runtime: {e}");
+                eprintln!("[meridian mcp] Failed to create Tokio runtime: {e}");
                 std::process::exit(1);
             }
         };
@@ -465,7 +465,7 @@ pub fn run() {
                 .unwrap_or_default();
             let registry = mcp::server::create_mcp_registry(allowed_refs);
             if let Err(e) = mcp::server::run_stdio_server(registry).await {
-                eprintln!("[asyar mcp] Server exited with error: {e}");
+                eprintln!("[meridian mcp] Server exited with error: {e}");
             }
         });
         return;
@@ -493,7 +493,7 @@ pub fn run() {
         // Windows/Linux.
         .plugin(tauri_plugin_single_instance::init(
             move |app, args, _cwd| {
-                // A bare re-exec (`asyar` with no URL argv) is a summon request:
+                // A bare re-exec (`meridian` with no URL argv) is a summon request:
                 // it is the only way a Wayland compositor can drive the launcher,
                 // since the X11 key grab behind tauri-plugin-global-shortcut never
                 // sees keystrokes there. Bind a compositor key to the binary and
@@ -508,7 +508,7 @@ pub fn run() {
 
                 // On macOS, tauri-plugin-deep-link's handle_cli_arguments is a no-op
                 // because it assumes all macOS deep links arrive via Apple Events.
-                // For CLI invocations (`asyar meridian://...` or `meridian-dev://...`),
+                // For CLI invocations (`meridian meridian://...` or `meridian-dev://...`),
                 // dispatch directly to deeplink::dispatch_url so CLI-based triggers work.
                 #[cfg(target_os = "macos")]
                 {
@@ -540,7 +540,7 @@ pub fn run() {
             // match candidate on the watcher's per-event hot path.
             // The file sink keeps two rotated 2 MB files plus the active file,
             // preserving useful diagnostic history with bounded disk usage.
-            // Asyar's own logs are unaffected.
+            // Meridian's own logs are unaffected.
             {
                 let builder = tauri_plugin_log::Builder::new()
                     .targets([
@@ -679,7 +679,7 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app_handle, event| match event {
-            // Closing a window must NEVER quit Asyar — it lives in the tray and
+            // Closing a window must NEVER quit Meridian — it lives in the tray and
             // is summoned by hotkey, so windows come and go (sticky notes,
             // settings, onboarding). Tauri's default is to exit once the last
             // window closes; every intentional quit path (tray menu, the Quit
@@ -758,7 +758,7 @@ mod panic_hook_tests {
 mod link_audit_tests {
     // Issue #345: `liblzma-sys` defaults to pkg-config-based dynamic linking.
     // On macOS CI runners with Homebrew `xz` preinstalled the linker bakes
-    // `/opt/homebrew/_/liblzma.5.dylib` into the asyar binary's load commands,
+    // `/opt/homebrew/_/liblzma.5.dylib` into the meridian binary's load commands,
     // crashing the app at launch on end-user Macs that lack that path.
     //
     // Force the vendored static-compile path by enabling the `static` feature

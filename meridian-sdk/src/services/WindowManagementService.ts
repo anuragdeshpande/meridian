@@ -14,14 +14,14 @@ export interface WindowBounds {
 export interface IWindowManagementService {
   /**
    * Returns the bounds (position and size) of the frontmost OS application
-   * window — the window that was active before Asyar was opened.
+   * window — the window that was active before Meridian was opened.
    *
    * Requires `window:manage` permission.
    *
    * **macOS:** Uses the Accessibility API (AXUIElement). Requires Accessibility
    * permission in System Settings > Privacy & Security > Accessibility.
    *
-   * **Windows:** Targets the window that was frontmost when Asyar was invoked.
+   * **Windows:** Targets the window that was frontmost when Meridian was invoked.
    *
    * **Linux (X11):** Requires `xdotool` to be installed. Not supported on Wayland.
    */

@@ -26,7 +26,7 @@
     <rect x="184" y="84" width="144" height="46" rx="11" fill="#1E293B"/>
     <!-- Subtle metallic rim on clamp -->
     <rect x="185" y="85" width="142" height="44" rx="10" fill="none" stroke="#475569" stroke-width="1.5"/>
-    <!-- Asyar Cyan Accent Bar (Gives it unique brand identity & pops at 24px) -->
+    <!-- Meridian Cyan Accent Bar (Gives it unique brand identity & pops at 24px) -->
     <rect x="220" y="97" width="72" height="12" rx="6" fill="#2DD4BF"/>
 
     <!-- High-Contrast Rich Clipboard Content Rows -->

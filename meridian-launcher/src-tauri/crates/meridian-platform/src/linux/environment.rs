@@ -1,6 +1,6 @@
 //! Environment sanitization for Linux processes spawned from an AppImage.
 //!
-//! When Asyar runs as an AppImage, the AppImage runtime/AppRun prepends its bundled
+//! When Meridian runs as an AppImage, the AppImage runtime/AppRun prepends its bundled
 //! library and resource paths to `LD_LIBRARY_PATH`, `GIO_MODULE_DIR`, `XDG_DATA_DIRS`,
 //! `QT_PLUGIN_PATH`, etc., while preserving the host environment in `*_ORIG` backup
 //! variables (such as `LD_LIBRARY_PATH_ORIG`, `XDG_DATA_DIRS_ORIG`).
@@ -216,10 +216,13 @@ mod tests {
     #[test]
     fn appimage_unsets_ld_library_path_when_orig_is_missing() {
         let env: HashMap<&str, &str> = HashMap::from([
-            ("APPIMAGE", "/home/test/Asyar.AppImage"),
-            ("APPDIR", "/tmp/.mount_Asyar123"),
-            ("LD_LIBRARY_PATH", "/tmp/.mount_Asyar123/usr/lib"),
-            ("GIO_MODULE_DIR", "/tmp/.mount_Asyar123/usr/lib/gio/modules"),
+            ("APPIMAGE", "/home/test/Meridian.AppImage"),
+            ("APPDIR", "/tmp/.mount_Meridian123"),
+            ("LD_LIBRARY_PATH", "/tmp/.mount_Meridian123/usr/lib"),
+            (
+                "GIO_MODULE_DIR",
+                "/tmp/.mount_Meridian123/usr/lib/gio/modules",
+            ),
         ]);
 
         let mods = calculate_sanitized_environment(|k| env.get(k).map(|s| s.to_string()));
@@ -235,11 +238,11 @@ mod tests {
     #[test]
     fn appimage_restores_ld_library_path_when_orig_is_present() {
         let env: HashMap<&str, &str> = HashMap::from([
-            ("APPIMAGE", "/home/test/Asyar.AppImage"),
-            ("APPDIR", "/tmp/.mount_Asyar123"),
+            ("APPIMAGE", "/home/test/Meridian.AppImage"),
+            ("APPDIR", "/tmp/.mount_Meridian123"),
             (
                 "LD_LIBRARY_PATH",
-                "/tmp/.mount_Asyar123/usr/lib:/opt/custom/lib",
+                "/tmp/.mount_Meridian123/usr/lib:/opt/custom/lib",
             ),
             ("LD_LIBRARY_PATH_ORIG", "/opt/custom/lib"),
         ]);
@@ -257,11 +260,11 @@ mod tests {
     #[test]
     fn appimage_restores_xdg_data_dirs_from_orig() {
         let env: HashMap<&str, &str> = HashMap::from([
-            ("APPIMAGE", "/home/test/Asyar.AppImage"),
-            ("APPDIR", "/tmp/.mount_Asyar123"),
+            ("APPIMAGE", "/home/test/Meridian.AppImage"),
+            ("APPDIR", "/tmp/.mount_Meridian123"),
             (
                 "XDG_DATA_DIRS",
-                "/tmp/.mount_Asyar123/usr/share:/usr/share/plasma:/usr/local/share:/usr/share",
+                "/tmp/.mount_Meridian123/usr/share:/usr/share/plasma:/usr/local/share:/usr/share",
             ),
             (
                 "XDG_DATA_DIRS_ORIG",
@@ -281,10 +284,10 @@ mod tests {
     #[test]
     fn appimage_filters_appdir_from_xdg_data_dirs_when_orig_is_missing() {
         let env: HashMap<&str, &str> = HashMap::from([
-            ("APPDIR", "/tmp/.mount_Asyar123"),
+            ("APPDIR", "/tmp/.mount_Meridian123"),
             (
                 "XDG_DATA_DIRS",
-                "/tmp/.mount_Asyar123/usr/share:/usr/local/share:/usr/share",
+                "/tmp/.mount_Meridian123/usr/share:/usr/local/share:/usr/share",
             ),
         ]);
 
@@ -299,10 +302,10 @@ mod tests {
     #[test]
     fn appimage_filters_appdir_from_path_when_orig_is_missing() {
         let env: HashMap<&str, &str> = HashMap::from([
-            ("APPDIR", "/tmp/.mount_Asyar123"),
+            ("APPDIR", "/tmp/.mount_Meridian123"),
             (
                 "PATH",
-                "/tmp/.mount_Asyar123/usr/bin:/usr/local/bin:/usr/bin:/bin",
+                "/tmp/.mount_Meridian123/usr/bin:/usr/local/bin:/usr/bin:/bin",
             ),
         ]);
 
@@ -317,18 +320,21 @@ mod tests {
     #[test]
     fn appimage_unsets_runtime_variables() {
         let env: HashMap<&str, &str> = HashMap::from([
-            ("APPIMAGE", "/home/test/Asyar.AppImage"),
-            ("APPDIR", "/tmp/.mount_Asyar123"),
+            ("APPIMAGE", "/home/test/Meridian.AppImage"),
+            ("APPDIR", "/tmp/.mount_Meridian123"),
             ("OWD", "/home/test"),
-            ("ARGV0", "asyar"),
-            ("GIO_MODULE_DIR", "/tmp/.mount_Asyar123/usr/lib/gio/modules"),
-            ("GIO_EXTRA_MODULES", "/tmp/.mount_Asyar123/usr/lib/gio"),
+            ("ARGV0", "meridian"),
+            (
+                "GIO_MODULE_DIR",
+                "/tmp/.mount_Meridian123/usr/lib/gio/modules",
+            ),
+            ("GIO_EXTRA_MODULES", "/tmp/.mount_Meridian123/usr/lib/gio"),
             (
                 "GDK_PIXBUF_MODULE_FILE",
-                "/tmp/.mount_Asyar123/loaders.cache",
+                "/tmp/.mount_Meridian123/loaders.cache",
             ),
-            ("QT_PLUGIN_PATH", "/tmp/.mount_Asyar123/plugins"),
-            ("PYTHONPATH", "/tmp/.mount_Asyar123/python"),
+            ("QT_PLUGIN_PATH", "/tmp/.mount_Meridian123/plugins"),
+            ("PYTHONPATH", "/tmp/.mount_Meridian123/python"),
         ]);
 
         let mods = calculate_sanitized_environment(|k| env.get(k).map(|s| s.to_string()));
@@ -357,7 +363,7 @@ mod tests {
     #[test]
     fn appimage_restores_all_orig_variables() {
         let env: HashMap<&str, &str> = HashMap::from([
-            ("APPIMAGE", "/home/test/Asyar.AppImage"),
+            ("APPIMAGE", "/home/test/Meridian.AppImage"),
             ("LD_PRELOAD_ORIG", "/usr/lib/libeatmydata.so"),
             ("PYTHONPATH_ORIG", "/home/test/my_python"),
             ("PYTHONHOME_ORIG", "/usr"),

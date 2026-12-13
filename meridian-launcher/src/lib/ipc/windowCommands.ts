@@ -124,7 +124,7 @@ export async function appRelaunch(): Promise<void> {
 }
 
 /**
- * Wipe everything Asyar persists, then quit. The Rust side writes a
+ * Wipe everything Meridian persists, then quit. The Rust side writes a
  * sentinel into `app_data_dir` and calls `app.exit(0)`; the user must
  * manually relaunch, and the actual wipe runs at the start of that next
  * boot before any DB connection opens.

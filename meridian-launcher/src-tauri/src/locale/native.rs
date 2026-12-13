@@ -49,11 +49,11 @@ impl NativeLang {
 pub fn native_text(locale: &ParsedLocale, key: NativeText) -> &'static str {
     let lang = NativeLang::from_locale(locale);
     match (key, lang) {
-        (NativeText::TrayQuit, NativeLang::En) => "Quit Asyar",
-        (NativeText::TrayQuit, NativeLang::PtBr) => "Sair do Asyar",
-        (NativeText::TrayQuit, NativeLang::ZhHans) => "退出 Asyar",
-        (NativeText::TrayQuit, NativeLang::ZhHant) => "結束 Asyar",
-        (NativeText::TrayQuit, NativeLang::Fr) => "Quitter Asyar",
+        (NativeText::TrayQuit, NativeLang::En) => "Quit Meridian",
+        (NativeText::TrayQuit, NativeLang::PtBr) => "Sair do Meridian",
+        (NativeText::TrayQuit, NativeLang::ZhHans) => "退出 Meridian",
+        (NativeText::TrayQuit, NativeLang::ZhHant) => "結束 Meridian",
+        (NativeText::TrayQuit, NativeLang::Fr) => "Quitter Meridian",
 
         (NativeText::TrayCheckUpdates, NativeLang::En) => "Check for Updates",
         (NativeText::TrayCheckUpdates, NativeLang::PtBr) => "Verificar atualizações",
@@ -67,11 +67,11 @@ pub fn native_text(locale: &ParsedLocale, key: NativeText) -> &'static str {
         (NativeText::TraySettings, NativeLang::ZhHant) => "設定",
         (NativeText::TraySettings, NativeLang::Fr) => "Réglages",
 
-        (NativeText::SettingsWindowTitle, NativeLang::En) => "Asyar Settings",
-        (NativeText::SettingsWindowTitle, NativeLang::PtBr) => "Configurações do Asyar",
-        (NativeText::SettingsWindowTitle, NativeLang::ZhHans) => "Asyar 设置",
-        (NativeText::SettingsWindowTitle, NativeLang::ZhHant) => "Asyar 設定",
-        (NativeText::SettingsWindowTitle, NativeLang::Fr) => "Réglages Asyar",
+        (NativeText::SettingsWindowTitle, NativeLang::En) => "Meridian Settings",
+        (NativeText::SettingsWindowTitle, NativeLang::PtBr) => "Configurações do Meridian",
+        (NativeText::SettingsWindowTitle, NativeLang::ZhHans) => "Meridian 设置",
+        (NativeText::SettingsWindowTitle, NativeLang::ZhHant) => "Meridian 設定",
+        (NativeText::SettingsWindowTitle, NativeLang::Fr) => "Réglages Meridian",
 
         (NativeText::StickyNoteTitle, NativeLang::En) => "Sticky Note",
         (NativeText::StickyNoteTitle, NativeLang::PtBr) => "Nota adesiva",
@@ -79,11 +79,11 @@ pub fn native_text(locale: &ParsedLocale, key: NativeText) -> &'static str {
         (NativeText::StickyNoteTitle, NativeLang::ZhHant) => "便利貼",
         (NativeText::StickyNoteTitle, NativeLang::Fr) => "Pense-bête",
 
-        (NativeText::OnboardingTitle, NativeLang::En) => "Welcome to Asyar",
-        (NativeText::OnboardingTitle, NativeLang::PtBr) => "Boas-vindas ao Asyar",
-        (NativeText::OnboardingTitle, NativeLang::ZhHans) => "欢迎使用 Asyar",
-        (NativeText::OnboardingTitle, NativeLang::ZhHant) => "歡迎使用 Asyar",
-        (NativeText::OnboardingTitle, NativeLang::Fr) => "Bienvenue dans Asyar",
+        (NativeText::OnboardingTitle, NativeLang::En) => "Welcome to Meridian",
+        (NativeText::OnboardingTitle, NativeLang::PtBr) => "Boas-vindas ao Meridian",
+        (NativeText::OnboardingTitle, NativeLang::ZhHans) => "欢迎使用 Meridian",
+        (NativeText::OnboardingTitle, NativeLang::ZhHant) => "歡迎使用 Meridian",
+        (NativeText::OnboardingTitle, NativeLang::Fr) => "Bienvenue dans Meridian",
     }
 }
 
@@ -153,7 +153,7 @@ mod tests {
     #[test]
     fn english_matches_the_previous_hardcoded_strings() {
         let en = ParsedLocale::parse("en-US").unwrap();
-        assert_eq!(native_text(&en, NativeText::TrayQuit), "Quit Asyar");
+        assert_eq!(native_text(&en, NativeText::TrayQuit), "Quit Meridian");
         assert_eq!(
             native_text(&en, NativeText::TrayCheckUpdates),
             "Check for Updates"
@@ -162,7 +162,7 @@ mod tests {
         assert_eq!(native_text(&en, NativeText::StickyNoteTitle), "Sticky Note");
         assert_eq!(
             native_text(&en, NativeText::OnboardingTitle),
-            "Welcome to Asyar"
+            "Welcome to Meridian"
         );
     }
 }

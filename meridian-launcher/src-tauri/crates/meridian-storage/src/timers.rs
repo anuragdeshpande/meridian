@@ -2,7 +2,7 @@
 //! [`crate::timers::TimerRegistry`].
 //!
 //! Persistence is the whole point of the timers subsystem — a one-shot fire
-//! whose `fire_at` passes while Asyar is quit must still run at the next boot.
+//! whose `fire_at` passes while Meridian is quit must still run at the next boot.
 //! Rows survive restart; the scheduler scans `fired = 0 AND fire_at <= now`
 //! and staggers emits so dormant-extension timers catch up without slamming
 //! the bridge.

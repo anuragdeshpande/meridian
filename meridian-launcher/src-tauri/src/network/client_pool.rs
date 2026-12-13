@@ -40,7 +40,7 @@ pub(crate) enum ClientScope {
 
 impl ClientScope {
     pub(crate) fn from_caller(caller_extension_id: Option<&str>) -> Self {
-        match caller_extension_id.filter(|id| !id.is_empty() && *id != "asyar") {
+        match caller_extension_id.filter(|id| !id.is_empty() && *id != "meridian") {
             Some(extension_id) => Self::Extension(extension_id.to_string()),
             None => Self::Host,
         }

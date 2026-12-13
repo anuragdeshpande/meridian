@@ -1,4 +1,4 @@
-/** The two Escape behaviors Asyar offers, matching Raycast 1:1. */
+/** The two Escape behaviors Meridian offers, matching Raycast 1:1. */
 export type EscapeBehavior = 'go-back' | 'hide-and-reset';
 
 /**

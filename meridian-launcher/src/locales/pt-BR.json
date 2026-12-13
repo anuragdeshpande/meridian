@@ -886,9 +886,7 @@
     }
   },
   "onboarding": {
-    "open_asyar": "Abrir o Meridian",
     "youre_set": "Tudo pronto",
-    "thats_asyar": "Este é o Meridian — vá com rapidez",
     "cheatsheet_desc": "Mantenha estes cinco atalhos em mente. Você pode repetir este tour a qualquer momento nas Configurações.",
     "shortcut_toggle": "Abrir / ocultar o Meridian",
     "shortcut_ai": "Perguntar à IA · preencher argumentos de comando",
@@ -1150,7 +1148,10 @@
     "shortcut_portals_tab": "Expand Live Search Portal arguments",
     "pers_migrate_raycast_password": "Archive password",
     "pers_migrate_imported": "Imported",
-    "shortcut_clipboard": "Open Clipboard History"
+    "shortcut_clipboard": "Open Clipboard History",
+    "perm_resumed_banner": "Resumed where you left off after restart",
+    "perm_relaunch_btn": "Relaunch Meridian",
+    "perm_relaunch_hint": "If macOS asks for a restart to apply permission, relaunch — onboarding resumes here."
   },
   "dev": {
     "no_enabled_extensions": "Nenhuma extensão habilitada",
@@ -1305,7 +1306,7 @@
         "clear_all_desc": "Remover todos os snippets permanentemente"
       },
       "ui": {
-        "accessibility_warning": "A expansão em segundo plano requer a permissão de Acessibilidade. Abra Ajustes do Sistema → Privacidade e Segurança → Acessibilidade e adicione o Meridian. Se estiver em desenvolvimento, adicione o binário em: src-tauri/target/debug/asyar",
+        "accessibility_warning": "A expansão em segundo plano requer a permissão de Acessibilidade. Abra Ajustes do Sistema → Privacidade e Segurança → Acessibilidade e adicione o Meridian. Se estiver em desenvolvimento, adicione o binário em: src-tauri/target/debug/meridian",
         "open_settings": "Abrir Ajustes do Sistema",
         "recheck": "Verificar permissão novamente",
         "all": "Todos os snippets",
@@ -1873,7 +1874,7 @@
       "action_build_another": "Construir Outra",
       "action_build_another_desc": "Inicia uma nova criação de extensão assistida por IA",
       "action_publish_store": "Publicar na Loja do Meridian",
-      "action_publish_store_desc": "Publica esta extensão na Loja do Meridian através de asyar publish",
+      "action_publish_store_desc": "Publica esta extensão na Loja do Meridian através de meridian publish",
       "action_retry_build": "Refinar e Tentar Novamente",
       "action_retry_build_desc": "Tenta construir novamente com as mesmas instruções",
       "action_start_over": "Começar do Zero",

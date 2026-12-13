@@ -77,24 +77,33 @@ pub fn get_onboarding_state(
 
 #[tauri::command]
 pub fn advance_onboarding_step(
+    app: AppHandle,
     cursor: State<'_, OnboardingCursor>,
 ) -> Result<OnboardingState, AppError> {
-    advance_inner(&cursor)
+    let next = advance_inner(&cursor)?;
+    let _ = crate::onboarding::persistence::write_onboarding_step(&app, Some(next.current));
+    Ok(next)
 }
 
 #[tauri::command]
 pub fn go_back_onboarding_step(
+    app: AppHandle,
     cursor: State<'_, OnboardingCursor>,
 ) -> Result<OnboardingState, AppError> {
-    go_back_inner(&cursor)
+    let prev = go_back_inner(&cursor)?;
+    let _ = crate::onboarding::persistence::write_onboarding_step(&app, Some(prev.current));
+    Ok(prev)
 }
 
 #[tauri::command]
 pub fn go_to_onboarding_step(
+    app: AppHandle,
     cursor: State<'_, OnboardingCursor>,
     step: OnboardingStep,
 ) -> Result<OnboardingState, AppError> {
-    go_to_step_inner(&cursor, step)
+    let target = go_to_step_inner(&cursor, step)?;
+    let _ = crate::onboarding::persistence::write_onboarding_step(&app, Some(target.current));
+    Ok(target)
 }
 
 fn ensure_files_search_safe_default(app: &AppHandle) {
@@ -107,6 +116,7 @@ fn ensure_files_search_safe_default(app: &AppHandle) {
 pub fn complete_onboarding(app: AppHandle) -> Result<(), AppError> {
     ensure_files_search_safe_default(&app);
     crate::onboarding::persistence::write_onboarding_completed(&app, true)?;
+    let _ = crate::onboarding::persistence::write_onboarding_step(&app, None);
     // Broadcast the user's choices to the launcher webview before showing
     // it — guarantees the launcher applies the selected launch view + theme
     // even if a JS-emit during the flow was racy.
@@ -121,6 +131,7 @@ pub fn dismiss_onboarding(app: AppHandle) -> Result<(), AppError> {
     // Recommended close behavior: dismiss = mark completed, no panel pop.
     ensure_files_search_safe_default(&app);
     crate::onboarding::persistence::write_onboarding_completed(&app, true)?;
+    let _ = crate::onboarding::persistence::write_onboarding_step(&app, None);
     crate::onboarding::window::close(&app)?;
     Ok(())
 }
@@ -131,6 +142,7 @@ pub fn reset_onboarding(
     cursor: State<'_, OnboardingCursor>,
 ) -> Result<(), AppError> {
     crate::onboarding::persistence::write_onboarding_completed(&app, false)?;
+    let _ = crate::onboarding::persistence::write_onboarding_step(&app, None);
     {
         let mut guard = cursor.0.lock().map_err(|_| AppError::Lock)?;
         *guard = initial(cfg!(target_os = "macos"));

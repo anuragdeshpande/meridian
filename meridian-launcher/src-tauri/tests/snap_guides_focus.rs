@@ -30,7 +30,7 @@ fn snap_guides_preserve_launcher_focus_across_repeated_drags() {
         "main",
         WebviewUrl::External("about:blank".parse().unwrap()),
     )
-    .title("Asyar drag regression test")
+    .title("Meridian drag regression test")
     .data_directory(profile.path().join("main"))
     .inner_size(400.0, 160.0)
     .build()

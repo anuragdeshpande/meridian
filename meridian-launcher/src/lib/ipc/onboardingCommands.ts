@@ -12,6 +12,7 @@ export interface OnboardingState {
   total: number;
   position: number;
   isMacos: boolean;
+  resumedFromRelaunch?: boolean;
 }
 
 export interface OnboardingPermissionsStatus {

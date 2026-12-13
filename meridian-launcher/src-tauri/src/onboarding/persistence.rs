@@ -102,6 +102,69 @@ pub fn write_onboarding_completed(
     Ok(())
 }
 
+pub fn parse_onboarding_step(settings: &Value) -> Option<crate::onboarding::state::OnboardingStep> {
+    let raw = settings.get("onboarding")?.get("currentStep")?.clone();
+    serde_json::from_value(raw).ok()
+}
+
+pub fn set_onboarding_step(
+    mut settings: Value,
+    step: Option<crate::onboarding::state::OnboardingStep>,
+) -> Value {
+    if !settings.is_object() {
+        settings = json!({});
+    }
+    let obj = settings.as_object_mut().expect("settings must be object");
+    let onboarding = obj
+        .entry("onboarding".to_string())
+        .or_insert_with(|| json!({}));
+    if !onboarding.is_object() {
+        *onboarding = json!({});
+    }
+    let map = onboarding
+        .as_object_mut()
+        .expect("onboarding must be object");
+    match step {
+        Some(s) => {
+            map.insert("currentStep".to_string(), json!(s));
+        }
+        None => {
+            map.remove("currentStep");
+        }
+    }
+    settings
+}
+
+pub fn read_onboarding_step(
+    app: &tauri::AppHandle,
+) -> Option<crate::onboarding::state::OnboardingStep> {
+    use tauri_plugin_store::StoreExt;
+    let store = app.store("settings.dat").ok()?;
+    let value = store
+        .get("settings")
+        .unwrap_or_else(|| serde_json::json!({}));
+    parse_onboarding_step(&value)
+}
+
+pub fn write_onboarding_step(
+    app: &tauri::AppHandle,
+    step: Option<crate::onboarding::state::OnboardingStep>,
+) -> Result<(), crate::error::AppError> {
+    use tauri_plugin_store::StoreExt;
+    let store = app
+        .store("settings.dat")
+        .map_err(|e| crate::error::AppError::Other(format!("store: {}", e)))?;
+    let current = store
+        .get("settings")
+        .unwrap_or_else(|| serde_json::json!({}));
+    let updated = set_onboarding_step(current, step);
+    store.set("settings", updated);
+    store
+        .save()
+        .map_err(|e| crate::error::AppError::Other(format!("store save: {}", e)))?;
+    Ok(())
+}
+
 pub fn parse_files_granted(settings: &Value) -> bool {
     settings
         .get("onboarding")
@@ -217,10 +280,19 @@ mod tests {
 
     #[test]
     fn read_returns_false_when_settings_dat_missing_path() {
-        // Pure unit: parse_* covers parsing; this is the anchor for the
-        // Tauri-Store-backed reader added below. Reader/writer themselves
-        // are exercised via manual smoke (see Task 18) — there's no easy
-        // unit harness for the Store plugin without a Tauri AppHandle.
         assert!(!parse_onboarding_completed(&serde_json::json!({})));
+    }
+
+    #[test]
+    fn onboarding_step_round_trips_and_clears() {
+        use crate::onboarding::state::OnboardingStep;
+        assert_eq!(parse_onboarding_step(&json!({})), None);
+        let updated = set_onboarding_step(json!({}), Some(OnboardingStep::Permissions));
+        assert_eq!(
+            parse_onboarding_step(&updated),
+            Some(OnboardingStep::Permissions)
+        );
+        let cleared = set_onboarding_step(updated, None);
+        assert_eq!(parse_onboarding_step(&cleared), None);
     }
 }

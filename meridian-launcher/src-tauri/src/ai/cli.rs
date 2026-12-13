@@ -600,7 +600,7 @@ pub fn probe_claude_account_in(home: &Path) -> Option<CliAccountInfo> {
     })
 }
 
-/// Resolves and ensures the existence of Asyar's dedicated CLI workspace directory
+/// Resolves and ensures the existence of Meridian's dedicated CLI workspace directory
 /// (`<app_data_dir>/cli-workspace`).
 pub fn resolve_cli_workspace_dir(app_data_dir: &Path) -> Result<PathBuf, AppError> {
     let workspace = app_data_dir.join("cli-workspace");
@@ -613,7 +613,7 @@ pub fn resolve_cli_workspace_dir(app_data_dir: &Path) -> Result<PathBuf, AppErro
     Ok(workspace)
 }
 
-/// Resolves and ensures the existence of Asyar's dedicated CODEX_HOME directory
+/// Resolves and ensures the existence of Meridian's dedicated CODEX_HOME directory
 /// (`<app_data_dir>/codex-home`), which is kept as a sibling outside of `cli-workspace`.
 pub fn resolve_codex_home_dir(app_data_dir: &Path) -> Result<PathBuf, AppError> {
     let codex_home = app_data_dir.join("codex-home");
@@ -625,19 +625,19 @@ pub fn resolve_codex_home_dir(app_data_dir: &Path) -> Result<PathBuf, AppError> 
     Ok(codex_home)
 }
 
-/// Resolves the executable path to use for Asyar's built-in MCP server (`asyar mcp-server --allow ...`).
+/// Resolves the executable path to use for Meridian's built-in MCP server (`meridian mcp-server --allow ...`).
 /// Accepts an optional explicit path (used by tests).
-pub fn resolve_asyar_mcp_exe_path(explicit_exe: Option<&Path>) -> String {
+pub fn resolve_meridian_mcp_exe_path(explicit_exe: Option<&Path>) -> String {
     match explicit_exe {
         Some(p) => p.to_string_lossy().to_string(),
         None => std::env::current_exe()
-            .unwrap_or_else(|_| PathBuf::from("asyar"))
+            .unwrap_or_else(|_| PathBuf::from("meridian"))
             .to_string_lossy()
             .to_string(),
     }
 }
 
-/// Returns true if the tool name represents a built-in Asyar tool.
+/// Returns true if the tool name represents a built-in Meridian tool.
 pub fn is_cli_builtin_tool_name(name: &str) -> bool {
     name.starts_with("builtin:") || name.starts_with("builtin__")
 }
@@ -747,12 +747,12 @@ pub fn claude_cli_args_with_exe(
     }
 
     if !unique_builtins.is_empty() {
-        let exe = resolve_asyar_mcp_exe_path(exe_path);
+        let exe = resolve_meridian_mcp_exe_path(exe_path);
 
         let allow_arg = unique_builtins.join(",");
         let mcp_config = serde_json::json!({
             "mcpServers": {
-                "asyar": {
+                "meridian": {
                     "command": exe,
                     "args": ["mcp-server", "--allow", allow_arg]
                 }
@@ -764,7 +764,7 @@ pub fn claude_cli_args_with_exe(
 
         args.push("--allowedTools".into());
         for id in &unique_builtins {
-            args.push(format!("mcp__asyar__{id}"));
+            args.push(format!("mcp__meridian__{id}"));
         }
     }
 
@@ -1259,7 +1259,7 @@ mod tests {
 
     #[test]
     fn test_claude_cli_args_with_builtins() {
-        let exe = Path::new("/custom/bin/asyar");
+        let exe = Path::new("/custom/bin/meridian");
         let args = claude_cli_args_with_exe(
             "hello",
             "sonnet",
@@ -1276,17 +1276,17 @@ mod tests {
             .as_object()
             .expect("mcpServers object");
         assert_eq!(servers.len(), 1, "must define exactly one server");
-        assert!(servers.contains_key("asyar"));
+        assert!(servers.contains_key("meridian"));
 
-        assert_eq!(servers["asyar"]["command"], "/custom/bin/asyar");
+        assert_eq!(servers["meridian"]["command"], "/custom/bin/meridian");
         assert_eq!(
-            servers["asyar"]["args"],
+            servers["meridian"]["args"],
             serde_json::json!(["mcp-server", "--allow", "calculator,web-search"])
         );
 
         let allowed_pos = args.iter().position(|a| a == "--allowedTools").unwrap();
-        assert_eq!(args[allowed_pos + 1], "mcp__asyar__calculator");
-        assert_eq!(args[allowed_pos + 2], "mcp__asyar__web-search");
+        assert_eq!(args[allowed_pos + 1], "mcp__meridian__calculator");
+        assert_eq!(args[allowed_pos + 2], "mcp__meridian__web-search");
     }
 
     #[test]
@@ -1434,13 +1434,13 @@ mod tests {
     }
 
     #[test]
-    fn test_resolve_asyar_mcp_exe_path() {
-        let explicit = Path::new("/custom/bin/asyar");
+    fn test_resolve_meridian_mcp_exe_path() {
+        let explicit = Path::new("/custom/bin/meridian");
         assert_eq!(
-            resolve_asyar_mcp_exe_path(Some(explicit)),
-            "/custom/bin/asyar"
+            resolve_meridian_mcp_exe_path(Some(explicit)),
+            "/custom/bin/meridian"
         );
-        let default_exe = resolve_asyar_mcp_exe_path(None);
+        let default_exe = resolve_meridian_mcp_exe_path(None);
         assert!(!default_exe.is_empty());
     }
 

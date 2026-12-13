@@ -188,7 +188,7 @@ const KEYED_WEB_SEARCH_ENGINES = ['brave', 'tavily', 'serply'];
 const KEY_IMPORT_WARNING = "some API keys couldn't be imported; please re-enter them";
 
 /**
- * COMPAT(remove in 0.2.0): old .asyar exports carry apiKey
+ * COMPAT(remove in 0.2.0): old .meridian exports carry apiKey
  *
  * Normalizes an old-format export in place so only the new shape reaches `settings.dat`:
  * - `providers.<id>.apiKey` and `webSearch.apiKey` are moved into the encrypted credential

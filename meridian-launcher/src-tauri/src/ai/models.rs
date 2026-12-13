@@ -89,8 +89,8 @@ pub(super) fn provider_model_request(
                     "Authorization".into(),
                     format!("Bearer {}", api_key.unwrap_or_default()),
                 ),
-                ("HTTP-Referer".into(), "https://asyar.app".into()),
-                ("X-Title".into(), "Asyar".into()),
+                ("HTTP-Referer".into(), "https://meridian.app".into()),
+                ("X-Title".into(), "Meridian".into()),
             ]),
         },
         "custom" => {

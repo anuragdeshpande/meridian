@@ -174,7 +174,7 @@ fn copy_raycast_dir(src: &Path, dst: &Path) -> Result<(), AppError> {
         }
         let name = entry.file_name();
         let name_str = name.to_string_lossy();
-        // Skip source maps and pre-existing Asyar generated files from source
+        // Skip source maps and pre-existing Meridian generated files from source
         if name_str.ends_with(".js.map") || name_str == "manifest.json" {
             continue;
         }
@@ -324,9 +324,9 @@ mod tests {
     fn scan_install_and_discover_raycast_extension_round_trip() {
         let tmp = tempfile::tempdir().expect("tempdir");
         let raycast_store = tmp.path().join("raycast_store");
-        let asyar_extensions = tmp.path().join("asyar_extensions");
+        let meridian_extensions = tmp.path().join("meridian_extensions");
         fs::create_dir_all(&raycast_store).unwrap();
-        fs::create_dir_all(&asyar_extensions).unwrap();
+        fs::create_dir_all(&meridian_extensions).unwrap();
 
         let src_ext = raycast_store.join("uuid-1234");
         fs::create_dir_all(src_ext.join("assets")).unwrap();
@@ -367,16 +367,16 @@ mod tests {
         }
 
         // Before import: detected with already_imported = false
-        let detected_before = scan_installed_in(&raycast_store, &asyar_extensions).unwrap();
+        let detected_before = scan_installed_in(&raycast_store, &meridian_extensions).unwrap();
         assert_eq!(detected_before.len(), 1);
         assert!(!detected_before[0].already_imported);
         assert_eq!(detected_before[0].command_count, 2);
         assert_eq!(detected_before[0].view_count, 1);
         assert_eq!(detected_before[0].no_view_count, 1);
 
-        // Install into Asyar extensions directory
-        let (id, _meta) = install_raycast_dir_into(&asyar_extensions, &src_ext).unwrap();
-        let installed_dir = asyar_extensions.join(&id);
+        // Install into Meridian extensions directory
+        let (id, _meta) = install_raycast_dir_into(&meridian_extensions, &src_ext).unwrap();
+        let installed_dir = meridian_extensions.join(&id);
         assert!(installed_dir.join("manifest.json").is_file());
         assert!(installed_dir.join(RAYCAST_META_FILENAME).is_file());
         assert!(installed_dir.join("index.js").is_file());
@@ -394,12 +394,12 @@ mod tests {
         }
 
         // After import: detected with already_imported = true
-        let detected_after = scan_installed_in(&raycast_store, &asyar_extensions).unwrap();
+        let detected_after = scan_installed_in(&raycast_store, &meridian_extensions).unwrap();
         assert_eq!(detected_after.len(), 1);
         assert!(detected_after[0].already_imported);
 
         // Discovery classifies extension as Raycast runtime
-        let discovered = scan_extensions_dir(&asyar_extensions, false);
+        let discovered = scan_extensions_dir(&meridian_extensions, false);
         assert_eq!(discovered.len(), 1);
         assert_eq!(discovered[0].manifest.id, id);
         assert_eq!(discovered[0].runtime_kind, ExtensionRuntimeKind::Raycast);

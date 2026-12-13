@@ -110,7 +110,7 @@
     },
     "deep-link": {
       "desktop": {
-        "schemes": ["meridian", "raycast", "com.raycast", "asyar"]
+        "schemes": ["meridian", "raycast", "com.raycast"]
       }
     }
   }

@@ -4,7 +4,7 @@ use tauri::{AppHandle, State};
 
 /// The custom URL scheme this running instance is registered for with the
 /// OS. Mirrors `plugins.deep-link.desktop.schemes` in the active tauri
-/// config — `tauri.conf.json` (`meridian`, plus legacy compat `asyar`) for
+/// config — `tauri.conf.json` (`meridian`, plus legacy compat `meridian`) for
 /// production, `tauri.dev.conf.json` (`meridian-dev`) for the local dev flavor.
 pub fn deep_link_scheme(app: &AppHandle) -> &'static str {
     if app.config().identifier == "com.archipelago.meridian.dev" {
@@ -14,14 +14,14 @@ pub fn deep_link_scheme(app: &AppHandle) -> &'static str {
     }
 }
 
-/// COMPAT(remove in 0.2.0): Normalize legacy `asyar://` production deep links
+/// COMPAT(remove in 0.2.0): Normalize legacy `meridian://` production deep links
 /// to `meridian://` when running the production flavor.
 fn normalize_deeplink_for_scheme<'a>(
     raw: &'a str,
     expected_scheme: &str,
 ) -> std::borrow::Cow<'a, str> {
     if expected_scheme == "meridian" {
-        if let Some(rest) = raw.strip_prefix("asyar://") {
+        if let Some(rest) = raw.strip_prefix("meridian://") {
             return std::borrow::Cow::Owned(format!("meridian://{rest}"));
         }
     }
@@ -427,10 +427,10 @@ mod tests {
     }
 
     #[test]
-    fn accepts_legacy_asyar_scheme_for_prod() {
+    fn accepts_legacy_meridian_scheme_for_prod() {
         let result =
-            parse_extension_deeplink("asyar://extensions/com.example.calc/run?x=1", "meridian");
-        let payload = result.expect("legacy asyar:// deeplink should normalize");
+            parse_extension_deeplink("meridian://extensions/com.example.calc/run?x=1", "meridian");
+        let payload = result.expect("legacy meridian:// deeplink should normalize");
         assert_eq!(payload.extension_id, "com.example.calc");
         assert_eq!(payload.command_id, "run");
     }

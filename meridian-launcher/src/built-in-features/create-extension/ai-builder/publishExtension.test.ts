@@ -31,7 +31,7 @@ describe('publishExtension', () => {
     expect(mockOpenTerminal).not.toHaveBeenCalled();
   });
 
-  it('uses pnpm exec asyar publish as the command', () => {
-    expect(PUBLISH_COMMAND).toBe('pnpm exec asyar publish');
+  it('uses pnpm exec meridian publish as the command', () => {
+    expect(PUBLISH_COMMAND).toBe('pnpm exec meridian publish');
   });
 });

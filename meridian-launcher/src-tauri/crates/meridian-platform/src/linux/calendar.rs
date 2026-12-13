@@ -3,7 +3,7 @@
 //! Linux has no single calendar API, so this reads and writes plain `.ics`
 //! files (`VEVENT` events, `VTODO` reminders) through [`crate::ics`]:
 //!
-//! 1. `$XDG_DATA_HOME/asyar/calendars/` (default `~/.local/share/asyar/calendars/`);
+//! 1. `$XDG_DATA_HOME/meridian/calendars/` (default `~/.local/share/meridian/calendars/`);
 //!    `default.ics` is created here on the first write.
 //! 2. `$XDG_DATA_HOME/evolution/calendar/system/calendar.ics` — listed
 //!    read-only (Evolution Data Server owns it).
@@ -31,7 +31,7 @@ fn store() -> Result<Store, PlatformError> {
     let base = data_home()
         .ok_or_else(|| PlatformError::OsError("could not locate the user data directory".into()))?;
     Ok(Store::new(Roots {
-        meridian_dir: base.join("asyar/calendars"),
+        meridian_dir: base.join("meridian/calendars"),
         evolution_file: Some(base.join("evolution/calendar/system/calendar.ics")),
         shared_dir: Some(base.join("calendars")),
     }))

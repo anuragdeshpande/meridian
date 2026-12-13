@@ -272,7 +272,7 @@ mod tests {
 
     #[test]
     fn test_show_rejects_nonexistent_path() {
-        let result = validate_show_path("/tmp/__asyar_nonexistent_test_file__");
+        let result = validate_show_path("/tmp/__meridian_nonexistent_test_file__");
         assert!(result.is_err());
     }
 
@@ -311,7 +311,7 @@ mod tests {
         let app = tauri::test::mock_app();
         let result = quick_look_path(
             app.handle().clone(),
-            "/tmp/__asyar_nonexistent_quick_look_test__".to_string(),
+            "/tmp/__meridian_nonexistent_quick_look_test__".to_string(),
         )
         .await;
         assert!(result.is_err());
@@ -328,7 +328,7 @@ mod tests {
     #[test]
     fn test_trash_rejects_nonexistent_path() {
         let home = std::env::temp_dir();
-        let result = validate_trash_path("/tmp/__asyar_nonexistent_trash_test__", &home);
+        let result = validate_trash_path("/tmp/__meridian_nonexistent_trash_test__", &home);
         assert!(result.is_err());
     }
 
@@ -473,7 +473,7 @@ mod tests {
 
     #[test]
     fn resolve_terminal_dir_rejects_missing_path() {
-        let r = resolve_terminal_dir("/tmp/__asyar_nonexistent_terminal_test__");
+        let r = resolve_terminal_dir("/tmp/__meridian_nonexistent_terminal_test__");
         assert!(r.is_err());
     }
 

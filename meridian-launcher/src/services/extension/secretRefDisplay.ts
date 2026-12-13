@@ -41,7 +41,7 @@ export function describeSecretRefs(args: unknown): string[] {
           .join('');
       const keychain = ref.sources.some((source) => record(source) && source.type === 'keychain');
       return [
-        `Sends the secret ${sourceText} to ${hosts.join(', ')} — ${methods.join(', ')} ${paths.length ? paths.join(', ') : '(all paths)'} — as the ${ref.header} header.${keychain ? ' macOS may ask you to allow Asyar to read this Keychain item.' : ''}`,
+        `Sends the secret ${sourceText} to ${hosts.join(', ')} — ${methods.join(', ')} ${paths.length ? paths.join(', ') : '(all paths)'} — as the ${ref.header} header.${keychain ? ' macOS may ask you to allow Meridian to read this Keychain item.' : ''}`,
       ];
     });
   } catch {

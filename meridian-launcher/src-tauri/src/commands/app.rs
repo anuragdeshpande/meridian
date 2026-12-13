@@ -28,11 +28,28 @@ const OFFSCREEN_COORD: f64 = -30_000.0;
 /// normally already mapped at alpha 0 and rendering; callers that swap the
 /// view before revealing (user-item hotkeys) still need the two-rAF wait so
 /// the *new* view has painted before the alpha flip.
+/// Blocks opening the main launcher panel while onboarding is incomplete or active.
+/// Instead focuses/opens the onboarding window so the user finishes setup first.
+fn guard_onboarding_gate(app: &AppHandle) -> bool {
+    let onboarding_incomplete = !crate::onboarding::persistence::read_onboarding_completed(app);
+    let onboarding_visible = app
+        .get_webview_window(crate::onboarding::window::WINDOW_LABEL)
+        .is_some_and(|w| w.is_visible().unwrap_or(true));
+    if onboarding_incomplete || onboarding_visible {
+        let _ = crate::onboarding::window::open(app);
+        return true;
+    }
+    false
+}
+
 #[tauri::command]
 pub fn prepare_show(
     app_handle: AppHandle,
     state: tauri::State<'_, AppState>,
 ) -> Result<(), AppError> {
+    if guard_onboarding_gate(&app_handle) {
+        return Ok(());
+    }
     crate::launcher::pop_to_root::on_launcher_revealed(&app_handle);
     // Intentionally NOT setting meridian_visible here: the panel is mapped but
     // imperceptible until commit_show runs. A concurrent caller reading
@@ -84,6 +101,9 @@ pub fn commit_show(
     app_handle: AppHandle,
     state: tauri::State<'_, AppState>,
 ) -> Result<(), AppError> {
+    if guard_onboarding_gate(&app_handle) {
+        return Ok(());
+    }
     #[cfg(target_os = "macos")]
     {
         let window = app_handle
@@ -135,6 +155,9 @@ use objc2::runtime::{AnyClass, Bool};
 /// reports true.
 #[tauri::command]
 pub fn show(app_handle: AppHandle, state: tauri::State<'_, AppState>) -> Result<(), AppError> {
+    if guard_onboarding_gate(&app_handle) {
+        return Ok(());
+    }
     crate::launcher::pop_to_root::on_launcher_revealed(&app_handle);
     state.meridian_visible.store(true, Ordering::Relaxed);
     state.mark_interaction();
@@ -528,6 +551,9 @@ pub fn set_window_glass(app_handle: AppHandle, enabled: bool) -> Result<(), AppE
 /// holds an `&AppHandle` but not a `State<'_, AppState>`. Accesses managed
 /// state via `app.state::<AppState>()`.
 pub fn show_launcher(app: &AppHandle) -> Result<(), AppError> {
+    if guard_onboarding_gate(app) {
+        return Ok(());
+    }
     crate::launcher::pop_to_root::on_launcher_revealed(app);
     let state = app.state::<AppState>();
     state.meridian_visible.store(true, Ordering::Relaxed);
@@ -545,7 +571,7 @@ pub fn show_launcher(app: &AppHandle) -> Result<(), AppError> {
     {
         // Intentionally omits capture_previous_foreground: the caller is
         // the onboarding completion flow, where the previously-focused
-        // window is Asyar's own onboarding window. Recording it would
+        // window is Meridian's own onboarding window. Recording it would
         // corrupt the snippet/paste target on the first launch.
         let window = app
             .get_webview_window(SPOTLIGHT_LABEL)
@@ -588,7 +614,7 @@ pub fn set_dock_icon_visible(app_handle: AppHandle, visible: bool) -> Result<(),
     Ok(())
 }
 
-/// Shows or hides Asyar's main menu-bar / system tray icon.
+/// Shows or hides Meridian's main menu-bar / system tray icon.
 #[tauri::command]
 pub fn set_tray_icon_visible(app_handle: AppHandle, visible: bool) -> Result<(), AppError> {
     if let Some(tray) = app_handle.tray_by_id(crate::tray::TRAY_ID) {

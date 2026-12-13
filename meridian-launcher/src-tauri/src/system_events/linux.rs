@@ -118,7 +118,7 @@ mod watcher {
 
     fn spawn_logind_thread(hub: Arc<SystemEventsHub>) {
         std::thread::Builder::new()
-            .name("asyar-system-events-logind".into())
+            .name("meridian-system-events-logind".into())
             .spawn(move || {
                 if let Err(e) = run_logind_loop(hub) {
                     warn!("[system_events/linux] logind source failed: {e}");
@@ -175,7 +175,7 @@ mod watcher {
 
     fn spawn_upower_root_thread(hub: Arc<SystemEventsHub>) {
         std::thread::Builder::new()
-            .name("asyar-system-events-upower-root".into())
+            .name("meridian-system-events-upower-root".into())
             .spawn(move || {
                 if let Err(e) = run_upower_root_loop(hub) {
                     warn!("[system_events/linux] UPower root source failed: {e}");
@@ -256,7 +256,7 @@ mod watcher {
 
     fn spawn_upower_device_thread(hub: Arc<SystemEventsHub>) {
         std::thread::Builder::new()
-            .name("asyar-system-events-upower-device".into())
+            .name("meridian-system-events-upower-device".into())
             .spawn(move || {
                 if let Err(e) = run_upower_device_loop(hub) {
                     warn!("[system_events/linux] UPower device source failed: {e}");

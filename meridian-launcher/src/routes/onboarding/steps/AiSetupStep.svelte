@@ -136,10 +136,9 @@
 
   $effect(() => {
     onboardingNav.set({
-      showSkip: true,
-      skipLabel: t('onboarding.skip_for_now'),
-      onSkip: handleAiSkip,
-      onPrimary: handleAiSetupDone,
+      showBack: true,
+      showSkip: false,
+      onPrimary: hasConfiguredProvider ? handleAiSetupDone : handleAiSkip,
       primaryLabel: hasConfiguredProvider ? t('onboarding.continue') : t('onboarding.skip_for_now'),
     });
   });

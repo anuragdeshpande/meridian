@@ -101,7 +101,7 @@ export class BackupHandler {
   }
 
   async handleExport(): Promise<void> {
-    const outputPath = await showSaveProfileDialog('asyar-backup.asyar');
+    const outputPath = await showSaveProfileDialog('meridian-backup.meridian');
     if (!outputPath) return;
 
     this.exportStatus = 'exporting';

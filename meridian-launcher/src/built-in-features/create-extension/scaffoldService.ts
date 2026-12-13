@@ -242,7 +242,7 @@ export async function generateExtension(options: ScaffoldOptions): Promise<void>
   onProgress('Registering development extension...');
   const registered = await registerDevExtension(id, location);
   if (!registered) {
-    onProgress("Note: Failed to register for auto-loading. You may need to run 'asyar link'.");
+    onProgress("Note: Failed to register for auto-loading. You may need to run 'meridian link'.");
   }
 
   // ── Open IDE ──────────────────────────────────────────────────────────────

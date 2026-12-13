@@ -1,4 +1,4 @@
-//! Centralized type-safe Gate & Policy Engine for Asyar.
+//! Centralized type-safe Gate & Policy Engine for Meridian.
 //!
 //! Provides a fail-closed authorization engine with zero external dependencies.
 //! Evaluates all privileged abilities (cloud sync egress, telemetry, AI entitlements)
@@ -7,7 +7,7 @@
 use crate::auth::state::AuthUser;
 use serde::{Deserialize, Serialize};
 
-/// Privileged abilities in Asyar that require policy evaluation.
+/// Privileged abilities in Meridian that require policy evaluation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum Ability {

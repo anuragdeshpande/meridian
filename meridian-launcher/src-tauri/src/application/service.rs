@@ -1265,7 +1265,7 @@ fn icon_cache_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> PathBuf {
             }
             #[cfg(not(target_os = "windows"))]
             {
-                PathBuf::from("/tmp/asyar_icon_cache")
+                PathBuf::from("/tmp/meridian_icon_cache")
             }
         })
 }
@@ -1856,7 +1856,7 @@ mod tests {
         // the Finder entry above, or a custom path a user aimed straight at one
         // app. Only a root's children were ever considered, so such an entry
         // yielded nothing at all.
-        let tmp = std::env::temp_dir().join("asyar_test_bundle_root");
+        let tmp = std::env::temp_dir().join("meridian_test_bundle_root");
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 
@@ -1893,7 +1893,7 @@ mod tests {
     fn test_scanner_does_not_descend_into_a_bundle_root() {
         // Bundles nest helper apps under Contents/. Recursing into a bundle
         // root would index those helpers in place of the app itself.
-        let tmp = std::env::temp_dir().join("asyar_test_bundle_root_nested");
+        let tmp = std::env::temp_dir().join("meridian_test_bundle_root_nested");
         let _ = fs::remove_dir_all(&tmp);
         let outer = tmp.join("Outer.app");
         fs::create_dir_all(outer.join("Contents/Library/Helper.app")).unwrap();
@@ -1917,11 +1917,11 @@ mod tests {
         // release that moves or drops it must degrade to "not indexed", not to
         // a row pointing at nothing.
         #[cfg(target_os = "macos")]
-        let missing = std::env::temp_dir().join("asyar_absent_bundle.app");
+        let missing = std::env::temp_dir().join("meridian_absent_bundle.app");
         #[cfg(target_os = "linux")]
-        let missing = std::env::temp_dir().join("asyar_absent_bundle.desktop");
+        let missing = std::env::temp_dir().join("meridian_absent_bundle.desktop");
         #[cfg(target_os = "windows")]
-        let missing = std::env::temp_dir().join("asyar_absent_bundle.lnk");
+        let missing = std::env::temp_dir().join("meridian_absent_bundle.lnk");
         let _ = fs::remove_dir_all(&missing);
 
         let mut scanner = AppScanner::new();
@@ -1950,10 +1950,10 @@ mod tests {
     fn test_display_name_falls_back_to_file_name_for_unknown_bundle() {
         // A path the OS knows nothing about must still yield the file name
         // rather than an empty string, or the app would index as nameless.
-        let tmp = std::env::temp_dir().join("asyar_display_name_fallback_Widget.app");
+        let tmp = std::env::temp_dir().join("meridian_display_name_fallback_Widget.app");
         assert_eq!(
             display_name(&tmp),
-            "asyar_display_name_fallback_Widget",
+            "meridian_display_name_fallback_Widget",
             "unknown bundles fall back to the file name"
         );
     }
@@ -2167,11 +2167,11 @@ mod tests {
     fn outside_home_path() -> String {
         #[cfg(target_os = "windows")]
         {
-            "C:\\ProgramData\\Asyar\\Foo.lnk".to_string()
+            "C:\\ProgramData\\Meridian\\Foo.lnk".to_string()
         }
         #[cfg(not(target_os = "windows"))]
         {
-            "/opt/asyar-test/Foo.app".to_string()
+            "/opt/meridian-test/Foo.app".to_string()
         }
     }
 
@@ -2241,7 +2241,7 @@ mod tests {
     #[test]
     fn test_scanner_scan_nonexistent_dir_does_not_crash() {
         let mut scanner = AppScanner::new();
-        let result = scanner.scan_directory(Path::new("/tmp/nonexistent_asyar_apps_12345"));
+        let result = scanner.scan_directory(Path::new("/tmp/nonexistent_meridian_apps_12345"));
         assert!(result.is_ok());
         assert!(scanner.paths.is_empty());
     }
@@ -2249,14 +2249,14 @@ mod tests {
     #[test]
     fn test_scanner_scan_all_with_extra_paths_does_not_crash() {
         let mut scanner = AppScanner::new();
-        let extra = PathBuf::from("/tmp/nonexistent_asyar_apps");
+        let extra = PathBuf::from("/tmp/nonexistent_meridian_apps");
         let result = scanner.scan_all(vec![extra]);
         assert!(result.is_ok());
     }
 
     #[test]
     fn test_scanner_discovers_app_bundles_in_temp_dir() {
-        let tmp = std::env::temp_dir().join("asyar_test_scanner");
+        let tmp = std::env::temp_dir().join("meridian_test_scanner");
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 
@@ -2293,7 +2293,7 @@ mod tests {
         // The scanner must return each path exactly once — duplicate paths
         // produce duplicate app IDs downstream, which crashes the keyed list
         // in the Applications settings tab.
-        let tmp = std::env::temp_dir().join("asyar_test_overlap_scan");
+        let tmp = std::env::temp_dir().join("meridian_test_overlap_scan");
         let _ = fs::remove_dir_all(&tmp);
         let child = tmp.join("child");
         fs::create_dir_all(&child).unwrap();
@@ -2333,7 +2333,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn test_scanner_handles_symlink_loop_without_hanging() {
-        let tmp = std::env::temp_dir().join("asyar_test_symlink_loop");
+        let tmp = std::env::temp_dir().join("meridian_test_symlink_loop");
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 
@@ -2366,7 +2366,7 @@ mod tests {
 
     #[test]
     fn test_scanner_respects_max_depth() {
-        let tmp = std::env::temp_dir().join("asyar_test_max_depth");
+        let tmp = std::env::temp_dir().join("meridian_test_max_depth");
         let _ = fs::remove_dir_all(&tmp);
 
         // depth 0: tmp
@@ -2405,7 +2405,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn test_scanner_skips_directory_symlinks_to_external_trees() {
-        let base = std::env::temp_dir().join("asyar_test_symlink_dir_skip");
+        let base = std::env::temp_dir().join("meridian_test_symlink_dir_skip");
         let _ = fs::remove_dir_all(&base);
         let scan_dir = base.join("scan_root");
         let external_dir = base.join("external");

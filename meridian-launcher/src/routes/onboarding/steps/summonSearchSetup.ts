@@ -48,7 +48,7 @@ export function getWaylandBindingGuide(
             compositorLabel: 'Hyprland (Omarchy)',
             configPath: '~/.config/hypr/bindings.lua',
             command:
-              'hl.unbind("SUPER + SPACE")\no.bind("SUPER + SPACE", "Asyar", "meridian-summon")',
+              'hl.unbind("SUPER + SPACE")\no.bind("SUPER + SPACE", "Meridian", "meridian-summon")',
             shortcutDisplay: 'Super+Space',
             isOmarchy: true,
           };
@@ -56,7 +56,7 @@ export function getWaylandBindingGuide(
         return {
           compositorLabel: 'Hyprland (Omarchy)',
           configPath: '~/.config/hypr/bindings.conf',
-          command: 'unbind = SUPER, SPACE\nbindd = SUPER, SPACE, Asyar, exec, meridian-summon',
+          command: 'unbind = SUPER, SPACE\nbindd = SUPER, SPACE, Meridian, exec, meridian-summon',
           shortcutDisplay: 'Super+Space',
           isOmarchy: true,
         };

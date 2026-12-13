@@ -176,7 +176,7 @@ pub async fn show_save_profile_dialog(
         .dialog()
         .file()
         .set_file_name(&default_filename)
-        .add_filter("Asyar Profile", &["asyar"])
+        .add_filter("Meridian Profile", &["meridian"])
         .save_file(move |file_path| {
             let _ = tx.send(file_path);
         });
@@ -191,7 +191,7 @@ pub async fn show_open_profile_dialog(app_handle: AppHandle) -> Result<Option<St
     app_handle
         .dialog()
         .file()
-        .add_filter("Asyar Profile", &["asyar"])
+        .add_filter("Meridian Profile", &["meridian"])
         .pick_file(move |file_path| {
             let _ = tx.send(file_path);
         });

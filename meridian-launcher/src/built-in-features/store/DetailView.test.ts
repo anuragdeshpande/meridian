@@ -90,8 +90,8 @@ describe('DetailView SDK Version Compatibility', () => {
     store.setSelectedExtensionSlug('test-ext');
   });
 
-  it('renders warning banner and disables primary install action when asyarSdk is incompatible', async () => {
-    mockExtensionResponse({ asyarSdk: '^5.0.0' });
+  it('renders warning banner and disables primary install action when meridianSdk is incompatible', async () => {
+    mockExtensionResponse({ meridianSdk: '^5.0.0' });
 
     render(DetailView);
 
@@ -109,8 +109,8 @@ describe('DetailView SDK Version Compatibility', () => {
     expect(installAction?.disabled).toBe(true);
   });
 
-  it('does NOT render warning banner and enables primary install action when asyarSdk is compatible', async () => {
-    mockExtensionResponse({ asyarSdk: '^4.10.0' });
+  it('does NOT render warning banner and enables primary install action when meridianSdk is compatible', async () => {
+    mockExtensionResponse({ meridianSdk: '^4.10.0' });
 
     render(DetailView);
 
@@ -120,11 +120,11 @@ describe('DetailView SDK Version Compatibility', () => {
       expect(installAction?.disabled).toBe(false);
     });
 
-    expect(screen.queryByText(/This extension requires a newer version of Asyar/)).toBeNull();
+    expect(screen.queryByText(/This extension requires a newer version of Meridian/)).toBeNull();
   });
 
-  it('does NOT render warning banner and enables primary install action when asyarSdk is omitted', async () => {
-    mockExtensionResponse({ asyarSdk: undefined });
+  it('does NOT render warning banner and enables primary install action when meridianSdk is omitted', async () => {
+    mockExtensionResponse({ meridianSdk: undefined });
 
     render(DetailView);
 
@@ -134,12 +134,12 @@ describe('DetailView SDK Version Compatibility', () => {
       expect(installAction?.disabled).toBe(false);
     });
 
-    expect(screen.queryByText(/This extension requires a newer version of Asyar/)).toBeNull();
+    expect(screen.queryByText(/This extension requires a newer version of Meridian/)).toBeNull();
   });
 
   it('registers primary Run action and confirmed Control+X Uninstall action when installed without throwing', async () => {
     listInstalledExtensions.mockResolvedValue(['com.archipelago.meridian.test']);
-    mockExtensionResponse({ asyarSdk: '^4.10.0' });
+    mockExtensionResponse({ meridianSdk: '^4.10.0' });
 
     render(DetailView);
 

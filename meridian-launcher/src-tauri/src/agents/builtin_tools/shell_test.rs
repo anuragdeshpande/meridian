@@ -197,7 +197,7 @@ async fn invoke_returns_error_for_non_array_args() {
 async fn invoke_returns_error_for_unknown_binary() {
     let tool = ShellExecTool::new();
     let result = tool
-        .invoke(json!({ "command": "/this/binary/does/not/exist/asyar_no_such_bin" }))
+        .invoke(json!({ "command": "/this/binary/does/not/exist/meridian_no_such_bin" }))
         .await;
 
     assert!(

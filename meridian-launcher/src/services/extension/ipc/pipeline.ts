@@ -9,7 +9,6 @@ import { IpcError, isFeedbackShape } from '../../../lib/ipc/invokeSafe';
 import { feedbackService } from '../../feedback/feedbackService.svelte';
 import { extensionIframeManager } from '../extensionIframeManager.svelte';
 import { isExternallyConsumedExtensionResponse } from '../../../lib/ipc/extensionMessageProtocol';
-import { recordExtensionWirePrefix } from './legacyWireCompat';
 import { HandledDispatchError, classifyProxyError, extractErrorMessage } from './errors';
 import { resolvePreIdentityHandler, resolveTerminalHandler } from './handlers';
 import { permissionConsentService } from '../permissionConsentService.svelte';
@@ -39,9 +38,6 @@ const protocolFilter: IpcStage = {
     if (!ctx.type || !ctx.type.startsWith('meridian:')) return;
     if (ctx.type === 'meridian:response') return;
     if (isExternallyConsumedExtensionResponse(ctx.type)) return;
-    if (ctx.extensionId && !ctx.isPrivilegedHostContext) {
-      recordExtensionWirePrefix(ctx.extensionId, ctx.wirePrefix ?? 'meridian');
-    }
     await next();
   },
 };

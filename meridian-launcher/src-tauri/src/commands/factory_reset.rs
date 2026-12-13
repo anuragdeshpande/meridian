@@ -1,6 +1,6 @@
 //! Factory-reset command.
 //!
-//! Wipes everything Asyar persists (SQLite DB, settings store, installed
+//! Wipes everything Meridian persists (SQLite DB, settings store, installed
 //! extensions, OAuth/auth tokens, onboarding state, alias data, ...) plus
 //! the OS-keychain secrets that live outside `app_data_dir` entirely: the
 //! at-rest encryption master key, the cached E2EE sync seed, and any paired
@@ -89,7 +89,7 @@ pub async fn factory_reset(app: AppHandle) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Best-effort deletion of every OS-keychain secret Asyar owns. These live
+/// Best-effort deletion of every OS-keychain secret Meridian owns. These live
 /// outside `app_data_dir` (Keychain Services / Credential Manager / Secret
 /// Service), so `wipe_dir_contents` can never reach them. `keyring` has no
 /// "delete everything for this service" call, so each known account is
@@ -173,7 +173,7 @@ mod tests {
 
     #[test]
     fn sentinel_path_for_dir_uses_known_filename() {
-        let dir = Path::new("/tmp/asyar-test");
+        let dir = Path::new("/tmp/meridian-test");
         assert_eq!(
             sentinel_path_for_dir(dir),
             dir.join("pending_factory_reset"),

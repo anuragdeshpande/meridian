@@ -43,7 +43,7 @@ pub struct JsonRpcError {
     pub data: Option<Value>,
 }
 
-/// Parses the `--allow` argument from the command-line arguments for `asyar mcp-server`.
+/// Parses the `--allow` argument from the command-line arguments for `meridian mcp-server`.
 /// Supports both `--allow <ids>` and `--allow=<ids>`.
 /// Returns `None` if `--allow` was not specified at all.
 pub fn parse_mcp_allow_flag(args: &[String]) -> Option<Vec<String>> {
@@ -133,7 +133,7 @@ where
                 let _ = registry.register_builtin(Arc::new(WebSearchTool::without_credentials()));
             }
             unknown => {
-                eprintln!("[asyar mcp] Unknown built-in tool: '{unknown}'");
+                eprintln!("[meridian mcp] Unknown built-in tool: '{unknown}'");
             }
         }
     }
@@ -210,7 +210,7 @@ pub async fn handle_mcp_line(line: &str, registry: &ToolRegistry) -> Option<Stri
     let Some(id) = req.id else {
         // Handle notifications (e.g. "notifications/initialized")
         if req.method == "notifications/initialized" {
-            log::info!("[asyar mcp] Client initialized notification received");
+            log::info!("[meridian mcp] Client initialized notification received");
         }
         return None;
     };
@@ -225,7 +225,7 @@ pub async fn handle_mcp_line(line: &str, registry: &ToolRegistry) -> Option<Stri
                     "tools": {}
                 },
                 "serverInfo": {
-                    "name": "asyar",
+                    "name": "meridian",
                     "version": "0.1.0"
                 }
             })),
@@ -353,15 +353,15 @@ pub async fn run_stdio_server(registry: Arc<ToolRegistry>) -> Result<(), AppErro
     while let Ok(Some(line)) = reader.next_line().await {
         if let Some(resp) = handle_mcp_line(&line, &registry).await {
             if let Err(e) = stdout.write_all(resp.as_bytes()).await {
-                log::error!("[asyar mcp] Failed to write response to stdout: {e}");
+                log::error!("[meridian mcp] Failed to write response to stdout: {e}");
                 break;
             }
             if let Err(e) = stdout.write_all(b"\n").await {
-                log::error!("[asyar mcp] Failed to write newline to stdout: {e}");
+                log::error!("[meridian mcp] Failed to write newline to stdout: {e}");
                 break;
             }
             if let Err(e) = stdout.flush().await {
-                log::error!("[asyar mcp] Failed to flush stdout: {e}");
+                log::error!("[meridian mcp] Failed to flush stdout: {e}");
                 break;
             }
         }

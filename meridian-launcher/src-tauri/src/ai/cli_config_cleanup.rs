@@ -41,7 +41,7 @@ pub struct CleanupReport {
     pub codex_action: CleanupAction,
 }
 
-/// Checks whether a command string refers to an Asyar binary.
+/// Checks whether a command string refers to an Meridian binary.
 /// Matches:
 /// - "asyar" or "asyar.exe" (case-insensitive)
 /// - Cargo test binary pattern: "meridian_lib-" followed by hex digits (e.g. meridian_lib-29471f0ea99c274b)
@@ -688,11 +688,11 @@ mod tests {
         assert!(is_matching_binary("ASYAR", None));
         assert!(is_matching_binary("Asyar.exe", None));
         assert!(is_matching_binary(
-            "/Applications/Asyar.app/Contents/MacOS/asyar",
+            "/Applications/Meridian.app/Contents/MacOS/asyar",
             None
         ));
         assert!(is_matching_binary(
-            "C:\\Program Files\\Asyar\\asyar.exe",
+            "C:\\Program Files\\Meridian\\asyar.exe",
             None
         ));
         assert!(is_matching_binary(
@@ -729,7 +729,7 @@ mod tests {
                     "args": ["server.js"]
                 },
                 "asyar": {
-                    "command": "/Applications/Asyar.app/Contents/MacOS/asyar",
+                    "command": "/Applications/Meridian.app/Contents/MacOS/asyar",
                     "args": ["mcp-server"]
                 }
             },
@@ -762,7 +762,7 @@ command = "node"
 args = ["index.js"]
 
 [mcp_servers.asyar]
-command = "C:\\Program Files\\Asyar\\asyar.exe"
+command = "C:\\Program Files\\Meridian\\asyar.exe"
 args = ["mcp-server"]
 "#;
         std::fs::write(&codex_file, codex_init).unwrap();
@@ -895,7 +895,7 @@ model = "o3-mini"
 command = "node"
 args = ["index.js"]
 
-# Asyar server comment
+# Meridian server comment
 [mcp_servers.asyar]
 command = "/usr/local/bin/asyar"
 args = ["mcp-server"]
@@ -920,7 +920,7 @@ dark_mode = true
         assert!(updated_str.contains("[mcp_servers.other]"));
         assert!(updated_str.contains("[preferences]"));
 
-        // Asyar entry removed
+        // Meridian entry removed
         assert!(!updated_str.contains("[mcp_servers.asyar]"));
 
         // Result parses as valid TOML
@@ -933,15 +933,15 @@ dark_mode = true
         let codex_file = home_dir.path().join(".codex/config.toml");
         std::fs::create_dir_all(codex_file.parent().unwrap()).unwrap();
 
-        // Windows unescaped backslashes written by older Asyar versions:
-        // C:\Users\Tester\AppData\Local\Programs\Asyar\asyar.exe
+        // Windows unescaped backslashes written by older Meridian versions:
+        // C:\Users\Tester\AppData\Local\Programs\Meridian\asyar.exe
         // This is invalid TOML because \U, \T, \A, \P, \a are illegal escape sequences.
         let broken_toml = "\
 # Codex settings
 model = \"o3-mini\"
 
 [mcp_servers.asyar]
-command = \"C:\\Users\\Tester\\AppData\\Local\\Programs\\Asyar\\asyar.exe\"
+command = \"C:\\Users\\Tester\\AppData\\Local\\Programs\\Meridian\\asyar.exe\"
 args = [\"mcp-server\"]
 
 [network]
@@ -961,7 +961,7 @@ offline = false
         // Must now parse cleanly as valid TOML
         assert!(repaired_str.parse::<toml_edit::DocumentMut>().is_ok());
 
-        // Asyar block is removed
+        // Meridian block is removed
         assert!(!repaired_str.contains("[mcp_servers.asyar]"));
 
         // Rest of configuration is preserved
@@ -1019,7 +1019,7 @@ args = ["mcp-server"]
         let claude_init = serde_json::json!({
             "mcpServers": {
                 "asyar": {
-                    "command": "/Applications/Asyar.app/Contents/MacOS/asyar",
+                    "command": "/Applications/Meridian.app/Contents/MacOS/asyar",
                     "args": ["mcp-server"]
                 }
             }

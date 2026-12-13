@@ -69,7 +69,7 @@ impl ClipboardCaptureManager {
 
         // Tier 1 built-in clipboard-history or system calls don't require manifest permission check,
         // but any other caller must have `clipboard-history:capture` permission registered.
-        if caller_trimmed != "clipboard-history" && caller_trimmed != "asyar" {
+        if caller_trimmed != "clipboard-history" && caller_trimmed != "meridian" {
             permissions.check(&Some(caller_trimmed.to_string()), CAPTURE_PERMISSION)?;
         }
 

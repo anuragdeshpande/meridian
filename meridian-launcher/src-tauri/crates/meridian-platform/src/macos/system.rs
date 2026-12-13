@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn finder_bundle_is_installed_on_macos() {
         assert!(is_bundle_installed("com.apple.finder"));
-        assert!(!is_bundle_installed("com.asyar.nonexistent.bundle.id"));
+        assert!(!is_bundle_installed("com.meridian.nonexistent.bundle.id"));
         assert!(!is_bundle_installed(""));
     }
 

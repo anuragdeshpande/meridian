@@ -27,12 +27,12 @@ describe('getDeviceName', () => {
   it('falls back to default if hostname is empty', async () => {
     vi.mocked(hostname).mockResolvedValueOnce('   ');
     const name = await getDeviceName();
-    expect(name).toBe('Asyar Device');
+    expect(name).toBe('Meridian Device');
   });
 
   it('falls back to default if hostname rejects', async () => {
     vi.mocked(hostname).mockRejectedValueOnce(new Error('os error'));
     const name = await getDeviceName();
-    expect(name).toBe('Asyar Device');
+    expect(name).toBe('Meridian Device');
   });
 });

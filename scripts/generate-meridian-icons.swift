@@ -75,29 +75,38 @@ struct MeridianMenuBarIconView: View {
     var body: some View {
         let scale = size / 18.0
         ZStack {
-            // Vertical meridian hairline tick
+            // 3 Archipelago elements (top capsule, top-right dot, bottom-left dot)
+            // Top-left capsule
             Capsule(style: .continuous)
-                .fill(Color.black.opacity(0.55))
-                .frame(width: 1.2 * scale, height: 13.6 * scale)
+                .fill(Color.black)
+                .frame(width: 8.4 * scale, height: 3.3 * scale)
+                .offset(x: -2.4 * scale, y: -3.4 * scale)
 
-            VStack(spacing: 2.4 * scale) {
-                HStack(spacing: 2.0 * scale) {
-                    Capsule(style: .continuous)
-                        .fill(Color.black)
-                        .frame(width: 9.8 * scale, height: 4.0 * scale)
-                    Circle()
-                        .fill(Color.black)
-                        .frame(width: 4.0 * scale, height: 4.0 * scale)
-                }
-                HStack(spacing: 2.0 * scale) {
-                    Circle()
-                        .fill(Color.black)
-                        .frame(width: 4.0 * scale, height: 4.0 * scale)
-                    Capsule(style: .continuous)
-                        .fill(Color.black)
-                        .frame(width: 9.8 * scale, height: 4.0 * scale)
-                }
+            // Top-right satellite dot
+            Circle()
+                .fill(Color.black)
+                .frame(width: 3.3 * scale, height: 3.3 * scale)
+                .offset(x: 4.4 * scale, y: -3.4 * scale)
+
+            // Bottom-left satellite dot
+            Circle()
+                .fill(Color.black)
+                .frame(width: 3.3 * scale, height: 3.3 * scale)
+                .offset(x: -4.4 * scale, y: 3.3 * scale)
+
+            // 4th position (bottom-right): Magnifying glass indicating Meridian launcher in Archipelago ecosystem
+            ZStack {
+                Circle()
+                    .strokeBorder(Color.black, lineWidth: 1.55 * scale)
+                    .frame(width: 5.4 * scale, height: 5.4 * scale)
+
+                Capsule(style: .continuous)
+                    .fill(Color.black)
+                    .frame(width: 3.6 * scale, height: 1.65 * scale)
+                    .rotationEffect(.degrees(45))
+                    .offset(x: 2.75 * scale, y: 2.75 * scale)
             }
+            .offset(x: 2.2 * scale, y: 2.5 * scale)
         }
         .frame(width: size, height: size)
     }

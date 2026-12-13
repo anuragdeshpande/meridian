@@ -1,5 +1,5 @@
 //! fs-event ingest for the file index: a raw `notify` watcher plus an
-//! Asyar-owned coalescer.
+//! Meridian-owned coalescer.
 //!
 //! Deliberately NOT `notify-debouncer-full`. Its default `FileIdMap` cache
 //! stats every file under each watched root into a `HashMap<PathBuf,

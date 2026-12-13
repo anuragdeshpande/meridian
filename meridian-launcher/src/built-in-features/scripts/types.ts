@@ -1,7 +1,7 @@
 import type { CommandArgument } from 'meridian-sdk/contracts';
 
 /**
- * Execution mode declared by `# @asyar.mode <value>` in a script header.
+ * Execution mode declared by `# @meridian.mode <value>` in a script header.
  * Mirrors Raycast's `mode` directive. `compact` is the default when the
  * directive is absent. Only `inline` is fully wired today; the rest are
  * accepted-and-stored for forward compatibility with the rest of Raycast's
@@ -13,7 +13,7 @@ export interface ParsedScriptHeader {
   title: string | null;
   icon: string | null;
   arguments: CommandArgument[];
-  /** From `@asyar.requireAnyOf`, already validated by the Rust parser. */
+  /** From `@meridian.requireAnyOf`, already validated by the Rust parser. */
   requireAnyOf?: string[];
   mode: ScriptMode;
   /** Already clamped to the 10s floor by the Rust parser. */

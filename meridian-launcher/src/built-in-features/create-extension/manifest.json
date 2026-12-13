@@ -6,7 +6,7 @@
   "lifecycle": {
     "disableable": true
   },
-  "description": "Scaffold new Asyar extensions",
+  "description": "Scaffold new Meridian extensions",
   "author": "Core",
   "searchable": true,
   "type": "extension",
@@ -15,7 +15,7 @@
     {
       "id": "open",
       "name": "Create Extension",
-      "description": "Scaffold a new Asyar extension for development",
+      "description": "Scaffold a new Meridian extension for development",
       "mode": "view",
       "component": "DefaultView"
     },
@@ -39,10 +39,10 @@
     {
       "id": "build-an-extension",
       "title": "Build your first extension",
-      "summary": "Scaffold an extension and make Asyar yours",
+      "summary": "Scaffold an extension and make Meridian yours",
       "icon": "icon:dev-tools",
       "order": 100,
-      "body": "Every built-in feature you have used in this walkthrough is an extension using the same public API you get. If Asyar is missing something you need, that gap is a few hours of work, not a feature request.\n\n## To complete the task\n\nRun **Developer Tools** and scaffold your first extension.",
+      "body": "Every built-in feature you have used in this walkthrough is an extension using the same public API you get. If Meridian is missing something you need, that gap is a few hours of work, not a feature request.\n\n## To complete the task\n\nRun **Developer Tools** and scaffold your first extension.",
       "completion": {
         "type": "launch",
         "target": "cmd_create-extension_*"

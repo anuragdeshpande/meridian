@@ -155,7 +155,7 @@ fn start_system_power_listener(hub: Arc<SystemEventsHub>) {
     let refcon_addr: usize = Arc::into_raw(hub) as usize;
 
     std::thread::Builder::new()
-        .name("asyar-system-events-power".into())
+        .name("meridian-system-events-power".into())
         .spawn(move || unsafe {
             let refcon = refcon_addr as *mut std::ffi::c_void;
             let mut port: *mut std::ffi::c_void = std::ptr::null_mut();

@@ -10,7 +10,7 @@
 //! - **Windows** — the scanner indexes `.lnk` shortcuts. Uninstall resolves
 //!   the shortcut's display name against `…\CurrentVersion\Uninstall\*`
 //!   registry keys and launches the discovered `UninstallString` via
-//!   `cmd /C`. The vendor's own uninstaller UI then takes over; Asyar is
+//!   `cmd /C`. The vendor's own uninstaller UI then takes over; Meridian is
 //!   fire-and-forget from that point.
 //!
 //! The Tauri command wrapper lives at
@@ -54,7 +54,7 @@ pub struct UninstallScanResult {
 /// specific strategy. Linux returns `AppError::Platform`.
 ///
 /// Windows ignores `data_paths` because the vendor's own uninstaller
-/// already handles user-data cleanup; Asyar's job there is just to launch
+/// already handles user-data cleanup; Meridian's job there is just to launch
 /// that uninstaller.
 #[cfg(target_os = "macos")]
 pub fn uninstall_application(path: &str, data_paths: &[String]) -> Result<(), AppError> {
@@ -174,7 +174,7 @@ pub(crate) fn validate_macos_bundle_path(
         if let Ok(own_canonical) = own.canonicalize() {
             if canonical == own_canonical {
                 return Err(AppError::Permission(
-                    "refusing to uninstall Asyar itself".to_string(),
+                    "refusing to uninstall Meridian itself".to_string(),
                 ));
             }
         }
@@ -375,7 +375,7 @@ pub(crate) fn dir_size_bytes(path: &Path) -> u64 {
     total
 }
 
-/// Validates that a candidate data path is safe for Asyar to trash on the
+/// Validates that a candidate data path is safe for Meridian to trash on the
 /// user's behalf. Pulled out of the command body so every rejection branch
 /// has a dedicated unit test. Cross-platform compilable — the constraints
 /// (abs + exists + under `$HOME/Library` + not a symlink) make sense on any
@@ -412,7 +412,7 @@ pub(crate) fn validate_data_path_under_home(path: &str, home: &Path) -> Result<P
     let canonical_library = library_root.canonicalize().unwrap_or(library_root);
     if !canonical.starts_with(&canonical_library) {
         return Err(AppError::Permission(format!(
-            "data path is outside ~/Library and cannot be trashed by Asyar: {}",
+            "data path is outside ~/Library and cannot be trashed by Meridian: {}",
             path
         )));
     }
@@ -444,10 +444,10 @@ pub(crate) struct WindowsUninstallEntry {
 
 /// Display name used for the self-uninstall guard. Matches the Tauri
 /// bundler's default installer metadata for this project (`productName` in
-/// `tauri.conf.json` == `"asyar"`). Uppercase/mixed-case variants are covered
+/// `tauri.conf.json` == `"meridian"`). Uppercase/mixed-case variants are covered
 /// by the case-insensitive comparison.
 #[allow(dead_code)]
-pub(crate) const MERIDIAN_WINDOWS_DISPLAY_NAME: &str = "asyar";
+pub(crate) const MERIDIAN_WINDOWS_DISPLAY_NAME: &str = "meridian";
 
 /// Validates the shortcut path the user selected before touching the
 /// registry. Cross-platform compilable so the logic can be unit-tested on any
@@ -544,7 +544,7 @@ pub(crate) fn match_windows_entry<'a>(
 }
 
 /// Final allow-list check before spawning the uninstaller. Rejects system
-/// components, Asyar's own entry, and malformed rows (empty `UninstallString`).
+/// components, Meridian's own entry, and malformed rows (empty `UninstallString`).
 /// Pure so tests can construct fake entries and assert each rejection.
 #[allow(dead_code)]
 pub(crate) fn ensure_windows_entry_allowed(
@@ -559,7 +559,7 @@ pub(crate) fn ensure_windows_entry_allowed(
     }
     if entry.display_name.eq_ignore_ascii_case(own_display_name) {
         return Err(AppError::Permission(
-            "refusing to uninstall Asyar itself".to_string(),
+            "refusing to uninstall Meridian itself".to_string(),
         ));
     }
     if entry.uninstall_string.trim().is_empty() {
@@ -661,7 +661,7 @@ fn collect_entries_from(
 }
 
 /// Spawns the vendor uninstaller via `cmd /C`. Fire-and-forget: the
-/// uninstaller runs its own UI (including any UAC elevation prompt); Asyar's
+/// uninstaller runs its own UI (including any UAC elevation prompt); Meridian's
 /// job ends once the command is dispatched.
 ///
 /// `cmd /C` handles the quote/space parsing inside `UninstallString` the same
@@ -729,9 +729,11 @@ mod tests {
 
         #[test]
         fn rejects_nonexistent_path() {
-            let err =
-                validate_macos_bundle_path("/tmp/__asyar_nonexistent_uninstall_test__.app", None)
-                    .unwrap_err();
+            let err = validate_macos_bundle_path(
+                "/tmp/__meridian_nonexistent_uninstall_test__.app",
+                None,
+            )
+            .unwrap_err();
             assert!(matches!(err, AppError::NotFound(_)), "got: {err:?}");
         }
 
@@ -758,9 +760,9 @@ mod tests {
         }
 
         #[test]
-        fn rejects_asyars_own_bundle() {
+        fn rejects_meridians_own_bundle() {
             let tmp = TempDir::new().unwrap();
-            let app = make_fake_app(&tmp, "Asyar.app");
+            let app = make_fake_app(&tmp, "Meridian.app");
             let err = validate_macos_bundle_path(app.to_str().unwrap(), Some(&app)).unwrap_err();
             assert!(matches!(err, AppError::Permission(_)), "got: {err:?}");
         }
@@ -778,9 +780,9 @@ mod tests {
         fn own_bundle_guard_does_not_reject_other_apps() {
             let tmp = TempDir::new().unwrap();
             let app = make_fake_app(&tmp, "Other.app");
-            let asyar = make_fake_app(&tmp, "Asyar.app");
+            let meridian = make_fake_app(&tmp, "Meridian.app");
             let canonical =
-                validate_macos_bundle_path(app.to_str().unwrap(), Some(&asyar)).unwrap();
+                validate_macos_bundle_path(app.to_str().unwrap(), Some(&meridian)).unwrap();
             assert_eq!(
                 canonical.file_name().and_then(|n| n.to_str()),
                 Some("Other.app")
@@ -991,7 +993,7 @@ mod tests {
 
         #[test]
         fn dir_size_bytes_returns_zero_for_missing_dir() {
-            let total = dir_size_bytes(Path::new("/tmp/__asyar_definitely_not_a_dir__"));
+            let total = dir_size_bytes(Path::new("/tmp/__meridian_definitely_not_a_dir__"));
             assert_eq!(total, 0);
         }
 
@@ -1015,7 +1017,7 @@ mod tests {
             // Absolute (on every platform, unlike a bare "/tmp/..." which is
             // not absolute on Windows) but nonexistent — so the missing-path
             // check fires, not the absolute-path one.
-            let missing = tmp.path().join("__asyar_nonexistent_data_path__");
+            let missing = tmp.path().join("__meridian_nonexistent_data_path__");
             let err =
                 validate_data_path_under_home(&missing.to_string_lossy(), tmp.path()).unwrap_err();
             assert!(matches!(err, AppError::NotFound(_)), "got: {err:?}");
@@ -1182,9 +1184,9 @@ mod tests {
         }
 
         #[test]
-        fn ensure_allowed_rejects_asyar_self_lowercase() {
+        fn ensure_allowed_rejects_meridian_self_lowercase() {
             let err = ensure_windows_entry_allowed(
-                &entry("asyar", "C:\\Program Files\\asyar\\uninstall.exe"),
+                &entry("meridian", "C:\\Program Files\\meridian\\uninstall.exe"),
                 MERIDIAN_WINDOWS_DISPLAY_NAME,
             )
             .unwrap_err();
@@ -1192,9 +1194,9 @@ mod tests {
         }
 
         #[test]
-        fn ensure_allowed_rejects_asyar_self_capitalized() {
+        fn ensure_allowed_rejects_meridian_self_capitalized() {
             let err = ensure_windows_entry_allowed(
-                &entry("Asyar", "uninstall.exe"),
+                &entry("Meridian", "uninstall.exe"),
                 MERIDIAN_WINDOWS_DISPLAY_NAME,
             )
             .unwrap_err();

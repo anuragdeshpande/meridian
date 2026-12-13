@@ -82,8 +82,8 @@ describe('send', () => {
     });
   });
 
-  it('normalizes callerExtensionId "asyar" or null to null for system/core calls', async () => {
-    await makeSvc().send('asyar', { title: 'System Notification' });
+  it('normalizes callerExtensionId "meridian" or null to null for system/core calls', async () => {
+    await makeSvc().send('meridian', { title: 'System Notification' });
     expect(mockInvoke).toHaveBeenCalledWith(
       'send_notification',
       expect.objectContaining({

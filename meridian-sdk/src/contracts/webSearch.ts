@@ -1,6 +1,6 @@
 /**
  * Contracts for the Web Search Engine Service Provider Interface (SPI).
- * Allows Tier 2 extensions to contribute custom web search engines to Asyar.
+ * Allows Tier 2 extensions to contribute custom web search engines to Meridian.
  */
 
 /**

@@ -276,7 +276,7 @@ export class SettingsHandler {
       // The settings window is a persistent hidden webview — it's shown/
       // hidden rather than destroyed/recreated on close, so `onMount` (and
       // its one-shot `loadExtensions()` call above) never runs again after
-      // the first open. Extensions installed via `asyar link` bypass the
+      // the first open. Extensions installed via `meridian link` bypass the
       // running app entirely (no Tauri event at all), so the only reliable
       // way to pick those up is a fresh rescan whenever this window regains
       // focus, i.e. whenever the user reopens Settings.
@@ -671,7 +671,7 @@ export class SettingsHandler {
       });
       if (success) {
         this.saveMessage =
-          'Search settings updated. Please restart Asyar for these changes to take effect.';
+          'Search settings updated. Please restart Meridian for these changes to take effect.';
         this.saveError = false;
       } else {
         throw new Error('Failed to update extension search setting');

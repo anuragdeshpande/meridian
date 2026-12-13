@@ -415,7 +415,7 @@ fn test_serply_request_shape() {
     assert!(req.headers()["user-agent"]
         .to_str()
         .unwrap()
-        .starts_with("asyar/"));
+        .starts_with("meridian/"));
 }
 
 #[tokio::test]
@@ -652,7 +652,7 @@ async fn test_web_search_without_credentials_keyed_engine_fails_with_clear_error
 
     assert_eq!(
         err.to_string(),
-        "Validation error: This search engine's API key is only available to Asyar's built-in AI chat, not to CLI providers"
+        "Validation error: This search engine's API key is only available to Meridian's built-in AI chat, not to CLI providers"
     );
 }
 

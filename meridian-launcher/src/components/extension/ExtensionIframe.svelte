@@ -87,12 +87,8 @@
 
   function handleMessage(event: MessageEvent) {
     if (!iframeElement || event.source !== iframeElement.contentWindow) return;
-    const normalized = normalizeIncomingWireType(event.data?.type);
-    const type = normalized.type;
+    const type = typeof event.data?.type === 'string' ? event.data.type : '';
     const payload = event.data?.payload;
-    if (normalized.wirePrefix === 'asyar') {
-      recordExtensionWirePrefix(extensionId, 'asyar');
-    }
     if (type === 'meridian:feedback:uncaught') {
       feedbackService.report({
         source: 'extension',
@@ -182,17 +178,12 @@
   });
 
   import { getExtensionFrameOrigin } from '../../lib/ipc/extensionOrigin';
-  import {
-    formatOutgoingWireType,
-    normalizeIncomingWireType,
-    recordExtensionWirePrefix,
-  } from '../../services/extension/ipc/legacyWireCompat';
 
   // Keep exported function — accessible via bind:this in Svelte 5
   export function sendMessage(type: string, payload: any) {
     if (iframeElement && iframeElement.contentWindow) {
       iframeElement.contentWindow.postMessage(
-        { type: formatOutgoingWireType(extensionId, type), payload },
+        { type, payload },
         getExtensionFrameOrigin(extensionId),
       );
     }

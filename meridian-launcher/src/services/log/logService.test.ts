@@ -24,7 +24,7 @@ describe('format', () => {
   it('includes the app name in the formatted output', () => {
     const svc = makeSvc();
     const result = svc.format('hello', 'INFO', '', '');
-    expect(result).toContain('Asyar');
+    expect(result).toContain('Meridian');
   });
 
   it('includes the category label padded to 5 chars', () => {

@@ -2,11 +2,13 @@
   import { onMount } from 'svelte';
   import { Icon } from '../../../components';
   import {
+    appRelaunch,
     checkOnboardingPermissions,
     requestOnboardingPermission,
     type OnboardingPermissionKind,
     type OnboardingPermissionsStatus,
   } from '../../../lib/ipc/commands';
+  import { onboardingService } from '../../../services/onboarding/onboardingService.svelte';
   import { onboardingNav } from '../onboardingNav.svelte';
   import { advanceStep } from '../stepLogic';
   import { t } from '../../../services/i18n';
@@ -156,6 +158,21 @@
     <p class="step-subtitle">{t('onboarding.perm_subtitle')}</p>
   </div>
 
+  {#if onboardingService.state?.resumedFromRelaunch}
+    <div class="resumed-banner">
+      <svg viewBox="0 0 16 16" fill="none" class="check-svg" aria-hidden="true">
+        <path
+          d="M3.5 8.5l3 3 6-6.5"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span>{t('onboarding.perm_resumed_banner')}</span>
+    </div>
+  {/if}
+
   <div class="perm-section">
     <div class="section-heading">
       <span>{t('onboarding.perm_recommended_heading')}</span>
@@ -217,7 +234,12 @@
             <div class="perm-why-drawer">{t(row.whyKey)}</div>
           {/if}
           {#if hintKind === row.kind && !granted}
-            <div class="perm-settings-hint">{t('onboarding.perm_not_granted_hint')}</div>
+            <div class="perm-settings-hint">
+              <span>{t('onboarding.perm_relaunch_hint')}</span>
+              <button type="button" class="relaunch-btn" onclick={() => void appRelaunch()}>
+                {t('onboarding.perm_relaunch_btn')}
+              </button>
+            </div>
           {/if}
         </div>
       {/each}
@@ -300,7 +322,12 @@
               <div class="perm-why-drawer">{t(row.whyKey)}</div>
             {/if}
             {#if hintKind === row.kind && !granted}
-              <div class="perm-settings-hint">{t('onboarding.perm_not_granted_hint')}</div>
+              <div class="perm-settings-hint">
+                <span>{t('onboarding.perm_relaunch_hint')}</span>
+                <button type="button" class="relaunch-btn" onclick={() => void appRelaunch()}>
+                  {t('onboarding.perm_relaunch_btn')}
+                </button>
+              </div>
             {/if}
           </div>
         {/each}
@@ -488,8 +515,38 @@
   }
 
   .perm-settings-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
     font-size: var(--font-size-xs);
     color: var(--onboarding-warn-text);
+  }
+
+  .relaunch-btn {
+    flex-shrink: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--onboarding-warn-bg);
+    border: 1px solid var(--onboarding-warn-border);
+    color: var(--onboarding-warn-text);
+    font-size: var(--font-size-2xs);
+    font-weight: 600;
+    cursor: default;
+  }
+
+  .resumed-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--onboarding-radius-chip);
+    background: var(--onboarding-success-bg);
+    border: 1px solid var(--onboarding-success-border);
+    color: var(--onboarding-success-text);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
   }
 
   .optional-disclosure {

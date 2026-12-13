@@ -616,7 +616,7 @@ pub fn init_daemons(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         });
     }
 
-    // One-time cleanup of legacy "asyar" MCP server entries in external CLI configs
+    // One-time cleanup of legacy "meridian" MCP server entries in external CLI configs
     {
         let handle = app.handle().clone();
         tauri::async_runtime::spawn_blocking(move || {

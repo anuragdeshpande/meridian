@@ -5,7 +5,7 @@ use tauri::{
     App, Manager,
 };
 
-pub const TRAY_ID: &str = "asyar-tray";
+pub const TRAY_ID: &str = "meridian-tray";
 
 /// Watchdog for the macOS flash-free settings reveal. The webview is warm
 /// (predeclared window, close hides it), so this matches the HUD's bound.
@@ -30,12 +30,12 @@ fn show_settings_window(window: &tauri::WebviewWindow) {
     let _ = window.set_focus();
 }
 
-/// Sets up Asyar's own menu-bar tray.
+/// Sets up Meridian's own menu-bar tray.
 ///
 /// This tray is **never** touched by extensions — each top-level
 /// `IStatusBarItem` an extension registers gets its own independent
 /// `TrayIcon` via `crate::extension_tray`. Keeping the two flows separate
-/// means core Asyar controls (Settings / Check for Updates / Quit) remain
+/// means core Meridian controls (Settings / Check for Updates / Quit) remain
 /// visible and stable regardless of which extensions are installed.
 pub fn setup_tray(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     let text = |key| crate::locale::app_native_text(app, key);

@@ -2,7 +2,7 @@ import { t } from '../../../services/i18n';
 import { feedbackService } from '../../../services/feedback/feedbackService.svelte';
 import { openTerminalAt } from './openTerminal';
 
-export const PUBLISH_COMMAND = 'pnpm exec asyar publish';
+export const PUBLISH_COMMAND = 'pnpm exec meridian publish';
 
 export async function publishExtension(path: string): Promise<void> {
   const ok = await feedbackService.confirmAlert({

@@ -3,13 +3,13 @@
 //! Protocol:
 //! 1. Requester generates an ephemeral X25519 keypair (r, R).
 //! 2. Pairing fingerprint = first 6 decimal digits (zero-padded; first 4 bytes
-//!    of SHA-256(b"asyar-pair-v1" || R) as big-endian u32 % 1,000,000),
+//!    of SHA-256(b"meridian-pair-v1" || R) as big-endian u32 % 1,000,000),
 //!    rendered as "123 456".
 //! 3. Approver generates ephemeral keypair (a, A), computes shared = X25519(a, R).
-//!    Derives key = HKDF-SHA256(salt = R || A, ikm = shared, info = b"asyar-sync-pairing-v1", 32 bytes).
+//!    Derives key = HKDF-SHA256(salt = R || A, ikm = shared, info = b"meridian-sync-pairing-v1", 32 bytes).
 //!    Seals S: base64( nonce(12) || AES-256-GCM(key, nonce, plaintext = S, aad = R || A) ).
 //! 4. Requester computes shared = X25519(r, A), derives same key, decrypts AEAD
-//!    with aad = R || A, and verifies HMAC-SHA256(S, b"asyar-sync-kcv-v1") equals
+//!    with aad = R || A, and verifies HMAC-SHA256(S, b"meridian-sync-kcv-v1") equals
 //!    the mirror's kcv in constant time before accepting S.
 
 use crate::error::AppError;
@@ -142,14 +142,14 @@ pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     diff == 0
 }
 
-pub const KCV_MESSAGE: &[u8] = b"asyar-sync-kcv-v1";
-pub const PAIRING_INFO: &[u8] = b"asyar-sync-pairing-v1";
-pub const FINGERPRINT_PREFIX: &[u8] = b"asyar-pair-v1";
+pub const KCV_MESSAGE: &[u8] = b"meridian-sync-kcv-v1";
+pub const PAIRING_INFO: &[u8] = b"meridian-sync-pairing-v1";
+pub const FINGERPRINT_PREFIX: &[u8] = b"meridian-pair-v1";
 
 type HmacSha256 = Hmac<Sha256>;
 
 /// Compute the 32-byte key check value (KCV) for the master sync seed:
-/// `HMAC-SHA256(key = S, msg = b"asyar-sync-kcv-v1")`.
+/// `HMAC-SHA256(key = S, msg = b"meridian-sync-kcv-v1")`.
 pub fn compute_kcv(seed: &[u8; 32]) -> [u8; 32] {
     let mut mac = <HmacSha256 as Mac>::new_from_slice(seed).expect("HMAC accepts 32-byte key");
     mac.update(KCV_MESSAGE);
@@ -167,7 +167,7 @@ pub fn verify_kcv(seed: &[u8; 32], expected_kcv: &[u8]) -> bool {
     mac.verify_slice(expected_kcv).is_ok()
 }
 
-pub const CONFIRMATION_PREFIX: &[u8] = b"asyar-pair-confirm-v1";
+pub const CONFIRMATION_PREFIX: &[u8] = b"meridian-pair-confirm-v1";
 
 /// Extract the first 66 bits of a SHA-256 digest as 6 BIP-39 English words
 /// (11 bits per word, big-endian bit order).
@@ -189,7 +189,7 @@ pub fn bits_66_to_bip39_words(digest: &[u8; 32]) -> String {
 }
 
 /// Format a pairing fingerprint from a requester's 32-byte X25519 public key:
-/// first 66 bits of SHA-256(b"asyar-pair-v1" || requester_public_key) as 6 BIP-39 words.
+/// first 66 bits of SHA-256(b"meridian-pair-v1" || requester_public_key) as 6 BIP-39 words.
 pub fn compute_pairing_fingerprint(requester_public_key: &[u8; 32]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(FINGERPRINT_PREFIX);
@@ -199,7 +199,7 @@ pub fn compute_pairing_fingerprint(requester_public_key: &[u8; 32]) -> String {
 }
 
 /// Compute a two-way confirmation code from the requester and approver public keys:
-/// first 66 bits of SHA-256(b"asyar-pair-confirm-v1" || requester_pub || approver_pub) as 6 BIP-39 words.
+/// first 66 bits of SHA-256(b"meridian-pair-confirm-v1" || requester_pub || approver_pub) as 6 BIP-39 words.
 pub fn compute_confirmation_words(
     requester_public_key: &[u8; 32],
     approver_public_key: &[u8; 32],
@@ -224,7 +224,7 @@ pub fn generate_keypair() -> (Zeroizing<[u8; 32]>, [u8; 32]) {
 ///
 /// Salt: `R || A` (64 bytes).
 /// IKM: `X25519(secret, peer_pub)`. Rejects all-zero / low-order points.
-/// Info: `b"asyar-sync-pairing-v1"`.
+/// Info: `b"meridian-sync-pairing-v1"`.
 pub fn derive_pairing_key(
     my_secret_bytes: &[u8; 32],
     peer_public_bytes: &[u8; 32],
@@ -501,13 +501,13 @@ mod tests {
         // Known input test vector: 32 zero bytes
         let zero_key = [0u8; 32];
         let mut hasher = Sha256::new();
-        hasher.update(b"asyar-pair-v1");
+        hasher.update(b"meridian-pair-v1");
         hasher.update(zero_key);
         let h: [u8; 32] = hasher.finalize().into();
         let expected_fp = bits_66_to_bip39_words(&h);
 
         assert_eq!(compute_pairing_fingerprint(&zero_key), expected_fp);
-        assert_eq!(expected_fp, "nature laptop expect boil rent cost");
+        assert_eq!(expected_fp, "hello you chaos truth rocket hidden");
     }
 
     #[test]
@@ -515,7 +515,7 @@ mod tests {
         let zero_key = [0u8; 32];
         let words = compute_confirmation_words(&zero_key, &zero_key);
         assert_eq!(words.split_whitespace().count(), 6);
-        assert_eq!(words, "balance patch patch extend copper twin");
+        assert_eq!(words, "onion plastic sunny certain mean asthma");
     }
 
     #[test]
@@ -533,7 +533,7 @@ mod tests {
     fn test_known_answer_hkdf_fixed_inputs() {
         let salt = [0x01u8; 64];
         let ikm = [0x02u8; 32];
-        let info = b"asyar-sync-pairing-v1";
+        let info = b"meridian-sync-pairing-v1";
 
         let hk = Hkdf::<Sha256>::new(Some(&salt), &ikm);
         let mut okm1 = [0u8; 32];

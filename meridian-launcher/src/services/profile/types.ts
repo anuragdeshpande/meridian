@@ -104,7 +104,7 @@ export interface ISyncProvider {
    */
   readonly sensitiveFields: string[];
 
-  /** Export full data (for local .asyar file — may include binary references) */
+  /** Export full data (for local .meridian file — may include binary references) */
   exportFull(): Promise<SyncProviderData>;
 
   /** Export sync-safe data (text-only, for cloud sync — no binary blobs) */
@@ -164,7 +164,7 @@ export interface ExportOptions {
   categoryIds?: string[];
   /** Password for encrypting sensitive fields. Null = strip sensitive fields */
   password?: string | null;
-  /** 'full' for local .asyar, 'sync' for cloud (text-only, no binary) */
+  /** 'full' for local .meridian, 'sync' for cloud (text-only, no binary) */
   mode: 'full' | 'sync';
 }
 

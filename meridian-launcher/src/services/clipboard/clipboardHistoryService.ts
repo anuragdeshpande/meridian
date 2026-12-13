@@ -555,7 +555,7 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
           retryable: false,
           context: {
             message:
-              'Asyar needs macOS Accessibility permission to paste. Enable Asyar under ' +
+              'Meridian needs macOS Accessibility permission to paste. Enable Meridian under ' +
               'System Settings → Privacy & Security → Accessibility, then try again.',
           },
         });

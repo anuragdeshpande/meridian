@@ -886,9 +886,7 @@
     }
   },
   "onboarding": {
-    "open_asyar": "Ouvrir Meridian",
     "youre_set": "Tout est prêt",
-    "thats_asyar": "Voilà Meridian, à vous de jouer",
     "cheatsheet_desc": "Gardez ces cinq raccourcis en tête. Vous pouvez relancer cette visite à tout moment depuis les Réglages.",
     "shortcut_toggle": "Ouvrir / masquer Meridian",
     "shortcut_ai": "Demander à l'IA · remplir les arguments d'une commande",
@@ -1150,7 +1148,10 @@
     "shortcut_portals_tab": "Expand Live Search Portal arguments",
     "pers_migrate_raycast_password": "Archive password",
     "pers_migrate_imported": "Imported",
-    "shortcut_clipboard": "Open Clipboard History"
+    "shortcut_clipboard": "Open Clipboard History",
+    "perm_resumed_banner": "Resumed where you left off after restart",
+    "perm_relaunch_btn": "Relaunch Meridian",
+    "perm_relaunch_hint": "If macOS asks for a restart to apply permission, relaunch — onboarding resumes here."
   },
   "dev": {
     "no_enabled_extensions": "Aucune extension activée",
@@ -1305,7 +1306,7 @@
         "clear_all_desc": "Supprimer définitivement tous les snippets"
       },
       "ui": {
-        "accessibility_warning": "L'expansion en arrière-plan nécessite l'autorisation Accessibilité. Ouvrez Réglages Système → Confidentialité et sécurité → Accessibilité et ajoutez Meridian. En développement, ajoutez le binaire situé ici : src-tauri/target/debug/asyar",
+        "accessibility_warning": "L'expansion en arrière-plan nécessite l'autorisation Accessibilité. Ouvrez Réglages Système → Confidentialité et sécurité → Accessibilité et ajoutez Meridian. En développement, ajoutez le binaire situé ici : src-tauri/target/debug/meridian",
         "open_settings": "Ouvrir les Réglages Système",
         "recheck": "Revérifier l'autorisation",
         "all": "Tous les snippets",
@@ -1873,7 +1874,7 @@
       "action_build_another": "En créer une autre",
       "action_build_another_desc": "Lancer une nouvelle création d'extension assistée par IA",
       "action_publish_store": "Publier sur la boutique Meridian",
-      "action_publish_store_desc": "Publier cette extension sur la boutique Meridian via asyar publish",
+      "action_publish_store_desc": "Publier cette extension sur la boutique Meridian via meridian publish",
       "action_retry_build": "Affiner et réessayer",
       "action_retry_build_desc": "Relancer la création avec le même prompt",
       "action_start_over": "Recommencer",

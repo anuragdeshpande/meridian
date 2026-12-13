@@ -1068,7 +1068,7 @@ pub fn validate_compatibility(manifest: &ExtensionManifest) -> CompatibilityStat
 
     let app_version_str = env!("CARGO_PKG_VERSION");
 
-    // Check asyarSdk requirement
+    // Check meridianSdk requirement
     if let Some(ref sdk_req_str) = manifest.meridian_sdk {
         match VersionReq::parse(sdk_req_str) {
             Ok(req) => {
@@ -1091,7 +1091,7 @@ pub fn validate_compatibility(manifest: &ExtensionManifest) -> CompatibilityStat
                 }
             }
             Err(_) => {
-                warn!("Extension has invalid asyarSdk semver requirement; treating as Unknown");
+                warn!("Extension has invalid meridianSdk semver requirement; treating as Unknown");
                 // Invalid semver range — treat as unknown rather than blocking
                 return CompatibilityStatus::Unknown;
             }
@@ -1118,7 +1118,7 @@ pub fn validate_compatibility(manifest: &ExtensionManifest) -> CompatibilityStat
         }
     }
 
-    // If asyarSdk was declared and passed, it's Compatible
+    // If meridianSdk was declared and passed, it's Compatible
     // If neither field was set, it's Unknown
     if manifest.meridian_sdk.is_some() {
         CompatibilityStatus::Compatible
@@ -1581,7 +1581,7 @@ mod compatibility_tests {
     fn supported_sdk_version_matches_sdk_package_json() {
         // Regression guard: SUPPORTED_SDK_VERSION must equal the version in
         // meridian-sdk/package.json. A drift between the two silently rejects
-        // every third-party extension whose asyarSdk range targets the real
+        // every third-party extension whose meridianSdk range targets the real
         // SDK — the exact bug this build-time injection prevents.
         let pkg_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
@@ -1611,7 +1611,7 @@ mod compatibility_tests {
     fn test_app_version_satisfied() {
         // Use "0.0.1" which should always be <= current app version
         let manifest = test_manifest(None, Some("0.0.1"));
-        // No asyarSdk field, so result is Unknown (minAppVersion passed but doesn't upgrade to Compatible)
+        // No meridianSdk field, so result is Unknown (minAppVersion passed but doesn't upgrade to Compatible)
         assert_eq!(
             validate_compatibility(&manifest),
             CompatibilityStatus::Unknown
@@ -1840,7 +1840,7 @@ mod discovery_tests {
         // Regression test for the `continue` loop bug: an extension with
         // invalid command-level preferences must not load, even though only
         // the command's prefs are invalid.
-        let tmp = unique_temp_dir("asyar-test-invalid-cmd-prefs");
+        let tmp = unique_temp_dir("meridian-test-invalid-cmd-prefs");
         let ext_dir = tmp.join("bad-ext");
         std::fs::create_dir_all(&ext_dir).unwrap();
         let manifest = r#"{
@@ -1873,7 +1873,7 @@ mod discovery_tests {
 
     #[test]
     fn invalid_extension_preferences_skip_entire_extension() {
-        let tmp = unique_temp_dir("asyar-test-invalid-ext-prefs");
+        let tmp = unique_temp_dir("meridian-test-invalid-ext-prefs");
         let ext_dir = tmp.join("bad-ext");
         std::fs::create_dir_all(&ext_dir).unwrap();
         let manifest = r#"{
@@ -1902,7 +1902,7 @@ mod discovery_tests {
 
     #[test]
     fn valid_preferences_allow_extension_to_load() {
-        let tmp = unique_temp_dir("asyar-test-valid-prefs");
+        let tmp = unique_temp_dir("meridian-test-valid-prefs");
         let ext_dir = tmp.join("good-ext");
         std::fs::create_dir_all(&ext_dir).unwrap();
         let manifest = r#"{
@@ -3536,7 +3536,7 @@ mod manifest_schema_tests {
 
     #[test]
     fn scan_extensions_dir_sets_disableable_flag_appropriately() {
-        let tmp = unique_temp_dir("asyar-test-lifecycle-discovery");
+        let tmp = unique_temp_dir("meridian-test-lifecycle-discovery");
 
         // 1. Built-in with lifecycle.disableable: true -> disableable: true
         let ext1_dir = tmp.join("opted-in-builtin");

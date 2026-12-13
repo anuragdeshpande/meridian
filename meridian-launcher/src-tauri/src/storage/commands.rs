@@ -138,7 +138,7 @@ pub fn clipboard_record_capture(
         .path()
         .app_data_dir()
         .map(|p| p.join("icon_cache"))
-        .unwrap_or_else(|_| std::path::PathBuf::from("/tmp/asyar_icon_cache"));
+        .unwrap_or_else(|_| std::path::PathBuf::from("/tmp/meridian_icon_cache"));
     let conn = store.conn()?;
     let res = super::clipboard::record_capture_with_fts(
         &conn,
@@ -293,7 +293,7 @@ pub fn snippet_clear_all(store: State<'_, DataStore>) -> Result<(), AppError> {
 
 // ── Notes ────────────────────────────────────────────────────────────────────
 
-/// Tell every window a note changed. Each Asyar window is its own webview with
+/// Tell every window a note changed. Each Meridian window is its own webview with
 /// its own JS module instances, so in-process store subscribers never cross the
 /// window boundary — the launcher view and each sticky window rely on this.
 fn note_change_payload(id: &str, change_type: &str) -> serde_json::Value {

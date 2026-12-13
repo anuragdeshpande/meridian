@@ -50,7 +50,6 @@
     };
     version: string | null;
     meridianSdk?: string;
-    asyarSdk?: string;
     manifest?: {
       platforms?: string[];
       permissions?: string[];
@@ -91,7 +90,7 @@
       : undefined,
   );
   let isTheme = $derived(extensionDetail?.category?.toLowerCase() === 'theme');
-  let requiredSdkVersion = $derived(extensionDetail?.meridianSdk ?? extensionDetail?.asyarSdk);
+  let requiredSdkVersion = $derived(extensionDetail?.meridianSdk ?? extensionDetail?.meridianSdk);
   let isSdkCompatibleWithHost = $derived(
     !requiredSdkVersion || isSdkCompatible(requiredSdkVersion, envService.supportedSdkVersion),
   );
@@ -247,7 +246,7 @@
         context: {
           message: t('features.store.ui.sdk_too_old', {
             name: extensionDetail.name,
-            sdk: extensionDetail.meridianSdk ?? extensionDetail.asyarSdk ?? '',
+            sdk: extensionDetail.meridianSdk ?? extensionDetail.meridianSdk ?? '',
           }),
         },
       });
@@ -382,7 +381,7 @@
             : !installed
               ? {
                   label: !compatible
-                    ? `Incompatible (Requires SDK ${detail.meridianSdk ?? detail.asyarSdk})`
+                    ? `Incompatible (Requires SDK ${detail.meridianSdk ?? detail.meridianSdk})`
                     : theme
                       ? t('features.store.act.install')
                       : t('features.store.act.install'),
@@ -542,12 +541,12 @@
                 </div>
               {/if}
 
-              {#if !isInstalled && (extensionDetail?.meridianSdk || extensionDetail?.asyarSdk) && !isSdkCompatibleWithHost}
+              {#if !isInstalled && (extensionDetail?.meridianSdk || extensionDetail?.meridianSdk) && !isSdkCompatibleWithHost}
                 <WarningBanner>
                   {#snippet children()}
                     <p class="text-caption">
                       This extension requires a newer version of Meridian (SDK {extensionDetail?.meridianSdk ??
-                        extensionDetail?.asyarSdk})
+                        extensionDetail?.meridianSdk})
                     </p>
                   {/snippet}
                 </WarningBanner>

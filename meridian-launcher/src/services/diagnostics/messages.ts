@@ -6,7 +6,7 @@ export const DIAGNOSTIC_MESSAGES = defineDiagnosticMessages({
   policy_denied: ({ policyError }) =>
     policyError ? `Action denied: ${policyError}` : 'Action denied by policy',
   network_failure: () => 'Network error',
-  lock_poisoned: () => 'Internal lock corrupted; please restart Asyar',
+  lock_poisoned: () => 'Internal lock corrupted; please restart Meridian',
   database_failure: () => 'Database error',
   not_found: ({ target }) => `Could not find ${target ?? 'item'}`,
   extension_failure: ({ extension }) => `Extension error: ${extension ?? 'unknown'}`,
@@ -63,7 +63,7 @@ export const DIAGNOSTIC_MESSAGES = defineDiagnosticMessages({
   iframe_unhandled_rejection: ({ extensionId }) =>
     `${extensionId ?? 'Extension'} promise was rejected`,
   rpc_timeout: ({ method }) => `${method ?? 'Operation'} timed out`,
-  panic: () => 'Asyar encountered a fatal error',
+  panic: () => 'Meridian encountered a fatal error',
   manual: ({ message }) => message ?? 'Error',
   action_failed: ({ message }) => message ?? 'Action failed',
   mcp_permission_required: ({ tool }) => `Permission required to use ${tool ?? 'this MCP tool'}`,

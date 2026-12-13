@@ -115,9 +115,9 @@ describe('invokeExtensionWebReader', () => {
 
     const res = await promise;
     expect(res.content.length).toBe(
-      WEB_READER_MAX_CHARS + '\n\n[Content truncated by Asyar Web Reader limit]'.length,
+      WEB_READER_MAX_CHARS + '\n\n[Content truncated by Meridian Web Reader limit]'.length,
     );
-    expect(res.content.endsWith('\n\n[Content truncated by Asyar Web Reader limit]')).toBe(true);
+    expect(res.content.endsWith('\n\n[Content truncated by Meridian Web Reader limit]')).toBe(true);
     expect(res.content.startsWith('a'.repeat(100))).toBe(true);
   });
 

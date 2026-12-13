@@ -30,7 +30,11 @@ interface CatalogEntry {
  * tabs render, so search never drifts from what the user sees.
  */
 export const SETTINGS_ROW_CATALOG: CatalogEntry[] = [
-  { labelKey: 'settings.general.hotkey', tab: 'general', keywords: ['asyar hotkey', 'shortcut'] },
+  {
+    labelKey: 'settings.general.hotkey',
+    tab: 'general',
+    keywords: ['meridian hotkey', 'shortcut'],
+  },
   {
     labelKey: 'settings.general.autostart',
     tab: 'general',

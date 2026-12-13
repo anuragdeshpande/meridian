@@ -32,7 +32,7 @@ pub struct RaycastDeeplinkStatus {
     pub raycast_installed: bool,
     pub raycast_handler: Option<String>,
     pub com_raycast_handler: Option<String>,
-    pub asyar_bundle_id: String,
+    pub meridian_bundle_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,11 +85,11 @@ pub fn is_raycast_deeplink_enabled(app: &AppHandle) -> bool {
 #[cfg(target_os = "macos")]
 fn choose_restore_handler(
     scheme: &str,
-    asyar_bundle_id: &str,
+    meridian_bundle_id: &str,
     previous_handlers: &HashMap<String, String>,
 ) -> Option<String> {
     if let Some(prev) = previous_handlers.get(scheme) {
-        if !prev.eq_ignore_ascii_case(asyar_bundle_id)
+        if !prev.eq_ignore_ascii_case(meridian_bundle_id)
             && crate::platform::macos::is_bundle_installed(prev)
         {
             return Some(prev.clone());
@@ -102,27 +102,27 @@ fn choose_restore_handler(
 }
 
 #[cfg(target_os = "macos")]
-fn apply_os_scheme_registration(asyar_bundle_id: &str, cfg: &mut DeeplinkConfig) {
+fn apply_os_scheme_registration(meridian_bundle_id: &str, cfg: &mut DeeplinkConfig) {
     for scheme in RAYCAST_SCHEMES {
         let current = crate::platform::macos::get_default_url_scheme_handler(scheme);
         if cfg.enabled {
             if let Some(ref handler) = current {
-                if !handler.eq_ignore_ascii_case(asyar_bundle_id) {
+                if !handler.eq_ignore_ascii_case(meridian_bundle_id) {
                     cfg.previous_handlers
                         .insert(scheme.to_string(), handler.clone());
                 }
             }
             if let Err(status) =
-                crate::platform::macos::set_default_url_scheme_handler(scheme, asyar_bundle_id)
+                crate::platform::macos::set_default_url_scheme_handler(scheme, meridian_bundle_id)
             {
                 log::warn!(
-                    "[RaycastDeeplink] Failed to claim {scheme}:// for {asyar_bundle_id} (OSStatus={status})"
+                    "[RaycastDeeplink] Failed to claim {scheme}:// for {meridian_bundle_id} (OSStatus={status})"
                 );
             }
         } else if let Some(ref handler) = current {
-            if handler.eq_ignore_ascii_case(asyar_bundle_id) {
+            if handler.eq_ignore_ascii_case(meridian_bundle_id) {
                 if let Some(target) =
-                    choose_restore_handler(scheme, asyar_bundle_id, &cfg.previous_handlers)
+                    choose_restore_handler(scheme, meridian_bundle_id, &cfg.previous_handlers)
                 {
                     if let Err(status) =
                         crate::platform::macos::set_default_url_scheme_handler(scheme, &target)
@@ -138,9 +138,9 @@ fn apply_os_scheme_registration(asyar_bundle_id: &str, cfg: &mut DeeplinkConfig)
 }
 
 #[cfg(not(target_os = "macos"))]
-fn apply_os_scheme_registration(_asyar_bundle_id: &str, _cfg: &mut DeeplinkConfig) {}
+fn apply_os_scheme_registration(_meridian_bundle_id: &str, _cfg: &mut DeeplinkConfig) {}
 
-fn build_status(asyar_bundle_id: &str, enabled: bool) -> RaycastDeeplinkStatus {
+fn build_status(meridian_bundle_id: &str, enabled: bool) -> RaycastDeeplinkStatus {
     #[cfg(target_os = "macos")]
     {
         RaycastDeeplinkStatus {
@@ -150,7 +150,7 @@ fn build_status(asyar_bundle_id: &str, enabled: bool) -> RaycastDeeplinkStatus {
             com_raycast_handler: crate::platform::macos::get_default_url_scheme_handler(
                 "com.raycast",
             ),
-            asyar_bundle_id: asyar_bundle_id.to_string(),
+            meridian_bundle_id: meridian_bundle_id.to_string(),
         }
     }
     #[cfg(not(target_os = "macos"))]
@@ -160,7 +160,7 @@ fn build_status(asyar_bundle_id: &str, enabled: bool) -> RaycastDeeplinkStatus {
             raycast_installed: false,
             raycast_handler: None,
             com_raycast_handler: None,
-            asyar_bundle_id: asyar_bundle_id.to_string(),
+            meridian_bundle_id: meridian_bundle_id.to_string(),
         }
     }
 }
@@ -391,7 +391,7 @@ pub fn resolve_raycast_extension_payload_in_dir(
     None
 }
 
-/// Resolves a parsed Raycast extension deep link against the user's installed Asyar extensions.
+/// Resolves a parsed Raycast extension deep link against the user's installed Meridian extensions.
 pub fn resolve_raycast_extension_payload(
     app: &AppHandle,
     link: &RaycastExtensionLink,

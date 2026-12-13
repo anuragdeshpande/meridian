@@ -59,7 +59,7 @@ pub fn icon_cache_dir<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> PathBuf {
             }
             #[cfg(not(target_os = "windows"))]
             {
-                PathBuf::from("/tmp/asyar_icon_cache")
+                PathBuf::from("/tmp/meridian_icon_cache")
             }
         })
 }
@@ -251,11 +251,11 @@ fn is_same_origin(expected: &url::Origin, final_url: &str) -> bool {
     parsed.origin().is_tuple() && parsed.origin() == *expected
 }
 
-/// Remote icons are only allowed for a real extension owner. `None`/`asyar`
+/// Remote icons are only allowed for a real extension owner. `None`/`meridian`
 /// are the host's privileged identities, and letting them through would bypass
 /// the permission check entirely.
 pub(crate) fn validate_owner(extension_id: &str) -> Result<(), AppError> {
-    if extension_id.is_empty() || extension_id == "asyar" {
+    if extension_id.is_empty() || extension_id == "meridian" {
         return Err(AppError::Permission(
             "Remote icons require an extension caller".into(),
         ));
@@ -449,7 +449,7 @@ mod tests {
 
     #[test]
     fn owners_must_be_real_extensions() {
-        for owner in ["", "asyar"] {
+        for owner in ["", "meridian"] {
             assert!(validate_owner(owner).is_err(), "{owner}");
         }
         assert!(validate_owner("org.x").is_ok());
@@ -469,7 +469,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn cache_hit_returns_the_asyar_icon_url_without_network() {
+    async fn cache_hit_returns_the_meridian_icon_url_without_network() {
         let dir = tempfile::tempdir().unwrap();
         let url = "https://example.com/x.png";
         let key = cache_key("org.x", url);
@@ -491,7 +491,7 @@ mod tests {
     async fn invalid_owner_or_url_is_rejected_before_the_cache() {
         let dir = tempfile::tempdir().unwrap();
         let url = "https://example.com/x.png";
-        let key = cache_key("asyar", url);
+        let key = cache_key("meridian", url);
         write_cache_file(
             dir.path(),
             &format!("{CACHE_PREFIX}{key}.png"),
@@ -499,9 +499,11 @@ mod tests {
         )
         .unwrap();
 
-        assert!(fetch_remote_icon("asyar", url, dir.path(), None, &pool())
-            .await
-            .is_err());
+        assert!(
+            fetch_remote_icon("meridian", url, dir.path(), None, &pool())
+                .await
+                .is_err()
+        );
         assert!(fetch_remote_icon(
             "org.x",
             "http://example.com/x.png",

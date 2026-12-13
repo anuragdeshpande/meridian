@@ -123,7 +123,7 @@ mod tests {
 
     #[test]
     fn scans_valid_skips_invalid_sorts_by_name() {
-        let tmp = std::env::temp_dir().join(format!("asyar-created-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("meridian-created-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         write_manifest(&tmp.join("bravo"), VALID_B);
         write_manifest(&tmp.join("alpha"), VALID_A);
@@ -147,7 +147,7 @@ mod tests {
 
     #[test]
     fn missing_base_dir_yields_empty() {
-        let missing = std::env::temp_dir().join("asyar-created-does-not-exist-xyz");
+        let missing = std::env::temp_dir().join("meridian-created-does-not-exist-xyz");
         let _ = std::fs::remove_dir_all(&missing);
         assert!(scan_created_extensions(&missing).is_empty());
     }

@@ -16,6 +16,9 @@ import { invoke } from '@tauri-apps/api/core';
 import PermissionsStep from './PermissionsStep.svelte';
 import InteractivePreviewStep from './InteractivePreviewStep.svelte';
 import PersonalizeStep from './PersonalizeStep.svelte';
+import AiSetupStep from './AiSetupStep.svelte';
+import { onboardingNav } from '../onboardingNav.svelte';
+import { onboardingService } from '../../../services/onboarding/onboardingService.svelte';
 import { settingsService } from '../../../services/settings/settingsService.svelte';
 
 describe('PermissionsStep', () => {
@@ -145,5 +148,47 @@ describe('PersonalizeStep', () => {
     const toggles = screen.getAllByRole('checkbox');
     await fireEvent.click(toggles[0]);
     expect(updateSpy).toHaveBeenCalledWith('search', { enableScopedSearch: false });
+  });
+});
+
+describe('AiSetupStep', () => {
+  it('sets only a single Skip for now button via primaryLabel and disables secondary skip', () => {
+    vi.mocked(invoke).mockResolvedValue({
+      installed: false,
+      path: null,
+      version: null,
+      error: null,
+      account: null,
+    });
+    render(AiSetupStep);
+    expect(onboardingNav.current.showSkip).toBe(false);
+    expect(onboardingNav.current.primaryLabel).toBe('Skip for now');
+  });
+});
+
+describe('PermissionsStep resume banner', () => {
+  it('shows resumed-after-restart banner when resumedFromRelaunch is true', async () => {
+    vi.mocked(invoke).mockResolvedValue({
+      isMacos: true,
+      accessibility: 'notGranted',
+      filesAndFolders: 'notDetermined',
+      calendar: 'notDetermined',
+      reminders: 'notDetermined',
+      screenRecording: 'notGranted',
+    });
+    onboardingService.state = {
+      current: 'permissions',
+      total: 7,
+      position: 4,
+      isMacos: true,
+      resumedFromRelaunch: true,
+    };
+
+    render(PermissionsStep);
+
+    await waitFor(() => {
+      expect(screen.getByText('Resumed where you left off after restart')).toBeTruthy();
+    });
+    onboardingService.reset();
   });
 });

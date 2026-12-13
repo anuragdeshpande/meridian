@@ -253,7 +253,7 @@ describe('StoreExtension lifecycle and commands', () => {
       description: '',
       category: 'productivity',
       status: 'published',
-      author: { id: 1, name: 'Asyar' },
+      author: { id: 1, name: 'Meridian' },
       manifest: { permissions: ['fs:read'] },
     });
 

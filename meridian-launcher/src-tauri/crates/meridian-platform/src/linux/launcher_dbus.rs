@@ -27,7 +27,7 @@ impl LauncherDbusIdentity {
             // COMPAT(remove in 0.2.0): legacy bundle identifier before macOS .app folder fix
             "com.archipelago.meridian.app" => Ok(Self {
                 bus_name: "com.archipelago.meridian.app.Launcher",
-                object_path: "/org/asyar/app/Launcher",
+                object_path: "/com/archipelago/meridian/app/Launcher",
             }),
             "com.archipelago.meridian.dev" => Ok(Self {
                 bus_name: "com.archipelago.meridian.dev.Launcher",
@@ -141,7 +141,10 @@ mod tests {
             legacy_identity.bus_name,
             "com.archipelago.meridian.app.Launcher"
         );
-        assert_eq!(legacy_identity.object_path, "/org/asyar/app/Launcher");
+        assert_eq!(
+            legacy_identity.object_path,
+            "/com/archipelago/meridian/app/Launcher"
+        );
     }
 
     #[test]
@@ -157,11 +160,11 @@ mod tests {
 
     #[test]
     fn unknown_identifier_is_rejected() {
-        let error = LauncherDbusIdentity::resolve("org.example.asyar").unwrap_err();
+        let error = LauncherDbusIdentity::resolve("org.example.meridian").unwrap_err();
 
         assert_eq!(
             error.to_string(),
-            "unsupported application identifier for launcher D-Bus service: org.example.asyar"
+            "unsupported application identifier for launcher D-Bus service: org.example.meridian"
         );
     }
 }

@@ -51,7 +51,7 @@ const colors = {
  * Service for logging application events with enhanced formatting
  */
 export class LogService implements IHostLogService {
-  private appName = 'Asyar';
+  private appName = 'Meridian';
   private useColors = true; // Can be toggled for environments without color support
   private useFrames = false; // Can be toggled for environments without box drawing support
   private verbose = false;

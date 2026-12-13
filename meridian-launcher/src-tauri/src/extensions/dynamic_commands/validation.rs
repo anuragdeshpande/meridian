@@ -275,7 +275,7 @@ mod tests {
     fn still_accepts_a_meaningful_default() {
         validate_arguments(&[with_default(
             arg("q", CommandArgumentType::Text),
-            json!("asyar"),
+            json!("meridian"),
         )])
         .expect("non-empty text default should validate");
         validate_arguments(&[with_default(

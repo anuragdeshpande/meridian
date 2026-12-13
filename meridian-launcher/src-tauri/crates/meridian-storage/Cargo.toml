@@ -1,7 +1,7 @@
 [package]
 name = "meridian-storage"
 version = "0.1.0"
-description = "Pooled SQLite engine, schema migrations, and repositories for Asyar."
+description = "Pooled SQLite engine, schema migrations, and repositories for Meridian."
 authors = ["Khoshbin Ali <xoshbin@gmail.com>"]
 license = "GPL-3.0-only"
 edition = "2021"

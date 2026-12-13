@@ -42,7 +42,7 @@ fn portal_pick() -> Result<Option<PickedColor>, AppError> {
         .as_str()
         .trim_start_matches(':')
         .replace('.', "_");
-    let token = format!("asyar_pick_{}", uuid::Uuid::new_v4().simple());
+    let token = format!("meridian_pick_{}", uuid::Uuid::new_v4().simple());
     let predicted_path = format!("/org/freedesktop/portal/desktop/request/{unique}/{token}");
 
     let request_proxy = Proxy::new(

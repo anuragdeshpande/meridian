@@ -1,4 +1,4 @@
-//! Walkthrough — the long-lived task list that teaches Asyar after the
+//! Walkthrough — the long-lived task list that teaches Meridian after the
 //! one-shot onboarding tour is over.
 //!
 //! Tasks are *declared*, never hardcoded: any extension (Tier 1 built-in or

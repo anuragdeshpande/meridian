@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build the SDK then start the Asyar app in development mode.
+ * Build the SDK then start the Meridian app in development mode.
  * Cross-platform (Node.js, no bash dependencies).
  */
 import { execSync, spawn } from 'child_process';

@@ -82,9 +82,9 @@
 </script>
 
 {#if inspectorStore.isOpen}
-  <aside class="dev-inspector" aria-label="Asyar Dev Inspector">
+  <aside class="dev-inspector" aria-label="Meridian Dev Inspector">
     <header class="header">
-      <div class="title">Asyar DevEx</div>
+      <div class="title">Meridian DevEx</div>
       <button
         type="button"
         class="close-btn"

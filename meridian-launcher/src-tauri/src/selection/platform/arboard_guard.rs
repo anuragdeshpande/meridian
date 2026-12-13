@@ -159,7 +159,7 @@ mod tests {
             Ok(cb) => cb,
             Err(_) => return false,
         };
-        if cb.set_text("__asyar_clipboard_probe__").is_err() {
+        if cb.set_text("__meridian_clipboard_probe__").is_err() {
             return false;
         }
         cb.get_text().is_ok()
@@ -231,7 +231,7 @@ mod tests {
 
         // 1. Test Text snapshot restoration on drop
         let test_text = format!(
-            "asyar_test_text_{}",
+            "meridian_test_text_{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -298,7 +298,7 @@ mod tests {
         let original_snapshot = ClipboardGuard::capture_snapshot();
 
         // Set text first
-        let test_text = "asyar_snapshot_capture_verification".to_string();
+        let test_text = "meridian_snapshot_capture_verification".to_string();
         ClipboardGuard::restore_snapshot(&ClipboardSnapshot::Text(test_text.clone()));
 
         // Instantiate ClipboardGuard::new(), which should capture the text

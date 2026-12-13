@@ -3,7 +3,7 @@ import mermaid from 'mermaid';
 let initialized = false;
 
 /**
- * Initialize Mermaid with Asyar's design system tokens.
+ * Initialize Mermaid with Meridian's design system tokens.
  */
 export async function initMermaid() {
   if (initialized) return;
