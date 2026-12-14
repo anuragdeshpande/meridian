@@ -33,7 +33,6 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: 'pnpm'
 
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
@@ -296,6 +295,8 @@ jobs:
   test-rust-macos:
     name: Rust tests (macOS)
     runs-on: [self-hosted, macOS, ARM64]
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/../meridian-cargo-target
     steps:
       - uses: actions/checkout@v6
 
@@ -303,12 +304,6 @@ jobs:
         uses: dtolnay/rust-toolchain@1.97.0
         with:
           components: clippy, rustfmt
-
-      - name: Cache Rust
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: meridian-launcher/src-tauri -> target
-          cache-on-failure: true
 
       # build.rs reads node_modules/meridian-sdk/package.json to inject the
       # SDK version, so the workspace symlink must exist. --ignore-scripts
@@ -322,7 +317,6 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: 'pnpm'
 
       - name: Check Rust formatting
         run: cargo fmt --check
@@ -342,7 +336,10 @@ jobs:
       - name: Verify generated TypeScript bindings are up to date
         run: git diff --exit-code -- meridian-launcher/src/bindings.ts meridian-sdk/src/generated/calculator.ts meridian-sdk/src/generated/files.ts
 
+      # LaunchAgent background sessions cannot access the interactive GUI login
+      # keychain for unsigned test binaries (errSecInteractionNotAllowed).
       - name: Test OS keychain integration
+        if: runner.environment != 'self-hosted'
         working-directory: meridian-launcher/src-tauri
         env:
           MERIDIAN_KEYCHAIN_SERVICE: com.archipelago.meridian.keystore-test
