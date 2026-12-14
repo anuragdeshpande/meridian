@@ -198,7 +198,9 @@
       "archipelago_icons_description": "Usar automaticamente os pacotes Nucleo Pro / Free locais do Archipelago quando disponíveis.",
       "archipelago_icons_pro": "Conectado — Nucleo Pro ({count} ícones)",
       "archipelago_icons_free": "Conectado — Nucleo Free ({count} ícones)",
-      "archipelago_icons_offline": "Archipelago não detectado — usando ícones integrados"
+      "archipelago_icons_offline": "Archipelago não detectado — usando ícones integrados",
+      "root_widgets": "Widgets da busca principal",
+      "root_widgets_description": "Fixe widgets ao vivo no topo da busca quando o campo estiver vazio. Digite \"Manage Widgets\" para personalizar."
     },
     "advanced": {
       "section_extension_surface": "Superfície de extensões",
@@ -1522,6 +1524,10 @@
         "press_post": "para cancelar",
         "name": "Nome"
       }
+    },
+    "widgets": {
+      "reset_defaults": "Restaurar padrões",
+      "add_widget": "Adicionar widget"
     },
     "scripts": {
       "title": "Scripts",

@@ -4,6 +4,8 @@
   import ExtensionViewContainer from '../components/extension/ExtensionViewContainer.svelte';
   import WorkerIframes from '../components/extension/WorkerIframes.svelte';
   import SearchResultsArea from '../components/layout/SearchResultsArea.svelte';
+  import RootWidgetStrip from '../components/widgets/RootWidgetStrip.svelte';
+  import { widgetService } from '../built-in-features/widgets/widgetService.svelte';
   import ShortcutCaptureOverlay from '../components/layout/ShortcutCaptureOverlay.svelte';
   import { AliasCapture } from '../built-in-features/aliases';
   import SearchHeader from '../components/layout/SearchHeader.svelte';
@@ -205,6 +207,7 @@
     appListen('main_panel_did_resign_key', () => {
       // The macOS panel delegate fires this even when focus_locked keeps the
       // launcher visible behind a modal — that is not a hide.
+      widgetService.setVisible(false);
       if (isActionPanelOpen) {
         isActionPanelOpen = false;
         keyboard.restoreSearchFocus();
@@ -229,6 +232,7 @@
     // restore and select search focus if no modal is open, and refresh running state.
     appListen('main_panel_did_become_key', () => {
       controller.refreshOnReveal();
+      widgetService.onPanelReveal();
       if (!isAnyModalOpen(document) && !isActionPanelOpen) {
         keyboard.restoreSearchFocus({ select: true });
       }
@@ -584,6 +588,9 @@
     {:else if controller.activeViewVal}
       <ExtensionViewContainer activeView={controller.activeViewVal} {extensionManager} />
     {:else if !isCompactIdle}
+      {#if controller.localSearchValue.trim() === '' && widgetService.enabled && widgetService.slots.length > 0}
+        <RootWidgetStrip />
+      {/if}
       <SearchResultsArea
         items={controller.searchResultItemsMapped}
         selectedIndex={controller.selectedIndexVal}

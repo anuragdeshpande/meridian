@@ -1,4 +1,4 @@
-export type CommandMode = 'view' | 'no-view' | 'menu-bar';
+export type CommandMode = 'view' | 'no-view' | 'menu-bar' | 'widget';
 
 export interface SerializedCallbackRef {
   __cb: string;
@@ -53,5 +53,6 @@ export type WorkerToHostMessage =
       navigationTitle?: string;
     }
   | { type: 'menuBarUpdate'; sessionId: string; tree: VNode[] }
+  | { type: 'widgetUpdate'; sessionId: string; tree: VNode[]; isLoading: boolean }
   | { type: 'commandDone'; sessionId: string; error?: string }
   | { type: 'rpcCall'; id: string; sessionId: string; method: string; params: unknown };

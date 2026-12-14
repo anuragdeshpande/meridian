@@ -189,6 +189,27 @@ describe('mergeWithDefaults', () => {
     expect(result.general.popToRootDelay).toBe('5m');
   });
 
+  it('fills default root widgets when missing and preserves custom slots', () => {
+    const withDefault = merge({});
+    expect(withDefault.widgets?.enabled).toBe(true);
+    expect(withDefault.widgets?.items.map((w: { widgetId: string }) => w.widgetId)).toEqual([
+      'builtin.clock',
+      'builtin.media',
+      'builtin.timers',
+    ]);
+
+    const withCustom = merge({
+      widgets: {
+        enabled: false,
+        items: [{ id: 's1', widgetId: 'builtin.system', size: 'large' }],
+      },
+    });
+    expect(withCustom.widgets).toEqual({
+      enabled: false,
+      items: [{ id: 's1', widgetId: 'builtin.system', size: 'large' }],
+    });
+  });
+
   it('mergeWithDefaults fills onboarding with defaults when missing from stored settings', () => {
     const stored = {
       general: {},

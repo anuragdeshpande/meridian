@@ -47,3 +47,4 @@ export * from './systemActionCommands';
 export * from './ocrCommands';
 export * from './calculatorCommands';
 export * from './archipelagoIconCommands';
+export * from './widgetCommands';

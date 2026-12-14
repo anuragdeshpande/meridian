@@ -324,6 +324,9 @@ impl RaycastRuntimeState {
                     self.apply_menubar_update(app, &ext_id, &cmd_name, &sid, msg.get("tree"));
                 }
             }
+            "widgetUpdate" => {
+                crate::event_bridge::bridge_emit(app, "meridian:raycast:widget-update", msg);
+            }
             "rpcCall" => {
                 let id = msg
                     .get("id")
@@ -503,7 +506,16 @@ impl RaycastRuntimeState {
             )));
         }
 
-        let entry_path = ext_path.join(format!("{}.js", req.command_name));
+        let direct_entry = ext_path.join(format!("{}.js", req.command_name));
+        let entry_path = if direct_entry.is_file() {
+            direct_entry
+        } else if mode == "widget" {
+            ext_path
+                .join("widgets")
+                .join(format!("{}.js", req.command_name))
+        } else {
+            direct_entry
+        };
         if !entry_path.is_file() {
             return Err(AppError::NotFound(format!(
                 "Raycast command bundle not found: {:?}",
@@ -522,7 +534,13 @@ impl RaycastRuntimeState {
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
                 .map(ToString::to_string)
-                .unwrap_or_else(|| format!("rc_{}", uuid::Uuid::new_v4()))
+                .unwrap_or_else(|| {
+                    if mode == "widget" {
+                        format!("rc_wdg_{}_{}", req.extension_id, req.command_name)
+                    } else {
+                        format!("rc_{}", uuid::Uuid::new_v4())
+                    }
+                })
         };
 
         let (done_tx, done_rx) = if mode == "no-view" {

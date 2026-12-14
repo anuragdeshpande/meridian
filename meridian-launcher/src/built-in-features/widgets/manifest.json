@@ -1,0 +1,22 @@
+{
+  "id": "widgets",
+  "name": "Widgets",
+  "icon": "icon:store",
+  "version": "1.0.0",
+  "lifecycle": {
+    "disableable": true
+  },
+  "description": "Pin live glanceable widgets at the top of Root Search",
+  "author": "Core",
+  "searchable": false,
+  "type": "extension",
+  "commands": [
+    {
+      "id": "manage",
+      "name": "Manage Widgets",
+      "description": "Add, reorder, resize, and customize Root Search widgets",
+      "mode": "view",
+      "component": "WidgetManagerView"
+    }
+  ]
+}

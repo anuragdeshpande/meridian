@@ -63,6 +63,7 @@ pub mod templating;
 pub mod timers;
 pub mod usage;
 pub mod walkthrough;
+pub mod widgets;
 pub mod window_management;
 
 #[cfg(test)]
@@ -110,6 +111,7 @@ pub use system_actions::*;
 pub use system_events::*;
 pub use templating::*;
 pub use timers::*;
+pub use widgets::*;
 pub use window_management::*;
 
 #[cfg(test)]

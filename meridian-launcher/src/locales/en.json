@@ -198,7 +198,9 @@
       "archipelago_icons_description": "Automatically render icons from your local Archipelago Nucleo Pro / Free library when available.",
       "archipelago_icons_pro": "Connected — Nucleo Pro ({count} icons)",
       "archipelago_icons_free": "Connected — Nucleo Free ({count} icons)",
-      "archipelago_icons_offline": "Archipelago not detected — using built-in icons"
+      "archipelago_icons_offline": "Archipelago not detected — using built-in icons",
+      "root_widgets": "Root Search Widgets",
+      "root_widgets_description": "Pin live widgets at the top of Root Search when the search bar is empty. Type \"Manage Widgets\" in Meridian to customize."
     },
     "advanced": {
       "section_extension_surface": "Extension surface",
@@ -1522,6 +1524,10 @@
         "press_post": "to cancel",
         "name": "Name"
       }
+    },
+    "widgets": {
+      "reset_defaults": "Reset Defaults",
+      "add_widget": "Add Widget"
     },
     "scripts": {
       "title": "Scripts",

@@ -298,9 +298,14 @@ class RaycastExtensionServiceClass {
     }
   }
 
-  async dispatchEvent(callbackId: string | null, args: unknown[] = []): Promise<void> {
-    if (!callbackId || !this.activeSessionId) return;
-    await raycastDispatchEvent(this.activeSessionId, callbackId, args);
+  async dispatchEvent(
+    callbackId: string | null,
+    args: unknown[] = [],
+    sessionIdOverride?: string,
+  ): Promise<void> {
+    const targetSid = sessionIdOverride ?? this.activeSessionId;
+    if (!callbackId || !targetSid) return;
+    await raycastDispatchEvent(targetSid, callbackId, args);
   }
 
   async popNavigation(): Promise<boolean> {

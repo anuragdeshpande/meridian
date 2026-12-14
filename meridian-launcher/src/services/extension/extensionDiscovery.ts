@@ -31,6 +31,7 @@ export const BUILT_IN_FEATURE_IDS = new Set<string>([
   'url-opener',
   'usage-stats',
   'walkthrough',
+  'widgets',
   'window-management',
 ]);
 

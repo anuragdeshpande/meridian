@@ -24,8 +24,11 @@ export async function executeRaycastAction(
   extensionId: string,
   action: FlattenedAction,
   formValues?: Record<string, unknown>,
+  sessionIdOverride?: string,
 ): Promise<void> {
   const { type, props } = action;
+  const dispatchCb = (cb: string | null, args: unknown[] = []) =>
+    raycastExtensionService.dispatchEvent(cb, args, sessionIdOverride);
 
   switch (type) {
     case 'Action.OpenInBrowser': {
@@ -34,7 +37,7 @@ export async function executeRaycastAction(
         await openerService.open(extensionId, url);
       }
       const cb = getCallbackId(props, 'onAction');
-      if (cb) await raycastExtensionService.dispatchEvent(cb, []);
+      if (cb) await dispatchCb(cb, []);
       return;
     }
 
@@ -54,7 +57,7 @@ export async function executeRaycastAction(
         }
       }
       const cb = getCallbackId(props, 'onCopy');
-      if (cb) await raycastExtensionService.dispatchEvent(cb, [text]);
+      if (cb) await dispatchCb(cb, [text]);
       return;
     }
 
@@ -66,7 +69,7 @@ export async function executeRaycastAction(
         await commands.simulatePaste();
       }
       const cb = getCallbackId(props, 'onPaste');
-      if (cb) await raycastExtensionService.dispatchEvent(cb, [text]);
+      if (cb) await dispatchCb(cb, [text]);
       return;
     }
 
@@ -86,7 +89,7 @@ export async function executeRaycastAction(
         }
       }
       const cb = getCallbackId(props, 'onOpen');
-      if (cb) await raycastExtensionService.dispatchEvent(cb, []);
+      if (cb) await dispatchCb(cb, []);
       return;
     }
 
@@ -96,14 +99,14 @@ export async function executeRaycastAction(
         await openerService.reveal(extensionId, path);
       }
       const cb = getCallbackId(props, 'onShow');
-      if (cb) await raycastExtensionService.dispatchEvent(cb, []);
+      if (cb) await dispatchCb(cb, []);
       return;
     }
 
     case 'Action.SubmitForm': {
       const cb = getCallbackId(props, 'onSubmit');
       if (cb) {
-        await raycastExtensionService.dispatchEvent(cb, [formValues ?? {}]);
+        await dispatchCb(cb, [formValues ?? {}]);
       }
       return;
     }
@@ -111,7 +114,7 @@ export async function executeRaycastAction(
     default: {
       const cb = getCallbackId(props, 'onAction');
       if (cb) {
-        await raycastExtensionService.dispatchEvent(cb, []);
+        await dispatchCb(cb, []);
       }
     }
   }

@@ -116,6 +116,14 @@ const DEFAULT_SETTINGS: AppSettings = {
     enableInlineShellRunner: true,
     inlineShellPrefix: '>',
   },
+  widgets: {
+    enabled: true,
+    items: [
+      { id: 'slot-clock', widgetId: 'builtin.clock', size: 'small' },
+      { id: 'slot-media', widgetId: 'builtin.media', size: 'medium' },
+      { id: 'slot-timers', widgetId: 'builtin.timers', size: 'small' },
+    ],
+  },
 };
 
 /** Returns the canonical settings store path shared by every window. */
@@ -486,6 +494,17 @@ class SettingsService implements ISettingsService {
           ...DEFAULT_SETTINGS.scripts,
           ...(typedStored?.scripts ?? {}),
         },
+        widgets: typedStored?.widgets
+          ? {
+              enabled: typedStored.widgets.enabled ?? true,
+              items: Array.isArray(typedStored.widgets.items)
+                ? typedStored.widgets.items
+                : DEFAULT_SETTINGS.widgets!.items,
+            }
+          : {
+              enabled: DEFAULT_SETTINGS.widgets!.enabled,
+              items: DEFAULT_SETTINGS.widgets!.items.map((item) => ({ ...item })),
+            },
       };
     } catch (error) {
       logService.error(`Error merging settings: ${error}`);

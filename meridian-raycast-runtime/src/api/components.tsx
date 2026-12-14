@@ -267,3 +267,43 @@ export const MenuBarExtra = Object.assign(MenuBarExtraBase, {
   Submenu: MenuBarExtraSubmenu,
   Separator: MenuBarExtraSeparator,
 });
+
+// ── Widget (Root Search) ─────────────────────────────────────────────────────
+
+const WidgetStatus = createHostComponent('Widget.Status', ['actions']);
+const WidgetListBase = createHostComponent('Widget.List', ['actions']);
+const WidgetListItem = createHostComponent('Widget.List.Item', ['actions']);
+const WidgetList = Object.assign(WidgetListBase, {
+  Item: WidgetListItem,
+  Layout: {
+    Rows: 'rows',
+    Columns: 'columns',
+  } as const,
+});
+const WidgetStatsBase = createHostComponent('Widget.Stats', ['actions']);
+const WidgetStatsItem = createHostComponent('Widget.Stats.Item', ['actions']);
+const WidgetStats = Object.assign(WidgetStatsBase, {
+  Item: WidgetStatsItem,
+});
+const WidgetGaugesBase = createHostComponent('Widget.Gauges', ['actions']);
+const WidgetGaugesItem = createHostComponent('Widget.Gauges.Item', ['actions']);
+const WidgetGauges = Object.assign(WidgetGaugesBase, {
+  Item: WidgetGaugesItem,
+});
+const WidgetMedia = createHostComponent('Widget.Media', ['actions']);
+const WidgetTimer = createHostComponent('Widget.Timer', ['actions']);
+const WidgetChartsBase = createHostComponent('Widget.Charts', ['actions']);
+const WidgetChartsItem = createHostComponent('Widget.Charts.Item', ['actions']);
+const WidgetCharts = Object.assign(WidgetChartsBase, {
+  Item: WidgetChartsItem,
+});
+
+export const Widget = {
+  Status: WidgetStatus,
+  List: WidgetList,
+  Stats: WidgetStats,
+  Gauges: WidgetGauges,
+  Media: WidgetMedia,
+  Timer: WidgetTimer,
+  Charts: WidgetCharts,
+};

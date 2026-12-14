@@ -198,7 +198,9 @@
       "archipelago_icons_description": "Utiliser automatiquement vos packs Nucleo Pro / Free d’Archipelago s’ils sont disponibles.",
       "archipelago_icons_pro": "Connecté — Nucleo Pro ({count} icônes)",
       "archipelago_icons_free": "Connecté — Nucleo Free ({count} icônes)",
-      "archipelago_icons_offline": "Archipelago non détecté — icônes intégrées utilisées"
+      "archipelago_icons_offline": "Archipelago non détecté — icônes intégrées utilisées",
+      "root_widgets": "Widgets de recherche racine",
+      "root_widgets_description": "Épinglez des widgets en direct en haut de la recherche lorsque le champ est vide. Tapez « Manage Widgets » pour personnaliser."
     },
     "advanced": {
       "section_extension_surface": "Surface des extensions",
@@ -1522,6 +1524,10 @@
         "press_post": "pour annuler",
         "name": "Nom"
       }
+    },
+    "widgets": {
+      "reset_defaults": "Réinitialiser par défaut",
+      "add_widget": "Ajouter un widget"
     },
     "scripts": {
       "title": "Scripts",

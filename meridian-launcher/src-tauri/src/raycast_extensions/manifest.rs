@@ -82,6 +82,30 @@ pub struct RaycastCommandDecl {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct RaycastWidgetDecl {
+    pub name: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub interval: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RaycastWidgetMeta {
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    pub icon: Option<String>,
+    pub interval_secs: Option<u64>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RaycastPackageJson {
     pub name: String,
     #[serde(default)]
@@ -104,6 +128,8 @@ pub struct RaycastPackageJson {
     pub preferences: Option<Vec<RaycastPreferenceDecl>>,
     #[serde(default)]
     pub commands: Vec<RaycastCommandDecl>,
+    #[serde(default)]
+    pub widgets: Vec<RaycastWidgetDecl>,
 }
 
 /// Companion metadata persisted as `raycast-meta.json` inside an imported
@@ -122,6 +148,20 @@ pub struct RaycastExtensionMeta {
     pub command_intervals: HashMap<String, u64>,
     pub preference_key_map: HashMap<String, String>,
     pub argument_key_map: HashMap<String, String>,
+    #[serde(default)]
+    pub widgets: Vec<RaycastWidgetMeta>,
+}
+
+/// Reads declared Raycast widgets from `raycast-meta.json` inside `ext_dir`.
+pub fn read_raycast_widgets(ext_dir: &Path) -> Vec<RaycastWidgetMeta> {
+    let meta_path = ext_dir.join(RAYCAST_META_FILENAME);
+    let Ok(raw) = std::fs::read_to_string(meta_path) else {
+        return Vec::new();
+    };
+    let Ok(meta) = serde_json::from_str::<RaycastExtensionMeta>(&raw) else {
+        return Vec::new();
+    };
+    meta.widgets
 }
 
 /// Reads sorted command names declared as `mode: "menu-bar"` from `raycast-meta.json`
@@ -557,9 +597,54 @@ pub fn translate_raycast_package(
         });
     }
 
-    if commands.is_empty() {
+    let widgets: Vec<RaycastWidgetMeta> = pkg
+        .widgets
+        .iter()
+        .filter(|w| {
+            let trimmed = w.name.trim();
+            if trimmed.is_empty() {
+                return false;
+            }
+            ext_dir.join(format!("{trimmed}.js")).is_file()
+                || ext_dir
+                    .join("widgets")
+                    .join(format!("{trimmed}.js"))
+                    .is_file()
+        })
+        .map(|w| {
+            let trimmed_name = w.name.trim().to_string();
+            let title = w
+                .title
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(&trimmed_name)
+                .to_string();
+            let icon = resolve_icon_rel(ext_dir, w.icon.as_deref())
+                .and_then(|m| match m {
+                    ManifestIcon::Short(s) => Some(s),
+                    _ => None,
+                })
+                .or_else(|| {
+                    w.icon
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToString::to_string)
+                });
+            RaycastWidgetMeta {
+                name: trimmed_name,
+                title,
+                description: w.description.clone().unwrap_or_default(),
+                icon,
+                interval_secs: w.interval.as_deref().and_then(parse_interval_seconds),
+            }
+        })
+        .collect();
+
+    if commands.is_empty() && widgets.is_empty() {
         return Err(AppError::Validation(format!(
-            "Raycast extension '{}' has no runnable commands with compiled .js entrypoints",
+            "Raycast extension '{}' has no runnable commands or widgets with compiled .js entrypoints",
             pkg.name
         )));
     }
@@ -630,6 +715,7 @@ pub fn translate_raycast_package(
         command_intervals,
         preference_key_map,
         argument_key_map,
+        widgets,
     };
 
     Ok((manifest, meta))
@@ -722,6 +808,48 @@ mod tests {
         )
         .unwrap();
         assert_eq!(read_raycast_menu_bar_commands(tmp.path()), vec!["tray"]);
+    }
+
+    #[test]
+    fn parses_raycast_widgets_into_meta_with_fallback_subdir() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("widgets")).unwrap();
+        std::fs::write(tmp.path().join("main.js"), b"").unwrap();
+        std::fs::write(tmp.path().join("widgets/status-card.js"), b"").unwrap();
+
+        let pkg: RaycastPackageJson = serde_json::from_value(serde_json::json!({
+            "name": "widget-ext",
+            "title": "Widget Ext",
+            "commands": [{ "name": "main", "mode": "view" }],
+            "widgets": [
+                {
+                    "name": "status-card",
+                    "title": "Status Card",
+                    "description": "Live health",
+                    "interval": "15m"
+                },
+                {
+                    "name": "missing-widget",
+                    "title": "Should Ignore"
+                }
+            ]
+        }))
+        .unwrap();
+
+        let (_manifest, meta) = translate_raycast_package(&pkg, tmp.path(), None).unwrap();
+        assert_eq!(meta.widgets.len(), 1);
+        assert_eq!(meta.widgets[0].name, "status-card");
+        assert_eq!(meta.widgets[0].title, "Status Card");
+        assert_eq!(meta.widgets[0].interval_secs, Some(900));
+
+        std::fs::write(
+            tmp.path().join(RAYCAST_META_FILENAME),
+            serde_json::to_string(&meta).unwrap(),
+        )
+        .unwrap();
+        let read_back = read_raycast_widgets(tmp.path());
+        assert_eq!(read_back.len(), 1);
+        assert_eq!(read_back[0].name, "status-card");
     }
 
     #[test]

@@ -308,5 +308,18 @@
         }}
       />
     </SettingsRow>
+    <SettingsRow
+      label={t('settings.appearance.root_widgets')}
+      description={t('settings.appearance.root_widgets_description')}
+    >
+      <Toggle
+        checked={settingsService.currentSettings.widgets?.enabled ?? true}
+        onchange={() =>
+          settingsService.updateSettings('widgets', {
+            enabled: !(settingsService.currentSettings.widgets?.enabled ?? true),
+            items: settingsService.currentSettings.widgets?.items ?? [],
+          })}
+      />
+    </SettingsRow>
   </div>
 </SettingsCard>

@@ -296,6 +296,8 @@ macro_rules! extension_commands {
                 $crate::commands::raycast_extensions::raycast_confirm_reply,
                 $crate::commands::raycast_extensions::raycast_deeplink_status,
                 $crate::commands::raycast_extensions::raycast_set_deeplink_enabled,
+                $crate::commands::raycast_extensions::raycast_list_widgets,
+                $crate::commands::widgets_get_system_snapshot,
                 $crate::commands::show_open_extension_dialog,
                 $crate::commands::check_extension_updates,
                 $crate::commands::update_extension,

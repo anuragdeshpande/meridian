@@ -185,3 +185,7 @@ export { default as InspectorShell } from './dev/InspectorShell.svelte';
 
 // AI
 export { default as GoogleSearchSuggestions } from './ai/GoogleSearchSuggestions.svelte';
+
+// Widgets
+export { default as WidgetCard } from './widgets/WidgetCard.svelte';
+export { default as RootWidgetStrip } from './widgets/RootWidgetStrip.svelte';

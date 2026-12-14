@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { createSessionState, runWithSession } from './context';
 import { mountRaycastRoot } from './reconciler';
 import { NavigationHost } from './navigation';
-import { List, ActionPanel, Action, Detail, Form, MenuBarExtra } from './api/components';
+import { List, ActionPanel, Action, Detail, Form, MenuBarExtra, Widget } from './api/components';
 import { Icon } from './api/enums';
 import { Cache, environment, getPreferenceValues } from './api/runtimeApi';
 import type { LaunchPayload, VNode, WorkerToHostMessage } from './protocol';
@@ -759,5 +759,160 @@ module.exports = async function Command() {
     child.stdin.write(JSON.stringify({ type: 'shutdown' }) + '\n');
     await new Promise<void>((resolve) => child.on('exit', () => resolve()));
     fs.rmSync(tmpExtDir, { recursive: true, force: true });
+  });
+
+  it('renders Widget templates and emits widgetUpdate with isLoading transitions', async () => {
+    const tmpSupport = fs.mkdtempSync(path.join(os.tmpdir(), 'meridian-rc-widget-sup-'));
+    const session = createSessionState(
+      makeLaunch({ supportPath: tmpSupport, commandMode: 'widget' }),
+    );
+    const commits: VNode[][] = [];
+
+    function DemoWidgets() {
+      return React.createElement(
+        Widget.List,
+        {
+          isLoading: false,
+          layout: Widget.List.Layout.Rows,
+          actions: React.createElement(
+            ActionPanel,
+            null,
+            React.createElement(Action, { title: 'Open', onAction: () => {} }),
+          ),
+        },
+        React.createElement(Widget.List.Item, {
+          id: 'item-1',
+          title: 'First item',
+          subtitle: 'Detail',
+          actions: React.createElement(
+            ActionPanel,
+            null,
+            React.createElement(Action.OpenInBrowser, { url: 'https://example.com' }),
+          ),
+        }),
+        React.createElement(Widget.Status, { isLoading: false, title: 'OK', subtitle: 'Healthy' }),
+        React.createElement(
+          Widget.Stats,
+          { isLoading: false },
+          React.createElement(Widget.Stats.Item, { id: 'cpu', label: 'CPU', value: '18%' }),
+        ),
+        React.createElement(
+          Widget.Gauges,
+          { isLoading: false },
+          React.createElement(Widget.Gauges.Item, { label: 'Disk', value: 0.42 }),
+        ),
+        React.createElement(Widget.Media, { isLoading: false, title: 'Track', isPlaying: true }),
+        React.createElement(Widget.Timer, { isLoading: false, title: 'Focus', seconds: 300 }),
+        React.createElement(
+          Widget.Charts,
+          { isLoading: false },
+          React.createElement(Widget.Charts.Item, { value: 12 }),
+        ),
+      );
+    }
+
+    const mounted = mountRaycastRoot(
+      session,
+      React.createElement(NavigationHost, null, React.createElement(DemoWidgets)),
+      (tree) => commits.push(tree),
+      (err) => {
+        throw err;
+      },
+    );
+
+    await new Promise((r) => setTimeout(r, 20));
+    const latest = commits[commits.length - 1];
+    expect(findNode(latest, 'Widget.List')?.props.isLoading).toBe(false);
+    expect(findNode(latest, 'Widget.List.Item')?.props.title).toBe('First item');
+    expect(findNode(latest, 'Widget.Status')?.props.title).toBe('OK');
+    expect(findNode(latest, 'Widget.Stats.Item')?.props.value).toBe('18%');
+    expect(findNode(latest, 'Widget.Gauges.Item')?.props.value).toBe(0.42);
+    expect(findNode(latest, 'Widget.Media')?.props.isPlaying).toBe(true);
+    expect(findNode(latest, 'Widget.Timer')?.props.seconds).toBe(300);
+    expect(findNode(latest, 'Widget.Charts.Item')?.props.value).toBe(12);
+    mounted.unmount();
+
+    // Verify subprocess widgetUpdate protocol message (isLoading true -> false)
+    const tmpWidgetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'meridian-rc-widget-'));
+    const entryWidget = path.join(tmpWidgetDir, 'status-widget.js');
+    fs.writeFileSync(
+      entryWidget,
+      `"use strict";
+const React = require("react");
+const { Widget, ActionPanel, Action } = require("@raycast/api");
+module.exports = function StatusWidget() {
+  const [loading, setLoading] = React.useState(true);
+  React.useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 30);
+    return () => clearTimeout(t);
+  }, []);
+  return React.createElement(Widget.Status, {
+    isLoading: loading,
+    title: loading ? "Loading" : "Ready",
+    subtitle: "Subprocess widget",
+    actions: React.createElement(ActionPanel, null, React.createElement(Action.OpenInBrowser, { url: "https://example.com" }))
+  });
+};
+`,
+      'utf8',
+    );
+
+    const childEnv = { ...process.env };
+    delete childEnv.VITEST;
+    delete childEnv.VITEST_WORKER_ID;
+    const child = spawn(process.execPath, [hostCjs], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: childEnv,
+    });
+    const widgetUpdates: Array<{ isLoading: boolean; tree: VNode[] }> = [];
+    let isReady = false;
+    let stdoutBuf = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBuf += chunk.toString('utf8');
+      let nl = stdoutBuf.indexOf('\n');
+      while (nl !== -1) {
+        const line = stdoutBuf.slice(0, nl).trim();
+        stdoutBuf = stdoutBuf.slice(nl + 1);
+        if (line) {
+          const msg = JSON.parse(line) as WorkerToHostMessage;
+          if (msg.type === 'ready') isReady = true;
+          if (msg.type === 'widgetUpdate' && msg.sessionId === 'wdg_1') {
+            widgetUpdates.push({ isLoading: msg.isLoading, tree: msg.tree });
+          }
+        }
+        nl = stdoutBuf.indexOf('\n');
+      }
+    });
+
+    const waitUntil = async (pred: () => boolean, timeoutMs = 4000) => {
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        if (pred()) return;
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      throw new Error(`Timed out waiting for widget condition; updates=${widgetUpdates.length}`);
+    };
+
+    await waitUntil(() => isReady);
+    child.stdin.write(
+      JSON.stringify({
+        type: 'launch',
+        payload: makeLaunch({
+          sessionId: 'wdg_1',
+          commandName: 'status-widget',
+          commandMode: 'widget',
+          entryPath: entryWidget,
+          supportPath: tmpWidgetDir,
+        }),
+      }) + '\n',
+    );
+    await waitUntil(() => widgetUpdates.some((u) => u.isLoading === false));
+    expect(widgetUpdates.some((u) => u.isLoading === true)).toBe(true);
+    const doneUpdate = widgetUpdates.find((u) => u.isLoading === false)!;
+    expect(findNode(doneUpdate.tree, 'Widget.Status')?.props.title).toBe('Ready');
+
+    child.stdin.write(JSON.stringify({ type: 'shutdown' }) + '\n');
+    await new Promise<void>((resolve) => child.on('exit', () => resolve()));
+    fs.rmSync(tmpWidgetDir, { recursive: true, force: true });
   });
 });

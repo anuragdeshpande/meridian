@@ -37,6 +37,7 @@ const BUILT_IN_FEATURE_IDS: readonly string[] = [
   'snippets',
   'agents',
   'browsers',
+  'widgets',
 ];
 
 export type SidebarGroupId = 'top' | 'app' | 'system';

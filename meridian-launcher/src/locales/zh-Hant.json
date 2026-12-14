@@ -198,7 +198,9 @@
       "archipelago_icons_description": "當本地 Archipelago 已設定 Nucleo Pro / Free 時自動使用其圖示。",
       "archipelago_icons_pro": "已連線 — Nucleo Pro（{count} 個圖示）",
       "archipelago_icons_free": "已連線 — Nucleo Free（{count} 個圖示）",
-      "archipelago_icons_offline": "未偵測到 Archipelago — 使用內建圖示"
+      "archipelago_icons_offline": "未偵測到 Archipelago — 使用內建圖示",
+      "root_widgets": "主搜尋小工具",
+      "root_widgets_description": "當搜尋列為空時，在主搜尋頂部釘選即時小工具。在 Meridian 中輸入「Manage Widgets」進行自訂。"
     },
     "advanced": {
       "section_extension_surface": "擴充套件展示範圍",
@@ -1522,6 +1524,10 @@
         "press_post": "取消",
         "name": "名稱"
       }
+    },
+    "widgets": {
+      "reset_defaults": "重設為預設值",
+      "add_widget": "加入小工具"
     },
     "scripts": {
       "title": "指令碼",

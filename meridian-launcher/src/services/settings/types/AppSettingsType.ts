@@ -80,6 +80,21 @@ export interface AppSettings {
   fileSearch: FileSearchSettings;
   clipboardHistory?: ClipboardHistorySettings;
   scripts: ScriptsSettings;
+  widgets?: RootWidgetsSettings;
+}
+
+export type WidgetSize = 'small' | 'medium' | 'large';
+
+export interface WidgetSlotConfig {
+  id: string;
+  widgetId: string;
+  size: WidgetSize;
+  refreshIntervalSec?: number;
+}
+
+export interface RootWidgetsSettings {
+  enabled: boolean;
+  items: WidgetSlotConfig[];
 }
 
 export interface ScriptsSettings {

@@ -105,6 +105,14 @@ async function handleLaunch(payload: LaunchPayload): Promise<void> {
             sessionId: payload.sessionId,
             tree,
           });
+        } else if (payload.commandMode === 'widget') {
+          const isLoading = tree[0]?.children?.[0]?.props?.isLoading === true;
+          sendToHost({
+            type: 'widgetUpdate',
+            sessionId: payload.sessionId,
+            tree,
+            isLoading,
+          });
         } else {
           sendToHost({
             type: 'render',
