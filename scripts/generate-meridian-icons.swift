@@ -18,41 +18,43 @@ struct MeridianAppIconView: View {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(isDev ? Color(red: 0.11, green: 0.13, blue: 0.17) : Color(red: 0.067, green: 0.075, blue: 0.090))
 
-                // Subtle vertical meridian axis hairline + horizon tick
-                Rectangle()
-                    .fill(Color(red: 0.58, green: 0.64, blue: 0.72).opacity(0.32))
-                    .frame(width: 10, height: 540)
+                // 3 Archipelago elements + bottom-right monochrome magnifying glass (~62% glyph coverage, ~19% optical padding)
+                // Mirrors MeridianMenuBarIconView so dock/Finder/onboarding icon and menubar icon share one identity.
+                ZStack {
+                    // Top-left capsule
+                    Capsule(style: .continuous)
+                        .fill(Color(red: 0.957, green: 0.965, blue: 0.973))
+                        .frame(width: 312, height: 118)
+                        .offset(x: -90, y: -140)
 
-                // Minimal Monochrome Archipelago Mark (~62% glyph coverage, ~19% optical padding)
-                // Derived directly from ArchipelagoMenuBarIconView staggered capsule + satellite dot geometry.
-                VStack(spacing: 56) {
-                    // Row 1: Primary Island Capsule + Satellite Dot
-                    HStack(spacing: 48) {
+                    // Top-right satellite dot
+                    Circle()
+                        .fill(Color(red: 0.957, green: 0.965, blue: 0.973))
+                        .frame(width: 118, height: 118)
+                        .offset(x: 176, y: -140)
+
+                    // Bottom-left satellite dot
+                    Circle()
+                        .fill(Color(red: 0.85, green: 0.88, blue: 0.92))
+                        .frame(width: 118, height: 118)
+                        .offset(x: -187, y: 102)
+
+                    // Bottom-right magnifying glass (circle ring + 45° handle, composited cleanly)
+                    ZStack {
+                        Circle()
+                            .strokeBorder(Color(red: 0.957, green: 0.965, blue: 0.973), lineWidth: 46)
+                            .frame(width: 194, height: 194)
+
                         Capsule(style: .continuous)
                             .fill(Color(red: 0.957, green: 0.965, blue: 0.973))
-                            .frame(width: 284, height: 112)
-                        Circle()
-                            .fill(Color(red: 0.957, green: 0.965, blue: 0.973))
-                            .frame(width: 112, height: 112)
+                            .frame(width: 124, height: 48)
+                            .rotationEffect(.degrees(45))
+                            .offset(x: 92, y: 92)
                     }
-                    // Row 2: Mirrored Satellite Dot + Secondary Island Capsule
-                    HStack(spacing: 48) {
-                        Circle()
-                            .fill(Color(red: 0.80, green: 0.84, blue: 0.89))
-                            .frame(width: 112, height: 112)
-                        Capsule(style: .continuous)
-                            .fill(Color(red: 0.80, green: 0.84, blue: 0.89))
-                            .frame(width: 284, height: 112)
-                    }
+                    .compositingGroup()
+                    .offset(x: 68, y: 74)
                 }
-
-                // Meridian center pivot node on the axis
-                Circle()
-                    .fill(Color(red: 0.067, green: 0.075, blue: 0.090))
-                    .frame(width: 34, height: 34)
-                Circle()
-                    .strokeBorder(Color(red: 0.957, green: 0.965, blue: 0.973), lineWidth: 6)
-                    .frame(width: 34, height: 34)
+                .offset(x: 6, y: 0)
 
                 // Crisp subtle outer monochrome rim
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -61,6 +63,7 @@ struct MeridianAppIconView: View {
                         lineWidth: isDev ? 10 : 3
                     )
             }
+            .compositingGroup()
             .frame(width: bodySize, height: bodySize)
             .shadow(color: Color.black.opacity(0.28), radius: 22, x: 0, y: 12)
         }

@@ -28,14 +28,10 @@ const OFFSCREEN_COORD: f64 = -30_000.0;
 /// normally already mapped at alpha 0 and rendering; callers that swap the
 /// view before revealing (user-item hotkeys) still need the two-rAF wait so
 /// the *new* view has painted before the alpha flip.
-/// Blocks opening the main launcher panel while onboarding is incomplete or active.
+/// Blocks opening the main launcher panel while onboarding is incomplete.
 /// Instead focuses/opens the onboarding window so the user finishes setup first.
 fn guard_onboarding_gate(app: &AppHandle) -> bool {
-    let onboarding_incomplete = !crate::onboarding::persistence::read_onboarding_completed(app);
-    let onboarding_visible = app
-        .get_webview_window(crate::onboarding::window::WINDOW_LABEL)
-        .is_some_and(|w| w.is_visible().unwrap_or(true));
-    if onboarding_incomplete || onboarding_visible {
+    if crate::onboarding::window::is_onboarding_blocking(app) {
         let _ = crate::onboarding::window::open(app);
         return true;
     }
@@ -557,15 +553,29 @@ pub fn show_launcher(app: &AppHandle) -> Result<(), AppError> {
     crate::launcher::pop_to_root::on_launcher_revealed(app);
     let state = app.state::<AppState>();
     state.meridian_visible.store(true, Ordering::Relaxed);
+    state.mark_interaction();
     #[cfg(target_os = "macos")]
     {
-        let panel = app
-            .get_webview_panel(SPOTLIGHT_LABEL)
-            .map_err(|_| AppError::NotFound("launcher panel".to_string()))?;
-        let window = app
-            .get_webview_window(SPOTLIGHT_LABEL)
-            .ok_or_else(|| AppError::NotFound("launcher panel window".to_string()))?;
-        crate::platform::macos::reveal_launcher_panel(&window, &panel);
+        let is_main: Bool = unsafe {
+            let cls = AnyClass::get("NSThread").expect("NSThread class");
+            msg_send![cls, isMainThread]
+        };
+        let app_for_reveal = app.clone();
+        let reveal = move || {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                if let Ok(panel) = app_for_reveal.get_webview_panel(SPOTLIGHT_LABEL) {
+                    if let Some(window) = app_for_reveal.get_webview_window(SPOTLIGHT_LABEL) {
+                        crate::platform::macos::reveal_launcher_panel(&window, &panel);
+                        crate::scripts::inline_scheduler::nudge_reveal();
+                    }
+                }
+            }));
+        };
+        if is_main.as_bool() {
+            reveal();
+        } else {
+            let _ = app.run_on_main_thread(reveal);
+        }
     }
     #[cfg(not(target_os = "macos"))]
     {

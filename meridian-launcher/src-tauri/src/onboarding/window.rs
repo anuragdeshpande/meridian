@@ -120,6 +120,20 @@ pub fn close(app: &AppHandle) -> Result<(), AppError> {
     Ok(())
 }
 
+/// Returns `true` while onboarding is incomplete and should block opening
+/// the main launcher panel.
+///
+/// Note: We intentionally gate on persisted completion rather than the
+/// onboarding window handle's `is_visible()` state because `window.close()`
+/// is asynchronous on macOS; querying the closing handle right after
+/// `complete_onboarding` raced and suppressed revealing the launcher.
+/// Both first-run startup (`open_if_needed`) and Settings re-run
+/// (`reset_onboarding`) ensure `completed == false` while onboarding is
+/// active.
+pub fn is_onboarding_blocking(app: &AppHandle) -> bool {
+    !crate::onboarding::persistence::read_onboarding_completed(app)
+}
+
 /// Show the launcher panel. Mirrors whatever code path the global hotkey uses.
 pub fn show_launcher_panel(app: &AppHandle) -> Result<(), AppError> {
     crate::commands::app::show_launcher(app)

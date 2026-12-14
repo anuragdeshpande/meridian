@@ -122,7 +122,19 @@ pub fn complete_onboarding(app: AppHandle) -> Result<(), AppError> {
     // even if a JS-emit during the flow was racy.
     broadcast_onboarding_settings(&app);
     crate::onboarding::window::close(&app)?;
-    crate::onboarding::window::show_launcher_panel(&app)?;
+    // Delay the panel reveal slightly so macOS finishes tearing down the closing
+    // onboarding NSWindow first and doesn't immediately resign key focus on the
+    // newly shown NSPanel.
+    let app_for_reveal = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(120));
+        let app_main = app_for_reveal.clone();
+        let _ = app_for_reveal.run_on_main_thread(move || {
+            if let Err(e) = crate::onboarding::window::show_launcher_panel(&app_main) {
+                log::warn!("[onboarding] failed to reveal launcher after completion: {e}");
+            }
+        });
+    });
     Ok(())
 }
 

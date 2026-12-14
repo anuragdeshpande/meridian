@@ -575,10 +575,7 @@ pub fn handle_shortcut(app: &tauri::AppHandle, shortcut: &Shortcut, event: Short
     canonical_parts.push(key_str);
     let canonical = canonical_parts.join("+");
 
-    let onboarding_blocked = !crate::onboarding::persistence::read_onboarding_completed(app)
-        || app
-            .get_webview_window(crate::onboarding::window::WINDOW_LABEL)
-            .is_some_and(|w| w.is_visible().unwrap_or(true));
+    let onboarding_blocked = crate::onboarding::window::is_onboarding_blocking(app);
 
     // Check user item shortcuts
     if let Ok(user_shortcuts) = state.user_shortcuts.lock() {
@@ -601,11 +598,7 @@ pub fn handle_shortcut(app: &tauri::AppHandle, shortcut: &Shortcut, event: Short
 /// key grab behind `tauri-plugin-global-shortcut` cannot see keystrokes there,
 /// so the compositor owns the binding and re-execs the binary instead).
 pub fn toggle_launcher(app: &tauri::AppHandle) {
-    if !crate::onboarding::persistence::read_onboarding_completed(app)
-        || app
-            .get_webview_window(crate::onboarding::window::WINDOW_LABEL)
-            .is_some_and(|w| w.is_visible().unwrap_or(true))
-    {
+    if crate::onboarding::window::is_onboarding_blocking(app) {
         let _ = crate::onboarding::window::open(app);
         crate::event_bridge::bridge_emit(app, "meridian:onboarding-hotkey-tested", ());
         return;
@@ -670,6 +663,10 @@ pub fn toggle_launcher(app: &tauri::AppHandle) {
 
 /// Reveals and focuses the launcher without hiding it when it is already visible.
 pub(crate) fn show_spotlight_launcher(app: &tauri::AppHandle) {
+    if crate::onboarding::window::is_onboarding_blocking(app) {
+        let _ = crate::onboarding::window::open(app);
+        return;
+    }
     let state = app.state::<AppState>();
     let Some(window) = app.get_webview_window(SPOTLIGHT_LABEL) else {
         log::warn!("[show_spotlight_launcher] no window labelled {SPOTLIGHT_LABEL}");
