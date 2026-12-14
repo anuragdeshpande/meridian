@@ -48,6 +48,7 @@ const DEFAULT: AppSettings = {
     windowWidth: 800,
     windowHeight: 600,
     uiScale: 1,
+    useArchipelagoIcons: true,
   },
   extensions: {
     enabled: {},
@@ -87,7 +88,13 @@ const DEFAULT: AppSettings = {
     indexHidden: false,
     recentIgnorePatterns: [],
   },
-  scripts: { notifyOnSuccess: true, keepSuccessfulInLauncher: true },
+  scripts: {
+    notifyOnSuccess: true,
+    keepSuccessfulInLauncher: true,
+    preferredTerminal: 'auto',
+    enableInlineShellRunner: true,
+    inlineShellPrefix: '>',
+  },
 };
 
 const svc = settingsService as any;
@@ -501,7 +508,13 @@ describe('scripts settings', () => {
 
   it('defaults both flags to true', () => {
     const merged = merge(null);
-    expect(merged.scripts).toEqual({ notifyOnSuccess: true, keepSuccessfulInLauncher: true });
+    expect(merged.scripts).toEqual({
+      notifyOnSuccess: true,
+      keepSuccessfulInLauncher: true,
+      preferredTerminal: 'auto',
+      enableInlineShellRunner: true,
+      inlineShellPrefix: '>',
+    });
   });
 
   it('fills the scripts section for stored settings that predate it', () => {
@@ -509,12 +522,21 @@ describe('scripts settings', () => {
     expect(merge(legacy).scripts).toEqual({
       notifyOnSuccess: true,
       keepSuccessfulInLauncher: true,
+      preferredTerminal: 'auto',
+      enableInlineShellRunner: true,
+      inlineShellPrefix: '>',
     });
   });
 
   it('merges a partial scripts section over the defaults', () => {
     const merged = merge({ ...DEFAULT, scripts: { notifyOnSuccess: false } });
-    expect(merged.scripts).toEqual({ notifyOnSuccess: false, keepSuccessfulInLauncher: true });
+    expect(merged.scripts).toEqual({
+      notifyOnSuccess: false,
+      keepSuccessfulInLauncher: true,
+      preferredTerminal: 'auto',
+      enableInlineShellRunner: true,
+      inlineShellPrefix: '>',
+    });
   });
 });
 

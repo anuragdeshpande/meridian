@@ -3106,6 +3106,9 @@ mod tests {
 
     #[test]
     fn search_populates_item_snippet_with_delimiters() {
+        let _guard = crate::clipboard_fts::FTS_READY_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let (conn, fts) = setup_with_fts();
         let key = test_key();
         let mut item = make_item("c1", "the quick brown apple pie", false);
@@ -3124,6 +3127,9 @@ mod tests {
 
     #[test]
     fn search_returns_list_items_for_fts_matches() {
+        let _guard = crate::clipboard_fts::FTS_READY_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let (conn, fts) = setup_with_fts();
         let key = test_key();
         for i in 0..10u32 {
@@ -3166,6 +3172,9 @@ mod tests {
 
     #[test]
     fn search_returns_empty_when_index_not_ready() {
+        let _guard = crate::clipboard_fts::FTS_READY_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let (conn, fts) = setup_with_fts();
         let key = test_key();
         crate::clipboard_fts::FTS_READY.store(false, std::sync::atomic::Ordering::Release);

@@ -7,6 +7,7 @@
 
 use crate::error::AppError;
 use crate::scripts::{
+    terminal::{self, InlineCommandOutput, TerminalAppInfo},
     InlineSchedulerState, InlineScriptSpec, ScriptScanReport, SetInlineScriptsOutcome,
 };
 use crate::storage::DataStore;
@@ -180,6 +181,47 @@ pub async fn scripts_set_inline_scripts(
     specs: Vec<InlineScriptSpec>,
 ) -> Result<SetInlineScriptsOutcome, AppError> {
     crate::scripts::set_inline_scripts(&app, state.inner(), specs)
+}
+
+/// Detect installed terminal applications available on this OS.
+#[tauri::command]
+pub async fn scripts_detect_terminals() -> Result<Vec<TerminalAppInfo>, AppError> {
+    Ok(terminal::detect_installed_terminals())
+}
+
+/// Open the chosen terminal and execute a command line inside it.
+#[tauri::command]
+pub async fn scripts_run_in_terminal(
+    terminal_id: Option<String>,
+    command: String,
+    working_dir: Option<String>,
+) -> Result<(), AppError> {
+    terminal::run_in_terminal(terminal_id.as_deref(), &command, working_dir.as_deref())
+}
+
+/// Open the chosen terminal and execute a Script Command file + arguments inside it.
+#[tauri::command]
+pub async fn scripts_run_script_in_terminal(
+    terminal_id: Option<String>,
+    script_path: String,
+    args: Vec<String>,
+    working_dir: Option<String>,
+) -> Result<(), AppError> {
+    terminal::run_script_in_terminal(
+        terminal_id.as_deref(),
+        &script_path,
+        &args,
+        working_dir.as_deref(),
+    )
+}
+
+/// Execute an ad-hoc shell command or `fullOutput` script inline and capture output.
+#[tauri::command]
+pub async fn scripts_run_inline_command(
+    command: String,
+    working_dir: Option<String>,
+) -> Result<InlineCommandOutput, AppError> {
+    terminal::run_inline_shell_command(command, working_dir, None).await
 }
 
 // ── Tests ───────────────────────────────────────────────────────────────────

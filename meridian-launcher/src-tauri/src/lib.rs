@@ -169,6 +169,7 @@ mod aliases;
 pub mod app_events;
 pub mod app_updater;
 pub mod application;
+pub mod archipelago_icons;
 pub mod auth;
 pub mod bootstrap;
 pub mod browser;
@@ -599,6 +600,7 @@ pub fn run() {
         .manage(shell::ShellProcessRegistry::new())
         .manage(extensions::scheduler::SchedulerState::new())
         .manage(scripts::InlineSchedulerState::new())
+        .manage(archipelago_icons::ArchipelagoIconState::new())
         .manage(std::sync::Arc::new(ExtensionRuntimeManager::new(
             RuntimeConfig::default(),
         )))

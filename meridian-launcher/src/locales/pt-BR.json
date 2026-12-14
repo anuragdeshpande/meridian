@@ -193,7 +193,12 @@
       "mode": "Modo",
       "theme_picker_description": "Tema de cores do launcher e das configurações.",
       "theme_picker_aria": "Tema de cores",
-      "get_more_themes": "Mais temas"
+      "get_more_themes": "Mais temas",
+      "archipelago_icons": "Biblioteca de ícones Archipelago (Nucleo Pro)",
+      "archipelago_icons_description": "Usar automaticamente os pacotes Nucleo Pro / Free locais do Archipelago quando disponíveis.",
+      "archipelago_icons_pro": "Conectado — Nucleo Pro ({count} ícones)",
+      "archipelago_icons_free": "Conectado — Nucleo Free ({count} ícones)",
+      "archipelago_icons_offline": "Archipelago não detectado — usando ícones integrados"
     },
     "advanced": {
       "section_extension_surface": "Superfície de extensões",
@@ -643,7 +648,12 @@
       "notify_on_success": "Notificar quando um script terminar",
       "notify_on_success_description": "Mostrar uma notificação do sistema quando um script for concluído com sucesso. Falhas sempre notificam.",
       "keep_in_launcher": "Manter scripts bem-sucedidos na lista do launcher",
-      "keep_in_launcher_description": "Mantém uma linha \"Concluído\" no launcher até ser dispensada, para você ler a saída. Falhas são sempre mantidas."
+      "keep_in_launcher_description": "Mantém uma linha \"Concluído\" no launcher até ser dispensada, para você ler a saída. Falhas são sempre mantidas.",
+      "preferred_terminal": "Terminal preferido",
+      "preferred_terminal_description": "Aplicativo de terminal usado para scripts com modo terminal ou Abrir no Terminal.",
+      "terminal_auto": "Padrão do sistema",
+      "inline_shell_runner": "Executor shell inline (> comando)",
+      "inline_shell_runner_description": "Inicie uma busca com > para executar comandos shell diretamente no launcher ou no terminal."
     },
     "runtimes": {
       "title": "Ambientes de Execução Instalados",
@@ -1530,7 +1540,12 @@
         "add_dir": "Adicionar diretório de scripts",
         "add_dir_desc": "Escolher outro diretório para monitorar",
         "make_exec": "Tornar executável",
-        "make_exec_desc": "Permitir a execução do arquivo de script selecionado"
+        "make_exec_desc": "Permitir a execução do arquivo de script selecionado",
+        "run_terminal": "Executar no Terminal",
+        "run_terminal_desc": "Executar o script selecionado no terminal preferido",
+        "copy_output": "Copiar saída",
+        "open_in_terminal": "Abrir no Terminal",
+        "rerun": "Executar novamente"
       },
       "ui": {
         "list_aria": "Scripts e problemas",

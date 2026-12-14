@@ -16,6 +16,7 @@ import { commandService } from './extension/commandService.svelte'; // Import co
 import { onboardingViewInterception } from './extension/onboardingViewInterception';
 import { searchStores } from './search/stores/search.svelte'; // Import searchStores
 import { settingsService } from './settings/settingsService.svelte';
+import { archipelagoIconService } from './icon/archipelagoIconService.svelte';
 import { type Event } from '@tauri-apps/api/event';
 import * as commands from '../lib/ipc/commands';
 import { runWhenIdle } from '../lib/idle';
@@ -152,6 +153,7 @@ export const appInitializer = {
       await settingsService.init();
       initVerboseLoggingSync();
       initWindowOpacitySync();
+      void archipelagoIconService.init();
 
       // Application scanning should never block extension loading or app startup if
       // disk I/O is slow or an external volume takes time to respond.

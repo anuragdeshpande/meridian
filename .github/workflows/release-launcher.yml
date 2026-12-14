@@ -1,9 +1,6 @@
 name: Release Launcher
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
@@ -23,7 +20,7 @@ permissions:
 
 jobs:
   resolve-release:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
       ref: ${{ steps.resolve.outputs.ref }}
@@ -73,7 +70,7 @@ jobs:
 
   build-macos:
     needs: [resolve-release, test-and-lint]
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 40
     # Per-arch builds (not a universal binary): the bundled `claude` sidecar is a
     # Bun-compiled binary with an embedded Info.plist, and codesign corrupts the
@@ -510,7 +507,7 @@ jobs:
   publish:
     needs: [resolve-release, build-macos, build-windows, build-linux]
     if: ${{ !cancelled() && needs.resolve-release.result == 'success' && needs.build-macos.result == 'success' && (needs.resolve-release.outputs.macos_only == 'true' || (needs.build-windows.result == 'success' && needs.build-linux.result == 'success')) }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     permissions:
       contents: write
     steps:

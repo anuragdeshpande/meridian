@@ -193,7 +193,12 @@
       "mode": "模式",
       "theme_picker_description": "啟動器與設定的配色主題。",
       "theme_picker_aria": "配色主題",
-      "get_more_themes": "取得更多主題"
+      "get_more_themes": "取得更多主題",
+      "archipelago_icons": "Archipelago 圖示庫 (Nucleo Pro)",
+      "archipelago_icons_description": "當本地 Archipelago 已設定 Nucleo Pro / Free 時自動使用其圖示。",
+      "archipelago_icons_pro": "已連線 — Nucleo Pro（{count} 個圖示）",
+      "archipelago_icons_free": "已連線 — Nucleo Free（{count} 個圖示）",
+      "archipelago_icons_offline": "未偵測到 Archipelago — 使用內建圖示"
     },
     "advanced": {
       "section_extension_surface": "擴充套件展示範圍",
@@ -643,7 +648,12 @@
       "notify_on_success": "腳本完成時通知",
       "notify_on_success_description": "腳本成功完成時顯示系統通知。失敗時一律會通知。",
       "keep_in_launcher": "在啟動器清單中保留成功的腳本",
-      "keep_in_launcher_description": "在啟動器中保留「已完成」列直到被關閉，以便查看其輸出。失敗的腳本一律會保留。"
+      "keep_in_launcher_description": "在啟動器中保留「已完成」列直到被關閉，以便查看其輸出。失敗的腳本一律會保留。",
+      "preferred_terminal": "偏好終端機",
+      "preferred_terminal_description": "用於 terminal 模式腳本或在終端機開啟命令的終端機應用程式。",
+      "terminal_auto": "系統預設",
+      "inline_shell_runner": "內嵌 Shell 執行器 (> 命令)",
+      "inline_shell_runner_description": "以 > 開頭輸入命令，即可在啟動器內執行並檢視輸出或在終端機開啟。"
     },
     "runtimes": {
       "title": "已安裝的執行時",
@@ -1530,7 +1540,12 @@
         "add_dir": "新增指令碼目錄",
         "add_dir_desc": "選擇另一個要監看的目錄",
         "make_exec": "設為可執行",
-        "make_exec_desc": "允許所選指令碼檔案執行"
+        "make_exec_desc": "允許所選指令碼檔案執行",
+        "run_terminal": "在終端機中執行",
+        "run_terminal_desc": "在您的偏好終端機中執行所選腳本",
+        "copy_output": "複製輸出",
+        "open_in_terminal": "在終端機中開啟",
+        "rerun": "重新執行"
       },
       "ui": {
         "list_aria": "指令碼與問題",

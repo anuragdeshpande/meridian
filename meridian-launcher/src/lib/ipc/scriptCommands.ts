@@ -76,6 +76,54 @@ export async function scriptsSetInlineScripts(
   return invokeSafe('scripts_set_inline_scripts', { specs });
 }
 
+export interface TerminalAppInfo {
+  id: string;
+  name: string;
+  bundleId: string | null;
+  installed: boolean;
+}
+
+export interface InlineCommandOutput {
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+  durationMs: number;
+  timedOut: boolean;
+}
+
+export async function scriptsDetectTerminals(): Promise<TerminalAppInfo[]> {
+  return invokeSafe<TerminalAppInfo[]>('scripts_detect_terminals');
+}
+
+export async function scriptsRunInTerminal(
+  terminalId: string | undefined,
+  command: string,
+  workingDir?: string,
+): Promise<void> {
+  await invokeSafe('scripts_run_in_terminal', { terminalId, command, workingDir });
+}
+
+export async function scriptsRunScriptInTerminal(
+  terminalId: string | undefined,
+  scriptPath: string,
+  args: string[] = [],
+  workingDir?: string,
+): Promise<void> {
+  await invokeSafe('scripts_run_script_in_terminal', {
+    terminalId,
+    scriptPath,
+    args,
+    workingDir,
+  });
+}
+
+export async function scriptsRunInlineCommand(
+  command: string,
+  workingDir?: string,
+): Promise<InlineCommandOutput> {
+  return invokeSafe<InlineCommandOutput>('scripts_run_inline_command', { command, workingDir });
+}
+
 export async function replaceDynamicCommandsBuiltin(
   extensionId: string,
   regs: import('meridian-sdk/contracts').DynamicCommandRegistration[],

@@ -1,6 +1,7 @@
 pub mod header;
 pub mod inline_scheduler;
 pub mod scanner;
+pub mod terminal;
 pub mod watcher;
 
 pub use header::{parse_header, HeaderError, ParsedScriptHeader, ScriptMode};

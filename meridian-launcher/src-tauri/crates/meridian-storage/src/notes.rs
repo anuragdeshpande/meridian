@@ -660,6 +660,9 @@ mod fts_coordination_tests {
 
     #[test]
     fn search_returns_indexing_state_before_fts_marked_ready() {
+        let _guard = crate::notes_fts::FTS_READY_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let (conn, fts) = setup_with_fts();
         let key = test_key();
         crate::notes_fts::FTS_READY.store(false, std::sync::atomic::Ordering::Release);
@@ -671,6 +674,9 @@ mod fts_coordination_tests {
 
     #[test]
     fn search_returns_matching_notes_once_ready() {
+        let _guard = crate::notes_fts::FTS_READY_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let (conn, fts) = setup_with_fts();
         let key = test_key();
         let note = Note {

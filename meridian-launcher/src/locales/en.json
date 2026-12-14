@@ -193,7 +193,12 @@
       "mode": "Mode",
       "theme_picker_description": "Color theme for the launcher and settings.",
       "theme_picker_aria": "Color theme",
-      "get_more_themes": "Get more themes"
+      "get_more_themes": "Get more themes",
+      "archipelago_icons": "Archipelago Icon Library (Nucleo Pro)",
+      "archipelago_icons_description": "Automatically render icons from your local Archipelago Nucleo Pro / Free library when available.",
+      "archipelago_icons_pro": "Connected — Nucleo Pro ({count} icons)",
+      "archipelago_icons_free": "Connected — Nucleo Free ({count} icons)",
+      "archipelago_icons_offline": "Archipelago not detected — using built-in icons"
     },
     "advanced": {
       "section_extension_surface": "Extension surface",
@@ -643,7 +648,12 @@
       "notify_on_success": "Notify when a script finishes",
       "notify_on_success_description": "Show a system notification when a script completes successfully. Failures always notify.",
       "keep_in_launcher": "Keep successful scripts in launcher list",
-      "keep_in_launcher_description": "Keep a Done row in the launcher until dismissed so you can read its output. Failures are always kept."
+      "keep_in_launcher_description": "Keep a Done row in the launcher until dismissed so you can read its output. Failures are always kept.",
+      "preferred_terminal": "Preferred terminal",
+      "preferred_terminal_description": "Terminal application used for scripts with @raycast.mode terminal or Open in Terminal.",
+      "terminal_auto": "System Default",
+      "inline_shell_runner": "Inline shell runner (> command)",
+      "inline_shell_runner_description": "Start a query with > to run shell commands inline inside the launcher or in your terminal."
     },
     "runtimes": {
       "title": "Installed Runtimes",
@@ -1530,7 +1540,12 @@
         "add_dir": "Add Script Directory",
         "add_dir_desc": "Choose another directory to watch",
         "make_exec": "Make Executable",
-        "make_exec_desc": "Allow the selected script file to run"
+        "make_exec_desc": "Allow the selected script file to run",
+        "run_terminal": "Run in Terminal",
+        "run_terminal_desc": "Execute the selected script in your preferred terminal",
+        "copy_output": "Copy Output",
+        "open_in_terminal": "Open in Terminal",
+        "rerun": "Re-run"
       },
       "ui": {
         "list_aria": "Scripts and issues",

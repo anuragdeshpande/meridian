@@ -51,6 +51,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     windowWidth: 800,
     windowHeight: 600,
     uiScale: 1,
+    useArchipelagoIcons: true,
   },
   extensions: {
     enabled: {},
@@ -108,7 +109,13 @@ const DEFAULT_SETTINGS: AppSettings = {
   clipboardHistory: {
     retentionMs: 90 * 24 * 60 * 60 * 1000, // 90 days
   },
-  scripts: { notifyOnSuccess: true, keepSuccessfulInLauncher: true },
+  scripts: {
+    notifyOnSuccess: true,
+    keepSuccessfulInLauncher: true,
+    preferredTerminal: 'auto',
+    enableInlineShellRunner: true,
+    inlineShellPrefix: '>',
+  },
 };
 
 /** Returns the canonical settings store path shared by every window. */

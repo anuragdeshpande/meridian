@@ -14,10 +14,44 @@ vi.mock('./scriptsManager.svelte', () => ({
   },
 }));
 
+vi.mock('../../lib/ipc/commands', () => ({
+  scriptsRunInlineCommand: vi.fn(async () => ({
+    stdout: 'v1.2.3\n',
+    stderr: '',
+    exitCode: 0,
+    durationMs: 10,
+    timedOut: false,
+  })),
+  scriptsRunScriptInTerminal: vi.fn(async () => {}),
+}));
+
+vi.mock('../../services/settings/settingsService.svelte', () => ({
+  settingsService: {
+    currentSettings: {
+      scripts: { preferredTerminal: 'iterm' },
+    },
+  },
+}));
+
+vi.mock('../../services/extension/commandService.svelte', () => ({
+  commandService: {
+    liveSubtitles: {},
+  },
+}));
+
+vi.mock('../../services/extension/viewManager.svelte', () => ({
+  viewManager: {
+    navigateToView: vi.fn(),
+  },
+}));
+
 import { dispatchScriptCommand } from './dispatch';
 import { shellService } from '../../services/shell/shellService.svelte';
 import { feedbackService } from '../../services/feedback/feedbackService.svelte';
 import { scriptsManager } from './scriptsManager.svelte';
+import { scriptsRunInlineCommand, scriptsRunScriptInTerminal } from '../../lib/ipc/commands';
+import { commandService } from '../../services/extension/commandService.svelte';
+import { viewManager } from '../../services/extension/viewManager.svelte';
 import type { ScannedScript } from './types';
 
 const mockScript: ScannedScript = {
@@ -178,5 +212,48 @@ describe('dispatchScriptCommand', () => {
 
     const call = vi.mocked(shellService.spawn).mock.calls[0];
     expect(call[8]).toBe(true);
+  });
+
+  it('dispatch_launches_terminal_mode_scripts_in_preferred_terminal', async () => {
+    vi.mocked(scriptsManager.getScriptByDynamicId).mockReturnValue({
+      ...mockScript,
+      header: { ...mockScript.header, mode: 'terminal', currentDirectoryPath: '~/Projects' },
+    });
+
+    await dispatchScriptCommand('dyn123', undefined);
+
+    expect(scriptsRunScriptInTerminal).toHaveBeenCalledWith(
+      'iterm',
+      '/foo/bar.sh',
+      [],
+      '~/Projects',
+    );
+    expect(shellService.spawn).not.toHaveBeenCalled();
+  });
+
+  it('dispatch_navigates_to_output_view_for_fullOutput_scripts', async () => {
+    vi.mocked(scriptsManager.getScriptByDynamicId).mockReturnValue({
+      ...mockScript,
+      header: { ...mockScript.header, mode: 'fullOutput' },
+    });
+
+    const res = await dispatchScriptCommand('dyn123', undefined);
+
+    expect(res).toEqual({ type: 'view', viewPath: 'scripts/ScriptOutputView' });
+    expect(viewManager.navigateToView).toHaveBeenCalledWith('scripts/ScriptOutputView');
+    expect(shellService.spawn).not.toHaveBeenCalled();
+  });
+
+  it('dispatch_updates_liveSubtitles_for_inline_mode_scripts', async () => {
+    vi.mocked(scriptsManager.getScriptByDynamicId).mockReturnValue({
+      ...mockScript,
+      header: { ...mockScript.header, mode: 'inline' },
+    });
+
+    const res = await dispatchScriptCommand('dyn123', undefined);
+
+    expect(res).toEqual({ type: 'keep-open' });
+    expect(scriptsRunInlineCommand).toHaveBeenCalled();
+    expect(commandService.liveSubtitles['cmd_scripts_dyn_dyn123']).toBe('v1.2.3');
   });
 });

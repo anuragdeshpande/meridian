@@ -47,6 +47,8 @@ export interface AppSettings {
     customListDensity?: ListDensity;
     /** Glass surface opacity in percent (0–100); unset keeps the platform default. */
     windowOpacity?: number;
+    /** Prefer locally configured Archipelago / Nucleo Pro icon packs over built-in SVGs. */
+    useArchipelagoIcons?: boolean;
   };
   extensions: {
     enabled: Record<string, boolean>;
@@ -85,6 +87,12 @@ export interface ScriptsSettings {
   notifyOnSuccess: boolean;
   /** Keep a "Done" row in the launcher after a successful script. Failures are always kept. */
   keepSuccessfulInLauncher: boolean;
+  /** Preferred terminal app id for `mode: terminal` and `Open in Terminal` (`'auto'` uses OS default). */
+  preferredTerminal?: string;
+  /** Allow running shell commands directly from root search using the inline prefix (e.g. `> git status`). */
+  enableInlineShellRunner?: boolean;
+  /** Trigger prefix for the ad-hoc inline shell command runner (default `>`). */
+  inlineShellPrefix?: string;
 }
 
 export interface ClipboardHistorySettings {

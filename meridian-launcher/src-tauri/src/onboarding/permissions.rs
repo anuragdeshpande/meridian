@@ -89,6 +89,7 @@ pub fn check_onboarding_permissions(
     })
 }
 
+#[cfg(any(target_os = "macos", test))]
 fn probe_user_folders_in(home: &std::path::Path) -> bool {
     let folders = ["Desktop", "Documents", "Downloads"];
     let mut granted_any = false;
@@ -101,6 +102,7 @@ fn probe_user_folders_in(home: &std::path::Path) -> bool {
     granted_any
 }
 
+#[cfg(target_os = "macos")]
 fn probe_user_folders_for_tcc() -> bool {
     let Some(home) = dirs::home_dir() else {
         return false;

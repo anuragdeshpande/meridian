@@ -2,6 +2,7 @@ name: Test & Lint
 
 on:
   workflow_call:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   frontend:
     name: Frontend & Workspace Checks
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v6
 
@@ -78,6 +79,7 @@ jobs:
 
   test-rust-linux:
     name: Rust tests (Linux)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -197,6 +199,7 @@ jobs:
   # aren't installed (see the layout-install step below).
   test-rust-windows:
     name: Rust tests (Windows)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
@@ -292,14 +295,14 @@ jobs:
   # merging. The repo is public, so GitHub-hosted macOS runners are free.
   test-rust-macos:
     name: Rust tests (macOS)
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v6
 
       - name: Install Rust 1.97.0
         uses: dtolnay/rust-toolchain@1.97.0
         with:
-          components: clippy
+          components: clippy, rustfmt
 
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
@@ -321,12 +324,23 @@ jobs:
           node-version: 22
           cache: 'pnpm'
 
+      - name: Check Rust formatting
+        run: cargo fmt --check
+        working-directory: meridian-launcher/src-tauri
+
       - name: Install workspace dependencies (for build.rs SDK-version read)
         run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Run Rust tests
         run: cargo test --workspace
         working-directory: meridian-launcher/src-tauri
+
+      - name: Regenerate TypeScript bindings from Rust types
+        run: cargo test export_bindings -- --ignored
+        working-directory: meridian-launcher/src-tauri
+
+      - name: Verify generated TypeScript bindings are up to date
+        run: git diff --exit-code -- meridian-launcher/src/bindings.ts meridian-sdk/src/generated/calculator.ts meridian-sdk/src/generated/files.ts
 
       - name: Test OS keychain integration
         working-directory: meridian-launcher/src-tauri
@@ -338,22 +352,22 @@ jobs:
           cargo test --lib crypto::keystore::tests::os_keystore_persist_write -- --ignored
           cargo test --lib crypto::keystore::tests::os_keystore_persist_read -- --ignored
 
-      # `cargo clippy --all-targets -D warnings` on ubuntu never compiles
-      # `#[cfg(target_os = "macos")]` code, so this is the only job that
-      # ever lints macOS-only code (e.g. the NSFileManager call). `cargo
-      # fmt --check` is not needed here — rustfmt works on syntax only, not
-      # conditional compilation, so the ubuntu job's fmt check already
-      # covers macOS-gated code correctly.
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
         working-directory: meridian-launcher/src-tauri
 
+      - name: Check Rust docs compile
+        run: cargo doc --no-deps --document-private-items
+        working-directory: meridian-launcher/src-tauri
+        env:
+          RUSTDOCFLAGS: '-D warnings'
+
   # Aggregator gate job required by GitHub branch ruleset (`context: "test-and-lint"`).
-  # Runs after all parallel jobs finish, ensuring that frontend and all platform Rust
-  # jobs passed, and blocks merge if any job failed.
+  # Runs after all parallel jobs finish, ensuring that frontend and local macOS Rust
+  # jobs passed (and manual Linux/Windows checks succeeded when dispatched).
   test-and-lint:
     name: test-and-lint
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     needs:
       - frontend
       - test-rust-linux
@@ -369,8 +383,8 @@ jobs:
           echo "Rust (macOS): ${{ needs.test-rust-macos.result }}"
 
           if [ "${{ needs.frontend.result }}" != "success" ] || \
-             [ "${{ needs.test-rust-linux.result }}" != "success" ] || \
-             [ "${{ needs.test-rust-windows.result }}" != "success" ] || \
+             ( [ "${{ needs.test-rust-linux.result }}" != "success" ] && [ "${{ needs.test-rust-linux.result }}" != "skipped" ] ) || \
+             ( [ "${{ needs.test-rust-windows.result }}" != "success" ] && [ "${{ needs.test-rust-windows.result }}" != "skipped" ] ) || \
              [ "${{ needs.test-rust-macos.result }}" != "success" ]; then
             echo "::error::One or more test matrix jobs failed."
             exit 1

@@ -6,11 +6,9 @@ use crate::extensions::CommandArgument;
 /// Lowest legal refreshTime; Raycast parity.
 pub const MIN_REFRESH_TIME_SECONDS: u64 = 10;
 
-/// Execution mode declared by `# @meridian.mode <value>`. Mirrors Raycast's
-/// `mode` script directive. `Compact` is the default when no directive is
-/// present and matches today's "run-once, show subtitle on the row while
-/// active" behavior. Only `Inline` is fully wired in this iteration; the
-/// other variants are accepted and stored for forward compatibility.
+/// Execution mode declared by `# @meridian.mode <value>` or `# @raycast.mode <value>`.
+/// Mirrors Raycast's `mode` script directive. `Compact` is the default when no
+/// directive is present.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub enum ScriptMode {
@@ -19,6 +17,7 @@ pub enum ScriptMode {
     Compact,
     FullOutput,
     Inline,
+    Terminal,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
@@ -27,24 +26,31 @@ pub struct ParsedScriptHeader {
     pub title: Option<String>,
     pub icon: Option<String>,
     pub arguments: Vec<CommandArgument>,
-    /// Names from `@meridian.requireAnyOf`, validated against the declared
+    /// Names from `@meridian.requireAnyOf` / `@raycast.requireAnyOf`, validated against the declared
     /// arguments with the same rules as a manifest group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub require_any_of: Option<Vec<String>>,
     /// Declared execution mode. Defaults to `Compact` when the script
-    /// omits `@meridian.mode`.
+    /// omits `@meridian.mode` / `@raycast.mode`.
     #[serde(default)]
     pub mode: ScriptMode,
-    /// `Some(seconds)` when the script declared a `@meridian.refreshTime`,
-    /// already clamped to the 10s floor. `None` when the directive is
-    /// absent — required for inline mode to actually tick.
+    /// `Some(seconds)` when the script declared a refreshTime,
+    /// already clamped to the 10s floor. `None` when absent.
     #[serde(default)]
     pub refresh_time_seconds: Option<u64>,
     /// True iff the declared refreshTime was below the 10s floor and got
-    /// clamped on the way through the parser. The TS layer reads this to
-    /// surface a one-time diagnostic to the user.
+    /// clamped on the way through the parser.
     #[serde(default)]
     pub refresh_time_clamped: bool,
+    /// Optional Raycast/Meridian package grouping label (`@raycast.packageName`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package_name: Option<String>,
+    /// Optional working directory override (`@raycast.currentDirectoryPath`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_directory_path: Option<String>,
+    /// Confirmation gate (`@raycast.needsConfirmation true`).
+    #[serde(default)]
+    pub needs_confirmation: bool,
 }
 
 #[derive(Debug, Error, PartialEq)]
@@ -55,7 +61,9 @@ pub enum HeaderError {
     InvalidArgumentIndex { index: u32 },
     #[error("duplicate argument index {index}")]
     DuplicateArgumentIndex { index: u32 },
-    #[error("invalid mode value '{value}' (expected silent | compact | fullOutput | inline)")]
+    #[error(
+        "invalid mode value '{value}' (expected silent | compact | fullOutput | inline | terminal)"
+    )]
     InvalidMode { value: String },
     #[error("invalid requireAnyOf on line {line}: {message}")]
     InvalidRequireAnyOf { line: usize, message: String },
@@ -63,7 +71,51 @@ pub enum HeaderError {
     InvalidRefreshTime { value: String },
 }
 
-/// Parse Raycast-compatible script metadata headers from the top of a script file.
+fn strip_directive<'a>(body: &'a str, key: &str) -> Option<&'a str> {
+    for prefix in ["@meridian.", "@raycast."] {
+        if let Some(after_ns) = body.strip_prefix(prefix) {
+            if let Some(rest) = after_ns.strip_prefix(key) {
+                return Some(rest);
+            }
+        }
+    }
+    None
+}
+
+fn normalize_raycast_argument_json(raw: &str, index: u32) -> Result<CommandArgument, String> {
+    let mut val: serde_json::Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+    if let Some(obj) = val.as_object_mut() {
+        let missing_name = obj
+            .get("name")
+            .and_then(|v| v.as_str())
+            .is_none_or(|s| s.trim().is_empty());
+        if missing_name {
+            let derived = obj
+                .get("placeholder")
+                .and_then(|v| v.as_str())
+                .map(|p| {
+                    let cleaned: String = p
+                        .trim()
+                        .to_lowercase()
+                        .chars()
+                        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                        .collect();
+                    cleaned.trim_matches('_').to_string()
+                })
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| format!("arg{index}"));
+            obj.insert("name".to_string(), serde_json::Value::String(derived));
+        }
+        if !obj.contains_key("required") {
+            if let Some(optional) = obj.get("optional").and_then(|v| v.as_bool()) {
+                obj.insert("required".to_string(), serde_json::Value::Bool(!optional));
+            }
+        }
+    }
+    serde_json::from_value::<CommandArgument>(val).map_err(|e| e.to_string())
+}
+
+/// Parse Raycast- and Meridian-compatible script metadata headers from the top of a script file.
 pub fn parse_header(content: &str) -> Result<ParsedScriptHeader, HeaderError> {
     let mut header = ParsedScriptHeader::default();
     let mut seen_argument_indices: std::collections::HashSet<u32> = Default::default();
@@ -79,21 +131,35 @@ pub fn parse_header(content: &str) -> Result<ParsedScriptHeader, HeaderError> {
             continue;
         }
 
-        // Header section ends at the first non-shebang, non-comment line
-        if !line.starts_with('#') {
+        // Header section ends at the first non-shebang, non-comment line.
+        // Support `#` (bash/python/ruby) and `//` (node/swift/applescript-style).
+        let body = if line.starts_with('#') {
+            line.trim_start_matches('#').trim_start()
+        } else if let Some(rest) = line.strip_prefix("//") {
+            rest.trim_start()
+        } else {
             break;
-        }
+        };
 
-        // Strip leading '#' and any whitespace
-        let body = line.trim_start_matches('#').trim_start();
-
-        if let Some(value) = body.strip_prefix("@meridian.title ") {
+        if let Some(value) = strip_directive(body, "title ") {
             header.title = Some(value.trim().to_string());
-        } else if let Some(value) = body.strip_prefix("@meridian.icon ") {
+        } else if let Some(value) = strip_directive(body, "icon ") {
             header.icon = Some(value.trim().to_string());
-        } else if let Some(value) = body.strip_prefix("@meridian.mode ") {
+        } else if let Some(value) = strip_directive(body, "mode ") {
             header.mode = parse_mode(value.trim())?;
-        } else if let Some(value) = body.strip_prefix("@meridian.requireAnyOf ") {
+        } else if let Some(value) = strip_directive(body, "packageName ") {
+            let trimmed = value.trim();
+            if !trimmed.is_empty() {
+                header.package_name = Some(trimmed.to_string());
+            }
+        } else if let Some(value) = strip_directive(body, "currentDirectoryPath ") {
+            let trimmed = value.trim();
+            if !trimmed.is_empty() {
+                header.current_directory_path = Some(trimmed.to_string());
+            }
+        } else if let Some(value) = strip_directive(body, "needsConfirmation ") {
+            header.needs_confirmation = value.trim().eq_ignore_ascii_case("true");
+        } else if let Some(value) = strip_directive(body, "requireAnyOf ") {
             let group = serde_json::from_str::<Vec<String>>(value.trim()).map_err(|e| {
                 HeaderError::InvalidRequireAnyOf {
                     line: line_no,
@@ -101,15 +167,20 @@ pub fn parse_header(content: &str) -> Result<ParsedScriptHeader, HeaderError> {
                 }
             })?;
             require_any_of = Some((line_no, group));
-        } else if let Some(value) = body.strip_prefix("@meridian.refreshTime ") {
+        } else if let Some(value) = strip_directive(body, "refreshTime ") {
             let (secs, clamped) = parse_refresh_time(value.trim())?;
             header.refresh_time_seconds = Some(secs);
             header.refresh_time_clamped = clamped;
-        } else if let Some(rest) = body.strip_prefix("@meridian.argument:") {
+        } else if let Some(rest) =
+            strip_directive(body, "argument:").or_else(|| strip_directive(body, "argument"))
+        {
             // Read digits for the index
             let digit_end = rest
                 .find(|c: char| !c.is_ascii_digit())
                 .unwrap_or(rest.len());
+            if digit_end == 0 {
+                continue;
+            }
             let digits = &rest[..digit_end];
             let index: u32 = digits.parse().unwrap_or(0);
 
@@ -122,10 +193,10 @@ pub fn parse_header(content: &str) -> Result<ParsedScriptHeader, HeaderError> {
             }
 
             let json_str = rest[digit_end..].trim_start();
-            let parsed = serde_json::from_str::<CommandArgument>(json_str).map_err(|e| {
+            let parsed = normalize_raycast_argument_json(json_str, index).map_err(|message| {
                 HeaderError::InvalidArgumentJson {
                     line: line_no,
-                    message: e.to_string(),
+                    message,
                 }
             })?;
 
@@ -153,6 +224,7 @@ fn parse_mode(value: &str) -> Result<ScriptMode, HeaderError> {
         "compact" => Ok(ScriptMode::Compact),
         "fullOutput" => Ok(ScriptMode::FullOutput),
         "inline" => Ok(ScriptMode::Inline),
+        "terminal" => Ok(ScriptMode::Terminal),
         other => Err(HeaderError::InvalidMode {
             value: other.to_string(),
         }),
@@ -222,6 +294,9 @@ mod tests {
                 mode: ScriptMode::Compact,
                 refresh_time_seconds: None,
                 refresh_time_clamped: false,
+                package_name: None,
+                current_directory_path: None,
+                needs_confirmation: false,
             }
         );
     }
@@ -538,5 +613,32 @@ mod tests {
         let content = "# @meridian.refreshTime 30\n";
         let err = parse_header(content).unwrap_err();
         assert!(matches!(err, HeaderError::InvalidRefreshTime { .. }));
+    }
+
+    #[test]
+    fn parses_raycast_headers_and_terminal_mode() {
+        let content = concat!(
+            "#!/usr/bin/env node\n",
+            "// @raycast.schemaVersion 1\n",
+            "// @raycast.title Deploy Preview\n",
+            "// @raycast.mode terminal\n",
+            "// @raycast.packageName Developer Tools\n",
+            "// @raycast.currentDirectoryPath ~/Projects\n",
+            "// @raycast.needsConfirmation true\n",
+            "// @raycast.argument1 { \"type\": \"text\", \"placeholder\": \"Branch Name\", \"optional\": true }\n",
+        );
+        let result = parse_header(content).unwrap();
+        assert_eq!(result.title.as_deref(), Some("Deploy Preview"));
+        assert_eq!(result.mode, ScriptMode::Terminal);
+        assert_eq!(result.package_name.as_deref(), Some("Developer Tools"));
+        assert_eq!(result.current_directory_path.as_deref(), Some("~/Projects"));
+        assert!(result.needs_confirmation);
+        assert_eq!(result.arguments.len(), 1);
+        assert_eq!(result.arguments[0].name, "branch_name");
+        assert_eq!(
+            result.arguments[0].placeholder.as_deref(),
+            Some("Branch Name")
+        );
+        assert_eq!(result.arguments[0].required, Some(false));
     }
 }

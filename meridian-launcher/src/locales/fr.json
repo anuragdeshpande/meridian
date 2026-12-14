@@ -193,7 +193,12 @@
       "mode": "Mode",
       "theme_picker_description": "Thème de couleurs du lanceur et des réglages.",
       "theme_picker_aria": "Thème de couleurs",
-      "get_more_themes": "Plus de thèmes"
+      "get_more_themes": "Plus de thèmes",
+      "archipelago_icons": "Bibliothèque d’icônes Archipelago (Nucleo Pro)",
+      "archipelago_icons_description": "Utiliser automatiquement vos packs Nucleo Pro / Free d’Archipelago s’ils sont disponibles.",
+      "archipelago_icons_pro": "Connecté — Nucleo Pro ({count} icônes)",
+      "archipelago_icons_free": "Connecté — Nucleo Free ({count} icônes)",
+      "archipelago_icons_offline": "Archipelago non détecté — icônes intégrées utilisées"
     },
     "advanced": {
       "section_extension_surface": "Surface des extensions",
@@ -643,7 +648,12 @@
       "notify_on_success": "Prévenir quand un script se termine",
       "notify_on_success_description": "Afficher une notification système quand un script se termine avec succès. Les échecs sont toujours notifiés.",
       "keep_in_launcher": "Garder les scripts réussis dans la liste du lanceur",
-      "keep_in_launcher_description": "Garder une ligne « Terminé » dans le lanceur jusqu'à ce que vous la fermiez, pour pouvoir lire le résultat. Les échecs sont toujours conservés."
+      "keep_in_launcher_description": "Garder une ligne « Terminé » dans le lanceur jusqu'à ce que vous la fermiez, pour pouvoir lire le résultat. Les échecs sont toujours conservés.",
+      "preferred_terminal": "Terminal préféré",
+      "preferred_terminal_description": "Terminal utilisé pour les scripts en mode terminal ou Ouvrir dans le terminal.",
+      "terminal_auto": "Défaut système",
+      "inline_shell_runner": "Exécution shell en ligne (> commande)",
+      "inline_shell_runner_description": "Commencez une recherche par > pour exécuter des commandes shell dans le lanceur ou le terminal."
     },
     "runtimes": {
       "title": "Composants installés",
@@ -1530,7 +1540,12 @@
         "add_dir": "Ajouter un dossier de scripts",
         "add_dir_desc": "Choisir un autre dossier à surveiller",
         "make_exec": "Rendre exécutable",
-        "make_exec_desc": "Autoriser le fichier de script sélectionné à s'exécuter"
+        "make_exec_desc": "Autoriser le fichier de script sélectionné à s'exécuter",
+        "run_terminal": "Exécuter dans le terminal",
+        "run_terminal_desc": "Exécuter le script sélectionné dans votre terminal préféré",
+        "copy_output": "Copier la sortie",
+        "open_in_terminal": "Ouvrir dans le terminal",
+        "rerun": "Relancer"
       },
       "ui": {
         "list_aria": "Scripts et problèmes",

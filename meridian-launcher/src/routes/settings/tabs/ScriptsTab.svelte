@@ -6,12 +6,15 @@
     scriptsPickDirectory,
     scriptsAddDirectory,
     scriptsRemoveDirectory,
+    scriptsDetectTerminals,
+    type TerminalAppInfo,
   } from '../../../lib/ipc/commands';
   import { logService } from '../../../services/log/logService';
   import { t } from '../../../services/i18n';
   import { settingsService } from '../../../services/settings/settingsService.svelte';
 
   let directories = $state<string[]>([]);
+  let installedTerminals = $state<TerminalAppInfo[]>([]);
   let isLoading = $state(true);
   let isBrowsing = $state(false);
   let errorMessage = $state<string | null>(null);
@@ -19,6 +22,12 @@
   let notifyOnSuccess = $derived(settingsService.currentSettings.scripts?.notifyOnSuccess ?? true);
   let keepSuccessfulInLauncher = $derived(
     settingsService.currentSettings.scripts?.keepSuccessfulInLauncher ?? true,
+  );
+  let preferredTerminal = $derived(
+    settingsService.currentSettings.scripts?.preferredTerminal ?? 'auto',
+  );
+  let enableInlineShellRunner = $derived(
+    settingsService.currentSettings.scripts?.enableInlineShellRunner ?? true,
   );
 
   async function handleToggleNotifyOnSuccess() {
@@ -28,6 +37,16 @@
   async function handleToggleKeepSuccessful() {
     await settingsService.updateSettings('scripts', {
       keepSuccessfulInLauncher: !keepSuccessfulInLauncher,
+    });
+  }
+
+  async function handleTerminalChange(value: string) {
+    await settingsService.updateSettings('scripts', { preferredTerminal: value });
+  }
+
+  async function handleToggleInlineShell() {
+    await settingsService.updateSettings('scripts', {
+      enableInlineShellRunner: !enableInlineShellRunner,
     });
   }
 
@@ -41,7 +60,11 @@
 
   onMount(async () => {
     try {
-      await fetchDirectories();
+      const [, terminals] = await Promise.all([
+        fetchDirectories(),
+        scriptsDetectTerminals().catch(() => [] as TerminalAppInfo[]),
+      ]);
+      installedTerminals = terminals;
     } finally {
       isLoading = false;
     }
@@ -95,6 +118,28 @@
       description={t('settings.scripts.keep_in_launcher_description')}
     >
       <Toggle checked={keepSuccessfulInLauncher} onchange={handleToggleKeepSuccessful} />
+    </SettingsRow>
+    <SettingsRow
+      label={t('settings.scripts.preferred_terminal')}
+      description={t('settings.scripts.preferred_terminal_description')}
+    >
+      <select
+        class="terminal-select"
+        value={preferredTerminal}
+        onchange={(e) => handleTerminalChange(e.currentTarget.value)}
+        aria-label={t('settings.scripts.preferred_terminal')}
+      >
+        <option value="auto">{t('settings.scripts.terminal_auto')}</option>
+        {#each installedTerminals as term (term.id)}
+          <option value={term.id}>{term.name}</option>
+        {/each}
+      </select>
+    </SettingsRow>
+    <SettingsRow
+      label={t('settings.scripts.inline_shell_runner')}
+      description={t('settings.scripts.inline_shell_runner_description')}
+    >
+      <Toggle checked={enableInlineShellRunner} onchange={handleToggleInlineShell} />
     </SettingsRow>
   </SettingsCard>
 </div>
@@ -223,5 +268,16 @@
     text-align: center;
     color: var(--text-tertiary);
     font-size: var(--font-size-sm);
+  }
+
+  .terminal-select {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    font-family: var(--font-ui);
+    cursor: default;
   }
 </style>

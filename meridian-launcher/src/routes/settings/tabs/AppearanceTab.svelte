@@ -20,6 +20,7 @@
   import { feedbackService } from '../../../services/feedback/feedbackService.svelte';
   import { t } from '../../../services/i18n';
   import { logService } from '../../../services/log/logService';
+  import { archipelagoIconService } from '../../../services/icon/archipelagoIconService.svelte';
   import { settingsService } from '../../../services/settings/settingsService.svelte';
   import { applyTheme, removeTheme } from '../../../services/theme/themeService';
   import type { SettingsHandler } from '../settingsHandlers.svelte';
@@ -68,6 +69,7 @@
   );
 
   onMount(async () => {
+    void archipelagoIconService.init();
     try {
       const records = await discoverExtensions();
       themeExtensions = (records ?? [])
@@ -89,6 +91,21 @@
         context: { message: t('settings.general.error_load_themes') },
       });
     }
+  });
+
+  const archipelagoIconsSubtitle = $derived.by(() => {
+    const s = archipelagoIconService.status;
+    if (s.nucleoProInstalled) {
+      return t('settings.appearance.archipelago_icons_pro', {
+        count: s.nucleoProCount.toLocaleString(),
+      });
+    }
+    if (s.nucleoFreeInstalled) {
+      return t('settings.appearance.archipelago_icons_free', {
+        count: s.nucleoFreeCount.toLocaleString(),
+      });
+    }
+    return t('settings.appearance.archipelago_icons_offline');
   });
 
   async function selectLaunchView(launchView: 'default' | 'compact') {
@@ -274,6 +291,21 @@
           settingsService.updateSettings('appearance', {
             hudFollowCursor: !handler.settings.appearance.hudFollowCursor,
           })}
+      />
+    </SettingsRow>
+    <SettingsRow
+      label={t('settings.appearance.archipelago_icons')}
+      description={archipelagoIconsSubtitle}
+    >
+      <Toggle
+        checked={settingsService.currentSettings.appearance?.useArchipelagoIcons ?? true}
+        onchange={async () => {
+          const current = settingsService.currentSettings.appearance?.useArchipelagoIcons ?? true;
+          await settingsService.updateSettings('appearance', {
+            useArchipelagoIcons: !current,
+          });
+          await archipelagoIconService.refresh();
+        }}
       />
     </SettingsRow>
   </div>

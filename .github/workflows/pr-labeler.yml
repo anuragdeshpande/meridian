@@ -14,7 +14,7 @@ concurrency:
 jobs:
   label:
     name: Label PR from title
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 5
     steps:
       - name: Sync conventional-commit label

@@ -193,7 +193,12 @@
       "mode": "模式",
       "theme_picker_description": "启动器和设置的配色主题。",
       "theme_picker_aria": "配色主题",
-      "get_more_themes": "获取更多主题"
+      "get_more_themes": "获取更多主题",
+      "archipelago_icons": "Archipelago 图标库 (Nucleo Pro)",
+      "archipelago_icons_description": "当本地 Archipelago 已配置 Nucleo Pro / Free 时自动使用其图标。",
+      "archipelago_icons_pro": "已连接 — Nucleo Pro（{count} 个图标）",
+      "archipelago_icons_free": "已连接 — Nucleo Free（{count} 个图标）",
+      "archipelago_icons_offline": "未检测到 Archipelago — 使用内置图标"
     },
     "advanced": {
       "section_extension_surface": "扩展展示范围",
@@ -643,7 +648,12 @@
       "notify_on_success": "脚本完成时通知",
       "notify_on_success_description": "脚本成功完成时显示系统通知。失败时始终会通知。",
       "keep_in_launcher": "在启动器列表中保留成功的脚本",
-      "keep_in_launcher_description": "在启动器中保留“已完成”行直到被关闭，以便查看其输出。失败的脚本始终会保留。"
+      "keep_in_launcher_description": "在启动器中保留“已完成”行直到被关闭，以便查看其输出。失败的脚本始终会保留。",
+      "preferred_terminal": "首选终端",
+      "preferred_terminal_description": "用于 terminal 模式脚本或在终端中打开命令的终端应用。",
+      "terminal_auto": "系统默认",
+      "inline_shell_runner": "内联 Shell 运行器 (> 命令)",
+      "inline_shell_runner_description": "以 > 开头输入命令，可在启动器内运行并查看输出或跳转到首选终端。"
     },
     "runtimes": {
       "title": "已安装的运行时",
@@ -1530,7 +1540,12 @@
         "add_dir": "添加脚本目录",
         "add_dir_desc": "选择另一个要监视的目录",
         "make_exec": "设为可执行",
-        "make_exec_desc": "允许所选脚本文件运行"
+        "make_exec_desc": "允许所选脚本文件运行",
+        "run_terminal": "在终端中运行",
+        "run_terminal_desc": "在您的首选终端中运行所选脚本",
+        "copy_output": "复制输出",
+        "open_in_terminal": "在终端中打开",
+        "rerun": "重新运行"
       },
       "ui": {
         "list_aria": "脚本与问题",

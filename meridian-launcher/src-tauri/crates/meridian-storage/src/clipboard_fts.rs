@@ -16,6 +16,9 @@ use std::sync::Mutex;
 /// "indexing" }` so the UI can show a hint.
 pub static FTS_READY: AtomicBool = AtomicBool::new(false);
 
+#[cfg(test)]
+pub(crate) static FTS_READY_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 pub fn is_ready() -> bool {
     FTS_READY.load(Ordering::Acquire)
 }
@@ -747,11 +750,9 @@ mod rebuild_tests {
 
     #[test]
     fn is_ready_flips_on_mark_ready() {
-        // Reset to a known state first (test isolation note: FTS_READY is
-        // a process-wide atomic; tests that run in parallel could
-        // interfere. Use #[serial] if the launcher has serial-test —
-        // otherwise accept that this test only checks the API surface
-        // and not the strict default).
+        let _guard = FTS_READY_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         FTS_READY.store(false, std::sync::atomic::Ordering::Release);
         assert!(!is_ready());
         mark_ready();

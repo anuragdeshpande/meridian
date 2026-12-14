@@ -18,6 +18,7 @@ vi.mock('./dispatch', () => ({
 }));
 
 vi.mock('./ScriptLibraryView.svelte', () => ({ default: {} }));
+vi.mock('./ScriptOutputView.svelte', () => ({ default: {} }));
 
 vi.mock('../../services/action/actionService.svelte', () => ({
   actionService: {
