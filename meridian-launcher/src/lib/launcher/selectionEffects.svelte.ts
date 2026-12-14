@@ -23,6 +23,7 @@ import { untrack } from 'svelte';
 import { createRootFileIconCache } from './rootFileIcons.svelte';
 import { buildFileActions } from '../../built-in-features/file-search/fileActions';
 import { preferencesPromptStore } from '../../services/extension/preferencesPromptStore.svelte';
+import { widgetService } from '../../built-in-features/widgets/widgetService.svelte';
 
 export function setupSelectionEffects(state: LauncherState) {
   const rootFileIcons = createRootFileIconCache();
@@ -59,7 +60,13 @@ export function setupSelectionEffects(state: LauncherState) {
 
     if (currentQuery !== lastQuery) {
       lastQuery = currentQuery;
+      widgetService.exitFocus();
       searchStores.selectedIndex = 0;
+      return;
+    }
+
+    if (widgetService.focusActive) {
+      searchStores.selectedIndex = -1;
       return;
     }
 

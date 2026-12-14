@@ -4,7 +4,23 @@
   import { widgetService } from '../../built-in-features/widgets/widgetService.svelte';
   import { viewManager } from '../../services/extension/viewManager.svelte';
 
+  let {
+    onopenactions,
+  }: {
+    onopenactions?: (slotId: string) => void;
+  } = $props();
+
   const slots = $derived(widgetService.slots);
+  const focusActive = $derived(widgetService.focusActive);
+  const selectedSlotId = $derived(widgetService.selectedSlotId);
+  const selectedItemIndex = $derived(widgetService.selectedItemIndex);
+  const modifierMode = $derived(widgetService.modifierNumberMode);
+  const selectedTitle = $derived.by(() => {
+    if (!focusActive || !selectedSlotId) return '';
+    const slot = slots.find((s) => s.id === selectedSlotId);
+    if (!slot) return '';
+    return widgetService.getDefinition(slot.widgetId)?.title ?? slot.widgetId;
+  });
 
   onMount(() => {
     void widgetService.init();
@@ -29,14 +45,21 @@
       </button>
     </div>
 
-    <div class="root-widgets-grid">
+    <div class="root-widgets-grid" role="group" aria-label="Pinned widgets">
       {#each slots as slot, idx (slot.id)}
+        {@const isCardSelected = focusActive && selectedSlotId === slot.id}
         <WidgetCard
           {slot}
           definition={widgetService.getDefinition(slot.widgetId)}
           snapshot={widgetService.snapshots[slot.widgetId]}
+          selected={isCardSelected}
+          selectedItemIndex={isCardSelected ? selectedItemIndex : -1}
+          showLocalNumbers={isCardSelected && modifierMode === 'local'}
+          globalNumber={modifierMode === 'global' && idx < 9 ? idx + 1 : undefined}
           canMoveLeft={idx > 0}
           canMoveRight={idx < slots.length - 1}
+          onselect={() => widgetService.enterFocus(slot.id)}
+          onopenactions={() => onopenactions?.(slot.id)}
           onrefresh={() => void widgetService.refreshSlot(slot.widgetId)}
           onmove={(delta) => void widgetService.moveSlot(slot.id, delta)}
           onresize={(size) => void widgetService.resizeSlot(slot.id, size)}
@@ -45,6 +68,10 @@
         />
       {/each}
     </div>
+
+    <span class="sr-only" aria-live="polite">
+      {selectedTitle ? `${selectedTitle} widget selected` : ''}
+    </span>
   </section>
 {/if}
 
@@ -91,5 +118,16 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-2);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 </style>

@@ -6,6 +6,7 @@
   import SearchResultsArea from '../components/layout/SearchResultsArea.svelte';
   import RootWidgetStrip from '../components/widgets/RootWidgetStrip.svelte';
   import { widgetService } from '../built-in-features/widgets/widgetService.svelte';
+  import { buildWidgetActions } from '../built-in-features/widgets/widgetActions';
   import ShortcutCaptureOverlay from '../components/layout/ShortcutCaptureOverlay.svelte';
   import { AliasCapture } from '../built-in-features/aliases';
   import SearchHeader from '../components/layout/SearchHeader.svelte';
@@ -19,6 +20,7 @@
   import { searchService } from '../services/search/SearchService';
   import { searchOrchestrator } from '../services/search/searchOrchestrator.svelte';
   import extensionManager from '../services/extension/extensionManager.svelte';
+  import { viewManager } from '../services/extension/viewManager.svelte';
   import { settingsService } from '../services/settings/settingsService.svelte';
   import {
     CompactSyncService,
@@ -35,7 +37,7 @@
   import { resolveCommandArguments } from '../lib/ipc/argumentModelCommands';
   import { commandArgDefaultsGet } from '../lib/ipc/commandArgDefaultsCommands';
   import { argumentHintVersion } from '../lib/launcher/argumentHintVersion.svelte';
-  import { resetLauncherState } from '../lib/launcher/launcherReset';
+  import { registerResetStateListener, resetLauncherState } from '../lib/launcher/launcherReset';
   import type { CommandArgument } from 'meridian-sdk/contracts';
   import { developerSettingsService } from '../services/settings/developerSettingsService.svelte';
   import { type UnlistenFn } from '@tauri-apps/api/event';
@@ -149,6 +151,122 @@
     onCompactExpand: () => {
       compactSync.compactExpanded = true;
     },
+    widgets: {
+      isAvailable: () =>
+        !isCompactIdle &&
+        controller.localSearchValue.trim() === '' &&
+        !controller.activeViewVal &&
+        !preferencesPromptStore.active &&
+        widgetService.enabled &&
+        widgetService.slots.length > 0,
+      isFocused: () => widgetService.focusActive,
+      enter: () => widgetService.enterFocus(),
+      exit: () => widgetService.exitFocus(),
+      move: (direction) => widgetService.moveFocus(direction),
+      cycleItem: (delta) => widgetService.cycleSubItem(delta),
+      runPrimary: () => widgetService.runSelectedPrimaryAction(),
+      isSelectedMedia: () => widgetService.isSelectedMedia(),
+      runLocalNumber: (digit) => widgetService.runLocalNumberShortcut(digit),
+      runGlobalNumber: (digit) => widgetService.runGlobalNumberShortcut(digit),
+      moveSlot: (delta) => {
+        const slot = widgetService.getSelectedSlot();
+        if (slot) void widgetService.moveSlot(slot.id, delta);
+      },
+      stepMedia: (delta) => {
+        const slot = widgetService.getSelectedSlot();
+        if (!slot) return;
+        const snap = widgetService.snapshots[slot.widgetId];
+        if (snap?.template.kind !== 'media') return;
+        const fn = delta === -1 ? snap.template.onPrevious : snap.template.onNext;
+        if (!fn) return;
+        void Promise.resolve(fn()).then(() => widgetService.refreshSlot(slot.widgetId));
+      },
+      scrollToTop: () => {
+        if (shellContentEl) shellContentEl.scrollTop = 0;
+      },
+    },
+  });
+
+  const isRootWidgetContext = $derived(
+    !isCompactIdle &&
+      !controller.activeViewVal &&
+      !preferencesPromptStore.active &&
+      !controller.activeContext &&
+      controller.localSearchValue.trim() === '' &&
+      widgetService.enabled &&
+      widgetService.slots.length > 0,
+  );
+
+  // Sync unified ⌘K Action Panel entries for whichever Root Search widget is focused.
+  $effect(() => {
+    if (!isRootWidgetContext || !widgetService.focusActive) return;
+    const slot = widgetService.getSelectedSlot();
+    if (!slot) return;
+    const slots = widgetService.slots;
+    const slotIdx = slots.findIndex((s) => s.id === slot.id);
+    const def = widgetService.getDefinition(slot.widgetId);
+    const snap = widgetService.snapshots[slot.widgetId];
+    const selectedItemIdx = widgetService.selectedItemIndex;
+
+    const actions = buildWidgetActions(slot, slotIdx, slots.length, def, snap, selectedItemIdx, {
+      onRefresh: () => widgetService.refreshSlot(slot.widgetId),
+      onMove: (delta) => widgetService.moveSlot(slot.id, delta),
+      onResize: (size) => widgetService.resizeSlot(slot.id, size),
+      onRemove: () => widgetService.removeSlot(slot.id),
+      onManage: () => {
+        widgetService.exitFocus();
+        searchStores.selectedIndex = 0;
+        viewManager.navigateToView('widgets/WidgetManagerView');
+      },
+      onHideAll: async () => {
+        widgetService.exitFocus();
+        searchStores.selectedIndex = 0;
+        await widgetService.setEnabled(false);
+      },
+      onCycleItem: (delta) => widgetService.cycleSubItem(delta),
+    });
+
+    const wrapped = actions.map((action) => ({
+      ...action,
+      execute: async () => {
+        await action.execute();
+        bottomActionBarInstance?.closeActionList();
+      },
+    }));
+
+    for (const action of wrapped) {
+      actionService.registerAction(action);
+    }
+
+    return () => {
+      for (const action of wrapped) {
+        actionService.unregisterAction(action.id);
+      }
+    };
+  });
+
+  $effect(() => {
+    const unregReset = registerResetStateListener(() => widgetService.exitFocus());
+    return () => {
+      unregReset();
+    };
+  });
+
+  $effect(() => {
+    if (!isRootWidgetContext && widgetService.focusActive) {
+      widgetService.exitFocus();
+    }
+  });
+
+  const focusedWidgetPrimary = $derived.by(() => {
+    if (!isRootWidgetContext || !widgetService.focusActive) return null;
+    const action = widgetService.getSelectedPrimaryAction();
+    if (!action) return null;
+    return {
+      label: action.label,
+      shortcut: 'Enter',
+      onclick: () => widgetService.runSelectedPrimaryAction(),
+    };
   });
 
   function handleActionPanelClose() {
@@ -187,6 +305,20 @@
   $effect(() => {
     const handleBlur = () => {
       compactSync.compactExpanded = false;
+      widgetService.setModifierNumberMode('none');
+    };
+    const updateModifierHints = (e: KeyboardEvent) => {
+      if (!isRootWidgetContext || isActionPanelOpen || isAnyModalOpen(document)) {
+        widgetService.setModifierNumberMode('none');
+        return;
+      }
+      if (widgetService.focusActive && (e.metaKey || e.ctrlKey) && !e.altKey) {
+        widgetService.setModifierNumberMode('local');
+      } else if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        widgetService.setModifierNumberMode('global');
+      } else {
+        widgetService.setModifierNumberMode('none');
+      }
     };
     const handleFocus = () => {
       if (!isAnyModalOpen(document) && !isActionPanelOpen) {
@@ -195,6 +327,8 @@
     };
     document.addEventListener('click', keyboard.maintainSearchFocus, true);
     window.addEventListener('keydown', keyboard.handleGlobalKeydown, true);
+    window.addEventListener('keydown', updateModifierHints, true);
+    window.addEventListener('keyup', updateModifierHints, true);
     window.addEventListener('blur', handleBlur);
     window.addEventListener('focus', handleFocus);
 
@@ -208,6 +342,7 @@
       // The macOS panel delegate fires this even when focus_locked keeps the
       // launcher visible behind a modal — that is not a hide.
       widgetService.setVisible(false);
+      widgetService.setModifierNumberMode('none');
       if (isActionPanelOpen) {
         isActionPanelOpen = false;
         keyboard.restoreSearchFocus();
@@ -244,6 +379,8 @@
 
     return () => {
       window.removeEventListener('keydown', keyboard.handleGlobalKeydown, true);
+      window.removeEventListener('keydown', updateModifierHints, true);
+      window.removeEventListener('keyup', updateModifierHints, true);
       document.removeEventListener('click', keyboard.maintainSearchFocus, true);
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('focus', handleFocus);
@@ -500,6 +637,12 @@
   // Prefer the stable SearchResult.name; fall back to the rendered title
   // while the original is briefly null mid-refresh.
   const actionPopupHeaderName = $derived.by(() => {
+    if (isRootWidgetContext && widgetService.focusActive) {
+      const slot = widgetService.getSelectedSlot();
+      if (slot) {
+        return widgetService.getDefinition(slot.widgetId)?.title ?? slot.widgetId;
+      }
+    }
     const original = controller.currentSelectedItemOriginal?.name;
     if (original) return original;
     const idx = controller.selectedIndexVal;
@@ -589,11 +732,18 @@
       <ExtensionViewContainer activeView={controller.activeViewVal} {extensionManager} />
     {:else if !isCompactIdle}
       {#if controller.localSearchValue.trim() === '' && widgetService.enabled && widgetService.slots.length > 0}
-        <RootWidgetStrip />
+        <RootWidgetStrip
+          onopenactions={async (slotId) => {
+            widgetService.enterFocus(slotId);
+            searchStores.selectedIndex = -1;
+            await tick();
+            actionService.openActionPanel();
+          }}
+        />
       {/if}
       <SearchResultsArea
         items={controller.searchResultItemsMapped}
-        selectedIndex={controller.selectedIndexVal}
+        selectedIndex={widgetService.focusActive ? -1 : controller.selectedIndexVal}
         isSearchLoading={controller.isSearchLoadingVal}
         localSearchValue={controller.localSearchValue}
         showSections={controller.localSearchValue.trim() === ''}
@@ -630,6 +780,7 @@
   <BottomActionBar
     bind:this={bottomActionBarInstance}
     selectedItem={controller.currentSelectedItemOriginal}
+    overridePrimaryAction={focusedWidgetPrimary}
     isActionListOpen={isActionPanelOpen}
     {isCompactIdle}
     argumentValidationError={argumentFeedback}

@@ -2,6 +2,8 @@ import { invokeSafe } from './invokeSafe';
 
 export interface ArchipelagoIconsStatus {
   available: boolean;
+  archipelagoReachable: boolean;
+  externalApiEnabled: boolean;
   nucleoProInstalled: boolean;
   nucleoProCount: number;
   nucleoFreeInstalled: boolean;

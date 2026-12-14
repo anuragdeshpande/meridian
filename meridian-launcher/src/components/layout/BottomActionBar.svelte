@@ -21,6 +21,7 @@
 
   let {
     selectedItem = null,
+    overridePrimaryAction = null,
     isActionListOpen = false,
     isCompactIdle = false,
     argumentValidationError = null,
@@ -29,6 +30,11 @@
     onexpand,
   }: {
     selectedItem?: SearchResult | null;
+    overridePrimaryAction?: {
+      label: string;
+      shortcut?: string;
+      onclick?: () => void;
+    } | null;
     isActionListOpen: boolean;
     isCompactIdle?: boolean;
     /**
@@ -93,18 +99,28 @@
     actionService.activeViewPrimaryAction ?? null,
   );
   let effectiveViewLabel = $derived(
-    viewPrimaryAction?.label ?? viewManager.activeViewPrimaryActionLabel,
+    overridePrimaryAction?.label ??
+      viewPrimaryAction?.label ??
+      viewManager.activeViewPrimaryActionLabel,
   );
   let effectiveViewShortcut = $derived(
-    viewPrimaryAction
-      ? (viewPrimaryAction.shortcut ?? null)
-      : viewManager.activeViewPrimaryActionLabel
-        ? 'Enter'
-        : null,
+    overridePrimaryAction
+      ? (overridePrimaryAction.shortcut ?? 'Enter')
+      : viewPrimaryAction
+        ? (viewPrimaryAction.shortcut ?? null)
+        : viewManager.activeViewPrimaryActionLabel
+          ? 'Enter'
+          : null,
   );
-  let effectiveViewDisabled = $derived(Boolean(viewPrimaryAction?.disabled));
+  let effectiveViewDisabled = $derived(
+    overridePrimaryAction ? false : Boolean(viewPrimaryAction?.disabled),
+  );
 
   function handlePrimaryActionClick() {
+    if (overridePrimaryAction) {
+      overridePrimaryAction.onclick?.();
+      return;
+    }
     if (!viewPrimaryAction || viewPrimaryAction.disabled) return;
     void invokeAction(viewPrimaryAction, { reportSuccess: false });
   }
@@ -170,14 +186,18 @@
     {/if}
 
     <PrimaryActionDisplay
-      selectedItem={viewManager.activeView || effectiveViewLabel ? null : selectedItem}
+      selectedItem={overridePrimaryAction || viewManager.activeView || effectiveViewLabel
+        ? null
+        : selectedItem}
       activeViewLabel={effectiveViewLabel}
       activeViewShortcut={effectiveViewShortcut}
       disabled={effectiveViewDisabled}
-      onclick={viewPrimaryAction ? handlePrimaryActionClick : undefined}
+      onclick={overridePrimaryAction?.onclick || viewPrimaryAction
+        ? handlePrimaryActionClick
+        : undefined}
     />
 
-    {#if (viewManager.activeView || effectiveViewLabel ? null : selectedItem) || effectiveViewLabel}
+    {#if (overridePrimaryAction || viewManager.activeView || effectiveViewLabel ? null : selectedItem) || effectiveViewLabel}
       <span aria-hidden="true" class="bottom-bar-separator"></span>
     {/if}
 

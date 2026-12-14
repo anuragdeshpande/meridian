@@ -5,11 +5,25 @@ import { getCompactSyncService } from '../../services/launcher/compactSyncServic
 import { logService } from '../../services/log/logService';
 import { registerLauncherResetHook } from '../ipc/windowCommands';
 
+const resetStateListeners = new Set<() => void>();
+
+/**
+ * Subscribe transient launcher UI state (e.g. widget keyboard focus) to root
+ * reset without pulling feature modules into the low-level reset path.
+ */
+export function registerResetStateListener(listener: () => void): () => void {
+  resetStateListeners.add(listener);
+  return () => resetStateListeners.delete(listener);
+}
+
 // The reset mechanism is instruction-driven: callers explicitly request root
 // search, while Rust owns the elapsed-time pop-to-root policy and deadline.
 // goBack() must strictly shrink the stack; bail out if it does not rather than
 // spin forever.
 export function resetLauncherState(): void {
+  for (const listener of resetStateListeners) {
+    listener();
+  }
   preferencesPromptStore.close();
   let prev = viewManager.getNavigationStackSize();
   while (prev > 0) {

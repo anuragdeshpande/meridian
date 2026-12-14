@@ -5,10 +5,17 @@ import { appListen } from '../../lib/ipc/bridgeEvents';
 import { listRaycastWidgets, type RaycastAvailableWidget } from '../../lib/ipc/commands';
 import { raycastLaunchCommand, raycastStopSession } from '../../lib/ipc/raycastExtensionCommands';
 import { logService } from '../../services/log/logService';
+import { feedbackService } from '../../services/feedback/feedbackService.svelte';
 import { settingsService } from '../../services/settings/settingsService.svelte';
 import type { WidgetSize, WidgetSlotConfig } from '../../services/settings/types/AppSettingsType';
 import { BUILTIN_WIDGET_DEFINITIONS } from './builtinProviders';
 import { adaptRaycastWidgetTree } from './raycastWidgetAdapter';
+import {
+  getAdjacentWidgetSlot,
+  getWidgetActionableItems,
+  getWidgetPrimaryAction,
+  type WidgetActionableItem,
+} from './widgetNavigation';
 import type { WidgetDefinition, WidgetSnapshot } from './types';
 
 export const DEFAULT_WIDGET_SLOTS: WidgetSlotConfig[] = [
@@ -42,10 +49,15 @@ class WidgetService {
   snapshots = $state<Record<string, WidgetSnapshot>>({});
   raycastWidgets = $state<RaycastAvailableWidget[]>([]);
   isVisible = $state(false);
+  focusActive = $state(false);
+  selectedSlotId = $state<string | null>(null);
+  selectedItemIndex = $state(-1);
+  modifierNumberMode = $state<'none' | 'local' | 'global'>('none');
 
   private refreshInFlight = new Set<string>();
   private tickHandle: ReturnType<typeof setInterval> | null = null;
   private listenerUnlisten: UnlistenFn | null = null;
+  private timerFireUnlisten: UnlistenFn | null = null;
   private listenerInitStarted = false;
   private activeRaycastSessions = new Map<string, string>();
 
@@ -141,6 +153,27 @@ class WidgetService {
             isLoading: Boolean(payload.isLoading),
           };
         }
+      });
+      this.timerFireUnlisten = await appListen<{
+        extensionId?: string;
+        argsJson?: string;
+      }>('meridian:timer:fire', ({ payload }) => {
+        if (payload?.extensionId !== 'builtin.timers') return;
+        let label = 'Timer';
+        try {
+          const parsed = JSON.parse(payload.argsJson || '{}') as { label?: string; title?: string };
+          label = parsed.label || parsed.title || 'Timer';
+        } catch {
+          // Keep fallback label
+        }
+        void feedbackService.report({
+          source: 'frontend',
+          kind: 'info',
+          severity: 'info',
+          retryable: false,
+          context: { message: `Timer finished: ${label}` },
+        });
+        void this.refreshSlot('builtin.timers');
       });
     } catch (err) {
       logService.debug(`[widgets] listener attach skipped: ${String(err)}`);
@@ -295,8 +328,150 @@ class WidgetService {
       enabled,
       items: this.slots,
     });
-    if (enabled && this.isVisible) {
+    if (!enabled) {
+      this.exitFocus();
+    } else if (this.isVisible) {
       void this.refreshVisibleSlots();
+    }
+  }
+
+  getSelectedSlot(): WidgetSlotConfig | null {
+    const currentSlots = this.slots;
+    if (currentSlots.length === 0) return null;
+    if (this.selectedSlotId) {
+      const found = currentSlots.find((s) => s.id === this.selectedSlotId);
+      if (found) return found;
+    }
+    return currentSlots[0];
+  }
+
+  getSelectedPrimaryAction(): WidgetActionableItem | null {
+    const slot = this.getSelectedSlot();
+    if (!slot) return null;
+    const def = this.getDefinition(slot.widgetId);
+    const snap = this.snapshots[slot.widgetId];
+    return getWidgetPrimaryAction(slot, def, snap, this.selectedItemIndex, () =>
+      this.refreshSlot(slot.widgetId),
+    );
+  }
+
+  isSelectedMedia(): boolean {
+    if (!this.focusActive) return false;
+    const slot = this.getSelectedSlot();
+    if (!slot) return false;
+    return this.snapshots[slot.widgetId]?.template.kind === 'media';
+  }
+
+  enterFocus(slotId?: string): void {
+    const currentSlots = this.slots;
+    if (!this.enabled || currentSlots.length === 0) {
+      this.exitFocus();
+      return;
+    }
+    const preferred =
+      slotId && currentSlots.some((s) => s.id === slotId)
+        ? slotId
+        : this.selectedSlotId && currentSlots.some((s) => s.id === this.selectedSlotId)
+          ? this.selectedSlotId
+          : currentSlots[0].id;
+    this.focusActive = true;
+    this.selectedSlotId = preferred;
+    this.selectedItemIndex = -1;
+  }
+
+  exitFocus(): void {
+    this.focusActive = false;
+    this.selectedItemIndex = -1;
+    this.modifierNumberMode = 'none';
+  }
+
+  moveFocus(direction: 'left' | 'right' | 'up' | 'down'): 'moved' | 'exit-to-results' {
+    const currentSlots = this.slots;
+    if (currentSlots.length === 0) {
+      this.exitFocus();
+      return 'exit-to-results';
+    }
+    const nav = getAdjacentWidgetSlot(currentSlots, this.selectedSlotId, direction);
+    if (nav.kind === 'exit-to-results' || nav.kind === 'none') {
+      this.exitFocus();
+      return 'exit-to-results';
+    }
+    if (nav.slotId !== this.selectedSlotId) {
+      this.selectedSlotId = nav.slotId;
+      this.selectedItemIndex = -1;
+    }
+    return 'moved';
+  }
+
+  cycleSubItem(delta: -1 | 1): void {
+    const slot = this.getSelectedSlot();
+    if (!slot) return;
+    const items = getWidgetActionableItems(this.snapshots[slot.widgetId]);
+    if (items.length === 0) {
+      this.selectedItemIndex = -1;
+      return;
+    }
+    // Cycle cleanly through: -1 (whole widget) -> 0 .. len-1 -> -1
+    const totalStates = items.length + 1;
+    const currentPos = this.selectedItemIndex < 0 ? 0 : this.selectedItemIndex + 1;
+    const nextPos = (currentPos + delta + totalStates) % totalStates;
+    this.selectedItemIndex = nextPos === 0 ? -1 : nextPos - 1;
+  }
+
+  async runPrimaryForSlot(slot: WidgetSlotConfig, itemIndex = -1): Promise<void> {
+    const def = this.getDefinition(slot.widgetId);
+    const snap = this.snapshots[slot.widgetId];
+    const action = getWidgetPrimaryAction(slot, def, snap, itemIndex, () =>
+      this.refreshSlot(slot.widgetId),
+    );
+    await action.run();
+    if (action.refreshAfter) {
+      await this.refreshSlot(slot.widgetId);
+    }
+  }
+
+  runSelectedPrimaryAction(): void {
+    const slot = this.getSelectedSlot();
+    if (!slot) return;
+    void this.runPrimaryForSlot(slot, this.selectedItemIndex);
+  }
+
+  runLocalNumberShortcut(oneBasedDigit: number): boolean {
+    if (!this.focusActive || oneBasedDigit < 1 || oneBasedDigit > 9) return false;
+    const slot = this.getSelectedSlot();
+    if (!slot) return false;
+    const snap = this.snapshots[slot.widgetId];
+    const items = getWidgetActionableItems(snap);
+    if (items.length === 0) {
+      if (oneBasedDigit === 1) {
+        void this.runPrimaryForSlot(slot, -1);
+        return true;
+      }
+      return false;
+    }
+    const target = items[oneBasedDigit - 1];
+    if (!target) return false;
+    this.selectedItemIndex = oneBasedDigit - 1;
+    void (async () => {
+      await target.run();
+      if (target.refreshAfter) {
+        await this.refreshSlot(slot.widgetId);
+      }
+    })();
+    return true;
+  }
+
+  runGlobalNumberShortcut(oneBasedDigit: number): boolean {
+    if (!this.enabled || oneBasedDigit < 1 || oneBasedDigit > 9) return false;
+    const targetSlot = this.slots[oneBasedDigit - 1];
+    if (!targetSlot) return false;
+    void this.runPrimaryForSlot(targetSlot, -1);
+    return true;
+  }
+
+  setModifierNumberMode(mode: 'none' | 'local' | 'global'): void {
+    if (this.modifierNumberMode !== mode) {
+      this.modifierNumberMode = mode;
     }
   }
 
@@ -317,8 +492,19 @@ class WidgetService {
 
   async removeSlot(slotId: string): Promise<void> {
     const removed = this.slots.find((s) => s.id === slotId);
+    const removedIdx = this.slots.findIndex((s) => s.id === slotId);
     const next = this.slots.filter((s) => s.id !== slotId);
     await this.saveSlots(next);
+    if (this.selectedSlotId === slotId) {
+      if (next.length === 0) {
+        this.exitFocus();
+        this.selectedSlotId = null;
+      } else {
+        const nextIdx = Math.min(Math.max(0, removedIdx), next.length - 1);
+        this.selectedSlotId = next[nextIdx].id;
+        this.selectedItemIndex = -1;
+      }
+    }
     if (removed) {
       const stillPinned = next.some((s) => s.widgetId === removed.widgetId);
       const rc = !stillPinned ? parseRaycastWidgetId(removed.widgetId) : null;
@@ -355,6 +541,8 @@ class WidgetService {
     this.stopTickLoop();
     this.listenerUnlisten?.();
     this.listenerUnlisten = null;
+    this.timerFireUnlisten?.();
+    this.timerFireUnlisten = null;
     this.listenerInitStarted = false;
   }
 }

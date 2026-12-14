@@ -250,6 +250,9 @@
   let isScopedCommandSearch = $derived(
     (settingsService.currentSettings?.search?.enableScopedSearch ?? true) && value.startsWith('@'),
   );
+  let showLauncherIcon = $derived(
+    settingsService.currentSettings?.appearance?.showLauncherIcon ?? true,
+  );
 
   // `accessoryRef` is exposed as a $bindable prop above so the global
   // keyboard chain (⌘P) can open the popover from outside this component.
@@ -295,32 +298,36 @@
   >
     <!-- The leading slot sits in the row-icon column, so the query starts on
          the same x as every row title below it. Inside a view the back button
-         takes the slot; at the root it shows the Meridian mark. -->
-    <span class="leading-slot">
-      {#if showBack}
-        <button
-          type="button"
-          class="back-button-new"
-          tabindex="-1"
-          onclick={handleBackClick}
-          title={t('search_header.go_back_title')}
-          aria-label={t('search_header.go_back')}
-        >
-          <KeyboardHint keys="←" />
-        </button>
-      {:else}
-        <svg class="meridian-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3.5 5.4 18.8h13.2L12 3.5Z" fill="currentColor" opacity="0.28" />
-          <path
-            d="M12 3.5 5.4 18.8M12 3.5l6.6 15.3"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-          />
-          <ellipse cx="12" cy="18.8" rx="6.6" ry="2" fill="currentColor" />
-        </svg>
-      {/if}
-    </span>
+         takes the slot; at the root it shows the Meridian mark (unless hidden). -->
+    {#if showBack || showLauncherIcon}
+      <span class="leading-slot">
+        {#if showBack}
+          <button
+            type="button"
+            class="back-button-new"
+            tabindex="-1"
+            onclick={handleBackClick}
+            title={t('search_header.go_back_title')}
+            aria-label={t('search_header.go_back')}
+          >
+            <KeyboardHint keys="←" />
+          </button>
+        {:else}
+          <svg class="meridian-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4.5" width="11.2" height="4.4" rx="2.2" fill="currentColor" />
+            <circle cx="18.2" cy="6.7" r="2.2" fill="currentColor" />
+            <circle cx="5.2" cy="15.8" r="2.2" fill="currentColor" />
+            <circle cx="14.6" cy="14.6" r="3.4" stroke="currentColor" stroke-width="2" />
+            <path
+              d="M17.2 17.2L20.4 20.4"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+            />
+          </svg>
+        {/if}
+      </span>
+    {/if}
 
     {#if activeContext && !argumentMode}
       <div class="context-search-row">

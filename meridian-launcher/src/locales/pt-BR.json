@@ -198,9 +198,17 @@
       "archipelago_icons_description": "Usar automaticamente os pacotes Nucleo Pro / Free locais do Archipelago quando disponíveis.",
       "archipelago_icons_pro": "Conectado — Nucleo Pro ({count} ícones)",
       "archipelago_icons_free": "Conectado — Nucleo Free ({count} ícones)",
-      "archipelago_icons_offline": "Archipelago não detectado — usando ícones integrados",
+      "archipelago_icons_offline": "Archipelago off-line — abra o Archipelago com Nucleo Pro / Free configurado.",
       "root_widgets": "Widgets da busca principal",
-      "root_widgets_description": "Fixe widgets ao vivo no topo da busca quando o campo estiver vazio. Digite \"Manage Widgets\" para personalizar."
+      "root_widgets_description": "Fixe widgets ao vivo no topo da busca quando o campo estiver vazio. Digite \"Manage Widgets\" para personalizar.",
+      "section_theme": "Tema",
+      "section_icons": "Ícones e marca",
+      "section_window": "Janela e layout",
+      "show_launcher_icon": "Mostrar ícone do Meridian na barra de busca",
+      "show_launcher_icon_description": "Exibir o monograma do Meridian no lado esquerdo da barra de busca principal.",
+      "archipelago_icons_refresh": "Atualizar",
+      "archipelago_icons_api_disabled": "Archipelago em execução — ative a API externa em Archipelago → Ajustes → Ícones.",
+      "archipelago_icons_no_packs": "Archipelago conectado — instale Nucleo Free ou Nucleo Pro em Archipelago → Ajustes → Ícones."
     },
     "advanced": {
       "section_extension_surface": "Superfície de extensões",

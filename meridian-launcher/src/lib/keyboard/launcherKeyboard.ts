@@ -33,6 +33,34 @@ export interface AccessoryRefHandle {
   togglePopover: () => void;
 }
 
+export interface WidgetKeyboardDeps {
+  isAvailable: () => boolean;
+  isFocused: () => boolean;
+  enter: () => void;
+  exit: () => void;
+  move: (direction: 'left' | 'right' | 'up' | 'down') => 'moved' | 'exit-to-results';
+  cycleItem: (delta: -1 | 1) => void;
+  runPrimary: () => void;
+  isSelectedMedia: () => boolean;
+  runLocalNumber: (digit: number) => boolean;
+  runGlobalNumber: (digit: number) => boolean;
+  moveSlot?: (delta: -1 | 1) => void;
+  stepMedia?: (delta: -1 | 1) => void;
+  scrollToTop: () => void;
+}
+
+function digitFromKeyboardEvent(event: KeyboardEvent): number | null {
+  const code = event.code ?? '';
+  if (code.startsWith('Digit') && code.length === 6) {
+    const n = Number(code.slice(5));
+    return n >= 1 && n <= 9 ? n : null;
+  }
+  if (event.key >= '1' && event.key <= '9') {
+    return Number(event.key);
+  }
+  return null;
+}
+
 export interface KeyboardDeps {
   getSearchInput: () => HTMLInputElement | null;
   getLocalSearchValue: () => string;
@@ -66,6 +94,7 @@ export interface KeyboardDeps {
   handleActionShortcut?: (event: KeyboardEvent) => boolean;
   navigateQueryHistory?: (direction: -1 | 1, selectedIndex: number) => boolean;
   recordQueryHistory?: (query: string) => void;
+  widgets?: WidgetKeyboardDeps;
 }
 
 export function createKeyboardHandlers(deps: KeyboardDeps) {
@@ -425,6 +454,119 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
     return true;
   }
 
+  function canRunRootWidgetShortcuts(): boolean {
+    if (!deps.widgets?.isAvailable()) return false;
+    if (viewManager.activeView || preferencesPromptStore.active) return false;
+    if (deps.getActiveContext() || commandArgumentsService.active) return false;
+    return true;
+  }
+
+  function tryHandleWidgetGlobalKeydown(event: KeyboardEvent): boolean {
+    if (!canRunRootWidgetShortcuts() || !deps.widgets) return false;
+
+    const primaryMod = event.metaKey || event.ctrlKey;
+
+    // ⌥1..9: invoke the primary action of visible widget N directly from root search
+    if (event.altKey && !primaryMod && !event.shiftKey) {
+      const digit = digitFromKeyboardEvent(event);
+      if (digit !== null && deps.widgets.runGlobalNumber(digit)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return true;
+      }
+    }
+
+    // ⌘↑: jump into Root Search widgets from anywhere in empty root search
+    if (primaryMod && !event.altKey && !event.shiftKey && event.key === 'ArrowUp') {
+      event.preventDefault();
+      event.stopPropagation();
+      deps.widgets.enter();
+      searchStores.selectedIndex = -1;
+      deps.widgets.scrollToTop();
+      return true;
+    }
+
+    if (!deps.widgets.isFocused()) return false;
+
+    // ⌘↓: exit widget focus back to first search result
+    if (primaryMod && !event.altKey && !event.shiftKey && event.key === 'ArrowDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      deps.widgets.exit();
+      searchStores.selectedIndex = 0;
+      return true;
+    }
+
+    // ⌘1..9: run sub-action N inside the focused widget
+    if (primaryMod && !event.altKey && !event.shiftKey) {
+      const digit = digitFromKeyboardEvent(event);
+      if (digit !== null && deps.widgets.runLocalNumber(digit)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return true;
+      }
+    }
+
+    // ⌘⌥← / ⌘⌥→: reorder focused widget left/right (Raycast parity)
+    if (
+      primaryMod &&
+      event.altKey &&
+      !event.shiftKey &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      deps.widgets.moveSlot?.(event.key === 'ArrowLeft' ? -1 : 1);
+      return true;
+    }
+
+    // ⌘⇧← / ⌘⇧→: previous/next track on a focused Media widget (Raycast parity)
+    if (
+      primaryMod &&
+      event.shiftKey &&
+      !event.altKey &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+      deps.widgets.isSelectedMedia()
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      deps.widgets.stepMedia?.(event.key === 'ArrowLeft' ? -1 : 1);
+      return true;
+    }
+
+    // ⌥↑ / ⌥↓ or Tab / Shift+Tab: step through actionable items inside the focused widget
+    if (
+      (event.altKey &&
+        !primaryMod &&
+        !event.shiftKey &&
+        (event.key === 'ArrowUp' || event.key === 'ArrowDown')) ||
+      (event.key === 'Tab' && !primaryMod && !event.altKey)
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      const delta = event.key === 'ArrowUp' || (event.key === 'Tab' && event.shiftKey) ? -1 : 1;
+      deps.widgets.cycleItem(delta);
+      return true;
+    }
+
+    // Space (when query is empty and a Media widget is focused): Play/Pause
+    if (
+      event.key === ' ' &&
+      !primaryMod &&
+      !event.altKey &&
+      !event.shiftKey &&
+      deps.widgets.isSelectedMedia() &&
+      deps.getLocalSearchValue() === ''
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) deps.widgets.runPrimary();
+      return true;
+    }
+
+    return false;
+  }
+
   function handleGlobalKeydown(event: KeyboardEvent) {
     if (shortcutStore.isCapturing) {
       event.stopPropagation();
@@ -466,6 +608,17 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
       return;
     }
     if (tryBlockQuit(event)) return;
+    if (
+      canRunRootWidgetShortcuts() &&
+      deps.widgets?.isFocused() &&
+      event.key === 'Tab' &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !deps.getBottomBar()?.isOpen()
+    ) {
+      if (tryHandleWidgetGlobalKeydown(event)) return;
+    }
     if (tryEnterArgumentMode(event)) return;
     if (tryCommitContextHint(event)) return;
     if (tryExitContextMode(event)) return;
@@ -474,6 +627,7 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
     if (tryToggleActionPanel(event)) return;
     if (tryCloseActionPanel(event)) return;
     if (deps.getBottomBar()?.isOpen()) return;
+    if (tryHandleWidgetGlobalKeydown(event)) return;
     if (tryQuickLookSelectedFile(event)) return;
     if (tryRunActionShortcut(event)) return;
     // Command argument chip/dropdown focused: bail for Escape so the chip row's
@@ -520,7 +674,12 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
           ));
       if (!isInteractive) {
         const input = deps.getSearchInput();
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (
+          event.key === 'ArrowDown' ||
+          event.key === 'ArrowUp' ||
+          (deps.widgets?.isFocused() &&
+            (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Enter'))
+        ) {
           if (input && !input.disabled) input.focus({ preventScroll: true });
           tryHandleSearchNavigation(event);
           return;
@@ -584,12 +743,24 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
     });
   }
 
-  // Escape: sub-view/popover intercept, focus-trap exit, navigate back, or hide window
+  // Escape: sub-view/popover intercept, focus-trap exit, widget focus exit, navigate back, or hide window
   function tryHandleEscape(event: KeyboardEvent): boolean {
     if (event.key !== 'Escape') return false;
     if (viewManager.tryInterceptEscape?.()) {
       event.preventDefault();
       event.stopPropagation();
+      return true;
+    }
+    if (
+      !viewManager.activeView &&
+      !preferencesPromptStore.active &&
+      deps.widgets?.isAvailable() &&
+      deps.widgets.isFocused()
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      deps.widgets.exit();
+      searchStores.selectedIndex = 0;
       return true;
     }
     // Focus-trap only applies at root: when a view is active, Escape must
@@ -706,6 +877,58 @@ export function createKeyboardHandlers(deps: KeyboardDeps) {
         return true;
       }
       return false;
+    }
+    if (deps.widgets?.isAvailable() && deps.widgets.isFocused()) {
+      if (
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        (event.key === 'ArrowLeft' ||
+          event.key === 'ArrowRight' ||
+          event.key === 'ArrowUp' ||
+          event.key === 'ArrowDown')
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        const dir =
+          event.key === 'ArrowLeft'
+            ? 'left'
+            : event.key === 'ArrowRight'
+              ? 'right'
+              : event.key === 'ArrowUp'
+                ? 'up'
+                : 'down';
+        const res = deps.widgets.move(dir);
+        if (res === 'exit-to-results') {
+          searchStores.selectedIndex = 0;
+        } else if (dir === 'up') {
+          deps.widgets.scrollToTop();
+        }
+        return true;
+      }
+      if (event.key === 'Enter' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        deps.widgets.runPrimary();
+        return true;
+      }
+    }
+    if (
+      deps.widgets?.isAvailable() &&
+      !deps.widgets.isFocused() &&
+      event.key === 'ArrowUp' &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !event.shiftKey &&
+      searchStores.selectedIndex <= 0
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      deps.widgets.enter();
+      searchStores.selectedIndex = -1;
+      deps.widgets.scrollToTop();
+      return true;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();

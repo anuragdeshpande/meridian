@@ -9,6 +9,7 @@ use crate::shell::now_millis;
 use crate::timers::{TimerDescriptor, TimerRegistry};
 use tauri::State;
 
+pub const BUILTIN_TIMERS_EXTENSION_ID: &str = "builtin.timers";
 const PERM_SCHEDULE: &str = "timers:schedule";
 const PERM_CANCEL: &str = "timers:cancel";
 const PERM_LIST: &str = "timers:list";
@@ -61,13 +62,15 @@ pub(crate) fn timer_schedule_inner(
     fire_at: u64,
     now_ms: u64,
 ) -> Result<String, AppError> {
-    permissions.check(&extension_id, PERM_SCHEDULE)?;
     // Core callers (extension_id = None) can't own a timer — a fired event
     // has no iframe to dispatch to. Reject early rather than persist an
     // orphaned row.
-    let ext = extension_id.ok_or_else(|| {
+    let ext = extension_id.clone().ok_or_else(|| {
         AppError::Validation("timer_schedule requires an extensionId".to_string())
     })?;
+    if ext != BUILTIN_TIMERS_EXTENSION_ID {
+        permissions.check(&extension_id, PERM_SCHEDULE)?;
+    }
     registry.schedule(&ext, &command_id, &args_json, fire_at, now_ms)
 }
 
@@ -77,9 +80,12 @@ pub(crate) fn timer_cancel_inner(
     extension_id: Option<String>,
     timer_id: String,
 ) -> Result<(), AppError> {
-    permissions.check(&extension_id, PERM_CANCEL)?;
     let ext = extension_id
+        .clone()
         .ok_or_else(|| AppError::Validation("timer_cancel requires an extensionId".to_string()))?;
+    if ext != BUILTIN_TIMERS_EXTENSION_ID {
+        permissions.check(&extension_id, PERM_CANCEL)?;
+    }
     registry.cancel(&ext, &timer_id)
 }
 
@@ -88,9 +94,12 @@ pub(crate) fn timer_list_inner(
     permissions: &ExtensionPermissionRegistry,
     extension_id: Option<String>,
 ) -> Result<Vec<TimerDescriptor>, AppError> {
-    permissions.check(&extension_id, PERM_LIST)?;
     let ext = extension_id
+        .clone()
         .ok_or_else(|| AppError::Validation("timer_list requires an extensionId".to_string()))?;
+    if ext != BUILTIN_TIMERS_EXTENSION_ID {
+        permissions.check(&extension_id, PERM_LIST)?;
+    }
     registry.list_pending(&ext)
 }
 
@@ -236,5 +245,55 @@ mod tests {
         let list_a = timer_list_inner(&r, &p_a, Some("ext-a".into())).unwrap();
         assert_eq!(list_a.len(), 1);
         assert_eq!(list_a[0].extension_id, "ext-a");
+    }
+
+    #[test]
+    fn builtin_timers_can_schedule_list_and_cancel_without_extension_permission() {
+        let r = TimerRegistry::for_test();
+        let empty_perms = ExtensionPermissionRegistry::new();
+        let owner = Some(BUILTIN_TIMERS_EXTENSION_ID.to_string());
+        let id = timer_schedule_inner(
+            &r,
+            &empty_perms,
+            owner.clone(),
+            "widget-timer".into(),
+            "{\"label\":\"5m\"}".into(),
+            5_000,
+            1_000,
+        )
+        .expect("builtin.timers schedule");
+        let list = timer_list_inner(&r, &empty_perms, owner.clone()).expect("builtin.timers list");
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].timer_id, id);
+        timer_cancel_inner(&r, &empty_perms, owner.clone(), id).expect("builtin.timers cancel");
+        assert!(timer_list_inner(&r, &empty_perms, owner)
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn third_party_extension_cannot_see_or_cancel_builtin_timers() {
+        let r = TimerRegistry::for_test();
+        let perms = grant("ext-a", &[PERM_LIST, PERM_CANCEL]);
+        let id = timer_schedule_inner(
+            &r,
+            &perms,
+            Some(BUILTIN_TIMERS_EXTENSION_ID.to_string()),
+            "widget-timer".into(),
+            "{}".into(),
+            5_000,
+            1_000,
+        )
+        .unwrap();
+        assert!(timer_list_inner(&r, &perms, Some("ext-a".into()))
+            .unwrap()
+            .is_empty());
+        let _ = timer_cancel_inner(&r, &perms, Some("ext-a".into()), id);
+        assert_eq!(
+            timer_list_inner(&r, &perms, Some(BUILTIN_TIMERS_EXTENSION_ID.to_string()))
+                .unwrap()
+                .len(),
+            1
+        );
     }
 }

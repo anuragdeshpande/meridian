@@ -21,6 +21,10 @@ const REQUEST_TIMEOUT: Duration = Duration::from_millis(500);
 #[serde(rename_all = "camelCase")]
 pub struct ArchipelagoIconsStatus {
     pub available: bool,
+    #[serde(default)]
+    pub archipelago_reachable: bool,
+    #[serde(default)]
+    pub external_api_enabled: bool,
     pub nucleo_pro_installed: bool,
     pub nucleo_pro_count: usize,
     pub nucleo_free_installed: bool,
@@ -170,22 +174,40 @@ pub fn sanitize_svg(raw: &str) -> Option<String> {
     Some(clean)
 }
 
-async fn fetch_packs(client: &reqwest::Client, token: &str) -> Option<PacksResponse> {
-    let resp = client
+enum FetchPacksOutcome {
+    Ok(PacksResponse),
+    ApiDisabled,
+    Unreachable,
+}
+
+async fn fetch_packs(client: &reqwest::Client, token: &str) -> FetchPacksOutcome {
+    let Ok(resp) = client
         .get(format!("{ARCHIPELAGO_API_BASE}/api/v1/icons/packs"))
         .bearer_auth(token)
         .send()
         .await
-        .ok()?;
-    if !resp.status().is_success() {
-        return None;
+    else {
+        return FetchPacksOutcome::Unreachable;
+    };
+    if resp.status() == reqwest::StatusCode::SERVICE_UNAVAILABLE {
+        return FetchPacksOutcome::ApiDisabled;
     }
-    resp.json::<PacksResponse>().await.ok()
+    if !resp.status().is_success() {
+        return FetchPacksOutcome::Unreachable;
+    }
+    match resp.json::<PacksResponse>().await {
+        Ok(parsed) => FetchPacksOutcome::Ok(parsed),
+        Err(_) => FetchPacksOutcome::Unreachable,
+    }
 }
 
 fn status_from_packs(packs: &PacksResponse) -> ArchipelagoIconsStatus {
     if !packs.external_api_enabled {
-        return ArchipelagoIconsStatus::default();
+        return ArchipelagoIconsStatus {
+            archipelago_reachable: true,
+            external_api_enabled: false,
+            ..ArchipelagoIconsStatus::default()
+        };
     }
     let pro = packs.packs.iter().find(|p| p.id == "nucleo_licensed");
     let free = packs.packs.iter().find(|p| p.id == "nucleo_free");
@@ -201,6 +223,8 @@ fn status_from_packs(packs: &PacksResponse) -> ArchipelagoIconsStatus {
 
     ArchipelagoIconsStatus {
         available: pro_installed || free_installed,
+        archipelago_reachable: true,
+        external_api_enabled: true,
         nucleo_pro_installed: pro_installed,
         nucleo_pro_count: pro.map_or(0, |p| p.icon_count),
         nucleo_free_installed: free_installed,
@@ -274,10 +298,15 @@ pub async fn archipelago_icons_status(
     let Some(token) = read_control_token_from_path(control_token_path()) else {
         return Ok(ArchipelagoIconsStatus::default());
     };
-    let Some(packs) = fetch_packs(&state.client, &token).await else {
-        return Ok(ArchipelagoIconsStatus::default());
-    };
-    Ok(status_from_packs(&packs))
+    match fetch_packs(&state.client, &token).await {
+        FetchPacksOutcome::Ok(packs) => Ok(status_from_packs(&packs)),
+        FetchPacksOutcome::ApiDisabled => Ok(ArchipelagoIconsStatus {
+            archipelago_reachable: true,
+            external_api_enabled: false,
+            ..ArchipelagoIconsStatus::default()
+        }),
+        FetchPacksOutcome::Unreachable => Ok(ArchipelagoIconsStatus::default()),
+    }
 }
 
 #[tauri::command]
@@ -299,7 +328,7 @@ pub async fn archipelago_icon_resolve(
     let Some(token) = read_control_token_from_path(control_token_path()) else {
         return Ok(None);
     };
-    let Some(packs) = fetch_packs(&state.client, &token).await else {
+    let FetchPacksOutcome::Ok(packs) = fetch_packs(&state.client, &token).await else {
         return Ok(None);
     };
     let status = status_from_packs(&packs);
@@ -384,8 +413,22 @@ mod tests {
         };
         let status = status_from_packs(&packs);
         assert!(status.available);
+        assert!(status.archipelago_reachable);
+        assert!(status.external_api_enabled);
         assert!(status.nucleo_pro_installed);
         assert_eq!(status.nucleo_pro_count, 45080);
         assert_eq!(status.active_pack.as_deref(), Some("nucleo_licensed"));
+    }
+
+    #[test]
+    fn status_reports_reachable_when_external_api_disabled() {
+        let packs = PacksResponse {
+            external_api_enabled: false,
+            packs: vec![],
+        };
+        let status = status_from_packs(&packs);
+        assert!(!status.available);
+        assert!(status.archipelago_reachable);
+        assert!(!status.external_api_enabled);
     }
 }

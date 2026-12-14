@@ -69,6 +69,14 @@ describe('searchSettings', () => {
     expect(searchSettings('verbose', exts, true)[0].target.tab).toBe('developer');
   });
 
+  it('finds Appearance icon, Nucleo Pro, and launcher icon settings by keyword', () => {
+    expect(searchSettings('nucleo', exts, false)[0].target).toEqual({ tab: 'appearance' });
+    expect(searchSettings('launcher icon', exts, false)[0].target).toEqual({ tab: 'appearance' });
+    expect(searchSettings('widgets', exts, false).some((r) => r.target.tab === 'appearance')).toBe(
+      true,
+    );
+  });
+
   it('catalog has no duplicate labels per tab', () => {
     const keys = SETTINGS_ROW_CATALOG.map((e) => e.labelKey);
     expect(new Set(keys).size).toBe(keys.length);

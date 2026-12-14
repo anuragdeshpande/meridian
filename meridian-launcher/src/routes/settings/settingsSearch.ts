@@ -45,6 +45,21 @@ export const SETTINGS_ROW_CATALOG: CatalogEntry[] = [
     tab: 'appearance',
     keywords: ['appearance', 'dark', 'light'],
   },
+  {
+    labelKey: 'settings.appearance.show_launcher_icon',
+    tab: 'appearance',
+    keywords: ['logo', 'brand', 'meridian icon', 'launcher icon', 'left icon'],
+  },
+  {
+    labelKey: 'settings.appearance.archipelago_icons',
+    tab: 'appearance',
+    keywords: ['nucleo', 'nucleo pro', 'icons', 'archipelago', 'icon pack'],
+  },
+  {
+    labelKey: 'settings.appearance.root_widgets',
+    tab: 'appearance',
+    keywords: ['widgets', 'root search', 'cards'],
+  },
   { labelKey: 'settings.appearance.window_mode', tab: 'appearance', keywords: ['compact'] },
   {
     labelKey: 'settings.appearance.interface_size_label',

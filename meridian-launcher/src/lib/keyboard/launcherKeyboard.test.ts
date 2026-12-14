@@ -2248,4 +2248,107 @@ describe('launcherKeyboard characterization tests', () => {
       expect(mockExtensionManager.goBack).toHaveBeenCalled();
     });
   });
+
+  describe('Root Search widgets keyboard navigation', () => {
+    it('supports Raycast-parity enter/exit, 2D arrows, Tab/Option sub-items, Space media, and number shortcuts', () => {
+      viewManager.activeView = null;
+      searchStores.selectedIndex = 0;
+
+      let focused = false;
+      const enter = vi.fn(() => {
+        focused = true;
+      });
+      const exit = vi.fn(() => {
+        focused = false;
+      });
+      const move = vi.fn((dir: 'left' | 'right' | 'up' | 'down') => {
+        if (dir === 'down') {
+          focused = false;
+          return 'exit-to-results' as const;
+        }
+        return 'moved' as const;
+      });
+      const cycleItem = vi.fn();
+      const runPrimary = vi.fn();
+      const runLocalNumber = vi.fn(() => true);
+      const runGlobalNumber = vi.fn(() => true);
+      const moveSlot = vi.fn();
+      const stepMedia = vi.fn();
+      const scrollToTop = vi.fn();
+
+      const deps = createMockDeps({
+        getLocalSearchValue: () => '',
+        getSearchResultsLength: () => 5,
+        widgets: {
+          isAvailable: () => true,
+          isFocused: () => focused,
+          enter,
+          exit,
+          move,
+          cycleItem,
+          runPrimary,
+          isSelectedMedia: () => true,
+          runLocalNumber,
+          runGlobalNumber,
+          moveSlot,
+          stepMedia,
+          scrollToTop,
+        },
+      });
+      const { handleKeydown, handleGlobalKeydown } = createKeyboardHandlers(deps);
+
+      // ⌥1 invokes widget 1 directly even when not focused (with macOS Option+1 key='¡')
+      handleGlobalKeydown(createKeyEvent('¡', { altKey: true, code: 'Digit1' } as any));
+      expect(runGlobalNumber).toHaveBeenCalledWith(1);
+
+      // ArrowUp at row 0 enters widgets
+      handleKeydown(createKeyEvent('ArrowUp'));
+      expect(enter).toHaveBeenCalledTimes(1);
+      expect(focused).toBe(true);
+      expect(searchStores.selectedIndex).toBe(-1);
+      expect(scrollToTop).toHaveBeenCalled();
+
+      // ArrowRight moves horizontally; Tab & Option+Down cycle sub-items
+      handleKeydown(createKeyEvent('ArrowRight'));
+      expect(move).toHaveBeenCalledWith('right');
+
+      handleGlobalKeydown(createKeyEvent('Tab'));
+      expect(cycleItem).toHaveBeenCalledWith(1);
+      handleGlobalKeydown(createKeyEvent('Tab', { shiftKey: true }));
+      expect(cycleItem).toHaveBeenCalledWith(-1);
+      handleGlobalKeydown(createKeyEvent('ArrowDown', { altKey: true }));
+      expect(cycleItem).toHaveBeenLastCalledWith(1);
+
+      // Cmd+2 runs sub-item 2 inside focused widget
+      handleGlobalKeydown(createKeyEvent('2', { metaKey: true, code: 'Digit2' } as any));
+      expect(runLocalNumber).toHaveBeenCalledWith(2);
+
+      // Space runs primary action on Media widget when query is empty
+      handleGlobalKeydown(createKeyEvent(' '));
+      expect(runPrimary).toHaveBeenCalledTimes(1);
+
+      // Cmd+Opt+Left reorders widget; Cmd+Shift+Right skips track
+      handleGlobalKeydown(createKeyEvent('ArrowLeft', { metaKey: true, altKey: true }));
+      expect(moveSlot).toHaveBeenCalledWith(-1);
+      handleGlobalKeydown(createKeyEvent('ArrowRight', { metaKey: true, shiftKey: true }));
+      expect(stepMedia).toHaveBeenCalledWith(1);
+
+      // Enter runs widget primary action
+      handleKeydown(createKeyEvent('Enter'));
+      expect(runPrimary).toHaveBeenCalledTimes(2);
+
+      // ArrowDown past bottom row exits back to first result
+      handleKeydown(createKeyEvent('ArrowDown'));
+      expect(focused).toBe(false);
+      expect(searchStores.selectedIndex).toBe(0);
+
+      // Cmd+Up enters again and Escape exits back to row 0
+      handleGlobalKeydown(createKeyEvent('ArrowUp', { metaKey: true }));
+      expect(focused).toBe(true);
+      handleGlobalKeydown(createKeyEvent('Escape'));
+      expect(exit).toHaveBeenCalledTimes(1);
+      expect(focused).toBe(false);
+      expect(searchStores.selectedIndex).toBe(0);
+    });
+  });
 });

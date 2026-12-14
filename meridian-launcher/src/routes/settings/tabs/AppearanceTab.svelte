@@ -6,9 +6,9 @@
     ListDensitySettings,
     ThemePicker,
     Select,
-    SettingsCard,
     SettingsRangeSlider,
     SettingsRow,
+    SettingsSection,
     Toggle,
     WindowModeSelector,
   } from '../../../components';
@@ -93,6 +93,8 @@
     }
   });
 
+  let refreshingIcons = $state(false);
+
   const archipelagoIconsSubtitle = $derived.by(() => {
     const s = archipelagoIconService.status;
     if (s.nucleoProInstalled) {
@@ -105,8 +107,24 @@
         count: s.nucleoFreeCount.toLocaleString(),
       });
     }
+    if (s.archipelagoReachable && !s.externalApiEnabled) {
+      return t('settings.appearance.archipelago_icons_api_disabled');
+    }
+    if (s.archipelagoReachable) {
+      return t('settings.appearance.archipelago_icons_no_packs');
+    }
     return t('settings.appearance.archipelago_icons_offline');
   });
+
+  async function refreshArchipelagoIcons() {
+    if (refreshingIcons) return;
+    refreshingIcons = true;
+    try {
+      await archipelagoIconService.refresh();
+    } finally {
+      refreshingIcons = false;
+    }
+  }
 
   async function selectLaunchView(launchView: 'default' | 'compact') {
     await handler.updateLaunchView(launchView);
@@ -187,8 +205,8 @@
   }
 </script>
 
-<SettingsCard>
-  <div id="appearance">
+<div id="appearance" class="appearance-sections">
+  <SettingsSection title={t('settings.appearance.section_theme')}>
     <SettingsRow
       label={t('settings.appearance.mode')}
       description={t('settings.general.theme_description')}
@@ -212,6 +230,51 @@
         />
       {/snippet}
     </SettingsRow>
+  </SettingsSection>
+
+  <SettingsSection title={t('settings.appearance.section_icons')}>
+    <SettingsRow
+      label={t('settings.appearance.show_launcher_icon')}
+      description={t('settings.appearance.show_launcher_icon_description')}
+    >
+      <Toggle
+        checked={settingsService.currentSettings.appearance?.showLauncherIcon ?? true}
+        onchange={() => {
+          const current = settingsService.currentSettings.appearance?.showLauncherIcon ?? true;
+          void settingsService.updateSettings('appearance', {
+            showLauncherIcon: !current,
+          });
+        }}
+      />
+    </SettingsRow>
+    <SettingsRow
+      label={t('settings.appearance.archipelago_icons')}
+      description={archipelagoIconsSubtitle}
+    >
+      <div class="icon-controls">
+        <button
+          type="button"
+          class="icon-refresh-btn"
+          disabled={refreshingIcons}
+          onclick={() => void refreshArchipelagoIcons()}
+        >
+          {t('settings.appearance.archipelago_icons_refresh')}
+        </button>
+        <Toggle
+          checked={settingsService.currentSettings.appearance?.useArchipelagoIcons ?? true}
+          onchange={async () => {
+            const current = settingsService.currentSettings.appearance?.useArchipelagoIcons ?? true;
+            await settingsService.updateSettings('appearance', {
+              useArchipelagoIcons: !current,
+            });
+            await archipelagoIconService.refresh();
+          }}
+        />
+      </div>
+    </SettingsRow>
+  </SettingsSection>
+
+  <SettingsSection title={t('settings.appearance.section_window')}>
     <SettingsRow
       label={t('settings.appearance.window_mode')}
       description={t('settings.appearance.window_mode_description')}
@@ -294,21 +357,6 @@
       />
     </SettingsRow>
     <SettingsRow
-      label={t('settings.appearance.archipelago_icons')}
-      description={archipelagoIconsSubtitle}
-    >
-      <Toggle
-        checked={settingsService.currentSettings.appearance?.useArchipelagoIcons ?? true}
-        onchange={async () => {
-          const current = settingsService.currentSettings.appearance?.useArchipelagoIcons ?? true;
-          await settingsService.updateSettings('appearance', {
-            useArchipelagoIcons: !current,
-          });
-          await archipelagoIconService.refresh();
-        }}
-      />
-    </SettingsRow>
-    <SettingsRow
       label={t('settings.appearance.root_widgets')}
       description={t('settings.appearance.root_widgets_description')}
     >
@@ -321,5 +369,42 @@
           })}
       />
     </SettingsRow>
-  </div>
-</SettingsCard>
+  </SettingsSection>
+</div>
+
+<style>
+  .appearance-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .icon-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .icon-refresh-btn {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-xs);
+    border: var(--border-width-thin) solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    cursor: default;
+    transition:
+      background var(--dur-instant) var(--ease-travel),
+      color var(--dur-instant) var(--ease-travel);
+  }
+
+  .icon-refresh-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .icon-refresh-btn:disabled {
+    opacity: 0.55;
+  }
+</style>

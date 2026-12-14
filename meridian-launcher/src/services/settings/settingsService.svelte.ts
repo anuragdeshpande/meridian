@@ -51,6 +51,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     windowWidth: 800,
     windowHeight: 600,
     uiScale: 1,
+    showLauncherIcon: true,
     useArchipelagoIcons: true,
   },
   extensions: {

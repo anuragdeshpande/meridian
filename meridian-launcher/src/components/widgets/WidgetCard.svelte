@@ -11,8 +11,14 @@
     slot: WidgetSlotConfig;
     definition?: WidgetDefinition;
     snapshot?: WidgetSnapshot;
+    selected?: boolean;
+    selectedItemIndex?: number;
+    showLocalNumbers?: boolean;
+    globalNumber?: number;
     canMoveLeft?: boolean;
     canMoveRight?: boolean;
+    onselect?: () => void;
+    onopenactions?: () => void;
     onrefresh?: () => void;
     onmove?: (delta: -1 | 1) => void;
     onresize?: (size: WidgetSize) => void;
@@ -24,8 +30,14 @@
     slot,
     definition,
     snapshot,
+    selected = false,
+    selectedItemIndex = -1,
+    showLocalNumbers = false,
+    globalNumber,
     canMoveLeft = false,
     canMoveRight = false,
+    onselect,
+    onopenactions,
     onrefresh,
     onmove,
     onresize,
@@ -33,11 +45,19 @@
     onmanage,
   }: Props = $props();
 
+  let cardEl = $state<HTMLDivElement | null>(null);
   let menuOpen = $state(false);
   const template = $derived(snapshot?.template);
+  const cardTitle = $derived(definition?.title ?? slot.widgetId);
   const supportedSizes = $derived<WidgetSize[]>(
     definition?.supportedSizes ?? ['small', 'medium', 'large'],
   );
+
+  $effect(() => {
+    if (selected && cardEl && typeof cardEl.scrollIntoView === 'function') {
+      cardEl.scrollIntoView({ block: 'nearest' });
+    }
+  });
 
   function spanClass(size: WidgetSize): string {
     switch (size) {
@@ -85,6 +105,7 @@
   }
 
   function handleCardClick() {
+    onselect?.();
     if (menuOpen) {
       menuOpen = false;
       return;
@@ -94,10 +115,19 @@
     }
   }
 
-  function handleContextMenu(event: MouseEvent) {
+  function handleOpenActions(event: Event) {
     event.preventDefault();
     event.stopPropagation();
-    menuOpen = !menuOpen;
+    onselect?.();
+    if (onopenactions) {
+      onopenactions();
+    } else {
+      menuOpen = !menuOpen;
+    }
+  }
+
+  function handleContextMenu(event: MouseEvent) {
+    handleOpenActions(event);
   }
 
   async function runAndRefresh(fn: (() => void | Promise<void>) | undefined) {
@@ -108,21 +138,29 @@
 </script>
 
 <div
+  bind:this={cardEl}
   class="widget-card {spanClass(slot.size)}"
+  class:widget-selected={selected}
   class:widget-clickable={Boolean(template?.primaryAction)}
+  role="group"
+  aria-label={cardTitle}
   data-widget-id={slot.widgetId}
   data-slot-id={slot.id}
+  data-selected={selected ? 'true' : undefined}
   oncontextmenu={handleContextMenu}
 >
+  {#if globalNumber !== undefined}
+    <kbd class="widget-num-badge widget-num-badge-global" aria-hidden="true">⌥{globalNumber}</kbd>
+  {:else if showLocalNumbers && (!template || !['list', 'stats', 'media', 'timer'].includes(template.kind))}
+    <kbd class="widget-num-badge widget-num-badge-global" aria-hidden="true">⌘1</kbd>
+  {/if}
+
   <button
     type="button"
     class="widget-menu-trigger"
     aria-label="Widget actions"
-    title="Widget actions"
-    onclick={(e) => {
-      e.stopPropagation();
-      menuOpen = !menuOpen;
-    }}
+    title="Widget actions (⌘K)"
+    onclick={handleOpenActions}
   >
     •••
   </button>
@@ -263,10 +301,11 @@
         <span class="widget-label truncate">{template.title}</span>
       </div>
       <div class="widget-stats-grid">
-        {#each template.items.slice(0, 3) as stat (stat.id)}
+        {#each template.items.slice(0, 3) as stat, i (stat.id)}
           <button
             type="button"
             class="widget-stat-cell"
+            class:widget-subitem-selected={selectedItemIndex === i}
             onclick={(e) => {
               e.stopPropagation();
               void runAndRefresh(stat.onAction);
@@ -276,6 +315,9 @@
               {stat.value}
             </span>
             <span class="widget-muted truncate">{stat.label}</span>
+            {#if showLocalNumbers && i < 9}
+              <kbd class="widget-num-badge" aria-hidden="true">⌘{i + 1}</kbd>
+            {/if}
           </button>
         {/each}
       </div>
@@ -288,17 +330,20 @@
         <div class="widget-muted truncate">{template.emptyText ?? 'No items'}</div>
       {:else}
         <div class="widget-list-rows" class:widget-list-cols={template.layout === 'columns'}>
-          {#each template.items.slice(0, 3) as item (item.id)}
+          {#each template.items.slice(0, 3) as item, i (item.id)}
             <button
               type="button"
               class="widget-list-item"
+              class:widget-subitem-selected={selectedItemIndex === i}
               onclick={(e) => {
                 e.stopPropagation();
                 void (item.onAction ?? template.primaryAction?.run)?.();
               }}
             >
               <span class="widget-list-title truncate">{item.title}</span>
-              {#if item.accessory}
+              {#if showLocalNumbers && i < 9}
+                <kbd class="widget-num-badge" aria-hidden="true">⌘{i + 1}</kbd>
+              {:else if item.accessory}
                 <span class="widget-list-accessory">{item.accessory}</span>
               {/if}
             </button>
@@ -306,6 +351,11 @@
         </div>
       {/if}
     {:else if template.kind === 'media'}
+      {@const prevIdx = template.onPrevious ? 0 : -1}
+      {@const toggleIdx = template.onTogglePlay ? (template.onPrevious ? 1 : 0) : -1}
+      {@const nextIdx = template.onNext
+        ? (template.onPrevious ? 1 : 0) + (template.onTogglePlay ? 1 : 0)
+        : -1}
       <div class="widget-header">
         <Icon name="activity" size={13} />
         <span class="widget-label truncate">{template.appName ?? 'Now Playing'}</span>
@@ -320,39 +370,44 @@
             <button
               type="button"
               class="widget-media-btn"
+              class:widget-subitem-selected={selectedItemIndex === prevIdx}
               aria-label="Previous track"
               onclick={(e) => {
                 e.stopPropagation();
                 void runAndRefresh(template.onPrevious);
               }}
             >
-              Prev
+              Prev{#if showLocalNumbers}<kbd class="widget-num-inline">⌘{prevIdx + 1}</kbd>{/if}
             </button>
           {/if}
           {#if template.onTogglePlay}
             <button
               type="button"
               class="widget-media-btn widget-media-btn-primary"
+              class:widget-subitem-selected={selectedItemIndex === toggleIdx}
               aria-label={template.isPlaying ? 'Pause' : 'Play'}
               onclick={(e) => {
                 e.stopPropagation();
                 void runAndRefresh(template.onTogglePlay);
               }}
             >
-              {template.isPlaying ? 'Pause' : 'Play'}
+              {template.isPlaying ? 'Pause' : 'Play'}{#if showLocalNumbers}<kbd
+                  class="widget-num-inline">⌘{toggleIdx + 1}</kbd
+                >{/if}
             </button>
           {/if}
           {#if template.onNext}
             <button
               type="button"
               class="widget-media-btn"
+              class:widget-subitem-selected={selectedItemIndex === nextIdx}
               aria-label="Next track"
               onclick={(e) => {
                 e.stopPropagation();
                 void runAndRefresh(template.onNext);
               }}
             >
-              Next
+              Next{#if showLocalNumbers}<kbd class="widget-num-inline">⌘{nextIdx + 1}</kbd>{/if}
             </button>
           {/if}
         </div>
@@ -374,12 +429,13 @@
               <button
                 type="button"
                 class="widget-preset-chip"
+                class:widget-subitem-selected={selectedItemIndex === 0}
                 onclick={(e) => {
                   e.stopPropagation();
                   void runAndRefresh(() => template.onCancelTimer?.(active.id));
                 }}
               >
-                Stop
+                Stop{#if showLocalNumbers}<kbd class="widget-num-inline">⌘1</kbd>{/if}
               </button>
             {/if}
           </div>
@@ -387,16 +443,19 @@
       {:else}
         <div class="widget-muted">Start timer</div>
         <div class="widget-presets">
-          {#each template.quickPresets ?? [] as preset (preset.label)}
+          {#each template.quickPresets ?? [] as preset, i (preset.label)}
             <button
               type="button"
               class="widget-preset-chip"
+              class:widget-subitem-selected={selectedItemIndex === i}
               onclick={(e) => {
                 e.stopPropagation();
                 void runAndRefresh(() => template.onStartPreset?.(preset.seconds, preset.label));
               }}
             >
-              {preset.label}
+              {preset.label}{#if showLocalNumbers && i < 9}<kbd class="widget-num-inline"
+                  >⌘{i + 1}</kbd
+                >{/if}
             </button>
           {/each}
         </div>
@@ -441,6 +500,43 @@
   .widget-card:hover {
     background: var(--bg-hover);
     border-color: var(--border-color);
+  }
+
+  .widget-card.widget-selected {
+    background: var(--bg-tertiary);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 1px var(--accent-primary);
+  }
+
+  .widget-subitem-selected {
+    outline: 1.5px solid var(--accent-primary);
+    background: var(--bg-hover);
+  }
+
+  .widget-num-badge,
+  .widget-num-inline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xs);
+    line-height: 1.3;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: var(--border-width-thin) solid var(--border-color);
+    flex-shrink: 0;
+  }
+
+  .widget-num-badge-global {
+    position: absolute;
+    top: var(--space-1);
+    left: var(--space-2);
+    z-index: var(--z-raised);
+  }
+
+  .widget-num-inline {
+    margin-left: var(--space-1);
   }
 
   .widget-clickable {

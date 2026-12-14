@@ -106,7 +106,21 @@ export function resolveNavigation(payload: NavPayload, developerEnabled: boolean
  */
 export const SETTINGS_TAB_KEYWORDS: Partial<Record<SettingsTabId, string[]>> = {
   general: ['hotkey', 'placement', 'onboarding', 'escape'],
-  appearance: ['theme', 'dark', 'light', 'window', 'density', 'interface size'],
+  appearance: [
+    'theme',
+    'dark',
+    'light',
+    'window',
+    'density',
+    'interface size',
+    'nucleo',
+    'nucleo pro',
+    'icons',
+    'archipelago',
+    'launcher icon',
+    'logo',
+    'widgets',
+  ],
   applications: ['apps', 'applications', 'search scope', 'directories', 'launch'],
   'built-in-features': [
     'ai',

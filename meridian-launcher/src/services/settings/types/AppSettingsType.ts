@@ -47,6 +47,8 @@ export interface AppSettings {
     customListDensity?: ListDensity;
     /** Glass surface opacity in percent (0–100); unset keeps the platform default. */
     windowOpacity?: number;
+    /** Show the Meridian icon on the left side of the root search bar. */
+    showLauncherIcon?: boolean;
     /** Prefer locally configured Archipelago / Nucleo Pro icon packs over built-in SVGs. */
     useArchipelagoIcons?: boolean;
   };

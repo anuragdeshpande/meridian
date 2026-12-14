@@ -161,3 +161,57 @@ describe('AppearanceTab window opacity', () => {
     expect(screen.getByText('Set by the active theme.')).toBeTruthy();
   });
 });
+
+describe('AppearanceTab icons & branding', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('shows Icons & Branding controls for Meridian launcher icon and Nucleo Pro', async () => {
+    const { archipelagoIconService } =
+      await import('../../../services/icon/archipelagoIconService.svelte');
+    archipelagoIconService.status = {
+      available: true,
+      archipelagoReachable: true,
+      externalApiEnabled: true,
+      nucleoProInstalled: true,
+      nucleoProCount: 45080,
+      nucleoFreeInstalled: false,
+      nucleoFreeCount: 0,
+      activePack: 'nucleo_licensed',
+    };
+    const refreshSpy = vi.spyOn(archipelagoIconService, 'refresh').mockResolvedValue(undefined);
+
+    render(AppearanceTab, { props: { handler: createHandler() } });
+
+    expect(screen.getByText('Icons & Branding')).toBeTruthy();
+    expect(screen.getByText('Show Meridian icon in search bar')).toBeTruthy();
+    expect(screen.getByText('Archipelago Icon Library (Nucleo Pro)')).toBeTruthy();
+    expect(screen.getByText(/Connected — Nucleo Pro \(45,080 icons\)/)).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    refreshSpy.mockRestore();
+  });
+
+  it('shows actionable message when Archipelago is reachable with External API disabled', async () => {
+    const { archipelagoIconService } =
+      await import('../../../services/icon/archipelagoIconService.svelte');
+    archipelagoIconService.status = {
+      available: false,
+      archipelagoReachable: true,
+      externalApiEnabled: false,
+      nucleoProInstalled: false,
+      nucleoProCount: 0,
+      nucleoFreeInstalled: false,
+      nucleoFreeCount: 0,
+      activePack: null,
+    };
+
+    render(AppearanceTab, { props: { handler: createHandler() } });
+
+    expect(
+      screen.getByText(
+        'Archipelago running — enable External API access in Archipelago → Settings → Icons.',
+      ),
+    ).toBeTruthy();
+  });
+});

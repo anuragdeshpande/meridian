@@ -198,9 +198,17 @@
       "archipelago_icons_description": "当本地 Archipelago 已配置 Nucleo Pro / Free 时自动使用其图标。",
       "archipelago_icons_pro": "已连接 — Nucleo Pro（{count} 个图标）",
       "archipelago_icons_free": "已连接 — Nucleo Free（{count} 个图标）",
-      "archipelago_icons_offline": "未检测到 Archipelago — 使用内置图标",
+      "archipelago_icons_offline": "未检测到 Archipelago 运行 — 启动 Archipelago 并配置 Nucleo Pro / Free 即可使用。",
       "root_widgets": "主搜索小组件",
-      "root_widgets_description": "当搜索栏为空时，在主搜索顶部固定实时小组件。在 Meridian 中输入“Manage Widgets”进行自定义。"
+      "root_widgets_description": "当搜索栏为空时，在主搜索顶部固定实时小组件。在 Meridian 中输入“Manage Widgets”进行自定义。",
+      "section_theme": "主题",
+      "section_icons": "图标与品牌标识",
+      "section_window": "窗口与布局",
+      "show_launcher_icon": "在搜索栏显示 Meridian 图标",
+      "show_launcher_icon_description": "在根搜索栏左侧显示 Meridian 标志。",
+      "archipelago_icons_refresh": "刷新",
+      "archipelago_icons_api_disabled": "Archipelago 正在运行 — 请在 Archipelago → 设置 → 图标 中开启外部 API。",
+      "archipelago_icons_no_packs": "已连接 Archipelago — 请在 Archipelago → 设置 → 图标 中安装 Nucleo Free 或 Pro。"
     },
     "advanced": {
       "section_extension_surface": "扩展展示范围",

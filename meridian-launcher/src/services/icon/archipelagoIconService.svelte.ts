@@ -8,6 +8,8 @@ import { settingsService } from '../settings/settingsService.svelte';
 
 const DEFAULT_STATUS: ArchipelagoIconsStatus = {
   available: false,
+  archipelagoReachable: false,
+  externalApiEnabled: false,
   nucleoProInstalled: false,
   nucleoProCount: 0,
   nucleoFreeInstalled: false,

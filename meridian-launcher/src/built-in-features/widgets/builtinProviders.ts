@@ -117,8 +117,9 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
     supportedSizes: ['small', 'medium'],
     defaultRefreshSec: 5,
     fetchSnapshot: async () => {
-      const rows = await timerList(null).catch(() => []);
-      const nowSec = Math.floor(Date.now() / 1000);
+      const ownerId = 'builtin.timers';
+      const rows = await timerList(ownerId).catch(() => []);
+      const nowMs = Date.now();
       const activeTimers = rows
         .map((row) => {
           let label = 'Timer';
@@ -128,14 +129,13 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
           } catch {
             // Keep generic label
           }
-          const fireSec = row.fireAt > 1e12 ? Math.floor(row.fireAt / 1000) : row.fireAt;
-          const createdSec =
-            row.createdAt > 1e12 ? Math.floor(row.createdAt / 1000) : row.createdAt;
+          const fireMs = row.fireAt > 1e12 ? row.fireAt : row.fireAt * 1000;
+          const createdMs = row.createdAt > 1e12 ? row.createdAt : row.createdAt * 1000;
           return {
             id: row.timerId,
             label,
-            remainingSec: Math.max(0, fireSec - nowSec),
-            totalSec: Math.max(1, fireSec - createdSec),
+            remainingSec: Math.max(0, Math.ceil((fireMs - nowMs) / 1000)),
+            totalSec: Math.max(1, Math.round((fireMs - createdMs) / 1000)),
           };
         })
         .sort((a, b) => a.remainingSec - b.remainingSec);
@@ -150,11 +150,11 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
           { label: '25m', seconds: 1500 },
         ],
         onStartPreset: async (seconds: number, label: string) => {
-          const fireAt = Math.floor(Date.now() / 1000) + seconds;
-          await timerSchedule(null, 'widget-timer', JSON.stringify({ label }), fireAt);
+          const fireAt = Date.now() + seconds * 1000;
+          await timerSchedule(ownerId, 'widget-timer', JSON.stringify({ label }), fireAt);
         },
         onCancelTimer: async (timerId: string) => {
-          await timerCancel(null, timerId);
+          await timerCancel(ownerId, timerId);
         },
       };
     },

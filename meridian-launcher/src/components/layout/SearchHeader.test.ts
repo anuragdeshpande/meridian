@@ -166,3 +166,27 @@ describe('SearchHeader searchbar accessory', () => {
     expect(view.container.textContent).not.toContain('Meridian Assistant');
   });
 });
+
+describe('SearchHeader launcher icon', () => {
+  it('renders the Meridian Archipelago+magnifier mark by default and respects showLauncherIcon toggle', async () => {
+    const { settingsService } = await import('../../services/settings/settingsService.svelte');
+    const prev = settingsService.currentSettings.appearance.showLauncherIcon;
+    try {
+      settingsService.currentSettings.appearance.showLauncherIcon = true;
+      const shown = render(SearchHeader, { value: '', showBack: false });
+      const mark = shown.container.querySelector('svg.meridian-mark');
+      expect(mark).not.toBeNull();
+      expect(mark?.querySelector('rect')).not.toBeNull();
+      expect(mark?.querySelectorAll('circle').length).toBe(3);
+
+      settingsService.currentSettings.appearance.showLauncherIcon = false;
+      const hidden = render(SearchHeader, { value: '', showBack: false });
+      expect(hidden.container.querySelector('svg.meridian-mark')).toBeNull();
+
+      const withBack = render(SearchHeader, { value: '', showBack: true });
+      expect(withBack.container.querySelector('button.back-button-new')).not.toBeNull();
+    } finally {
+      settingsService.currentSettings.appearance.showLauncherIcon = prev;
+    }
+  });
+});
