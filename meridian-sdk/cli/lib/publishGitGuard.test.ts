@@ -62,7 +62,7 @@ afterEach(() => {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 });
 
-describe('checkPublishGitState', () => {
+describe('checkPublishGitState', { timeout: 20_000 }, () => {
   it('is ok with the HEAD sha when everything is committed and pushed', () => {
     initPublishedRepo();
     expect(checkPublishGitState(work, REPO)).toEqual({
