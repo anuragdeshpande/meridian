@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { LauncherController } from '../lib/launcher/launcherController.svelte';
   import ExtensionViewContainer from '../components/extension/ExtensionViewContainer.svelte';
   import WorkerIframes from '../components/extension/WorkerIframes.svelte';
@@ -234,14 +234,20 @@
       },
     }));
 
-    for (const action of wrapped) {
-      actionService.registerAction(action);
-    }
+    const registeredIds: string[] = [];
+    untrack(() => {
+      for (const action of wrapped) {
+        actionService.registerAction(action);
+        registeredIds.push(action.id);
+      }
+    });
 
     return () => {
-      for (const action of wrapped) {
-        actionService.unregisterAction(action.id);
-      }
+      untrack(() => {
+        for (const id of registeredIds) {
+          actionService.unregisterAction(id);
+        }
+      });
     };
   });
 

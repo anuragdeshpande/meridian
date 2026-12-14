@@ -203,6 +203,7 @@ export function buildWidgetActions(
       icon: 'trash',
       category: 'Widgets',
       context: ActionContext.CORE,
+      confirm: true,
       destructive: true,
       shortcut: 'Control+X',
       execute: () => callbacks.onRemove(),
@@ -218,5 +219,8 @@ export function buildWidgetActions(
     },
   );
 
-  return actions;
+  return actions.map((action) => ({
+    ...action,
+    extensionId: 'widgets',
+  }));
 }
