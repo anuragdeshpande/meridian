@@ -37,3 +37,38 @@ pub async fn clipboard_forget_image<R: tauri::Runtime>(
     let root = app_data_dir(&app)?;
     crate::clipboard_cache::forget_image(&root, std::path::Path::new(&path))
 }
+
+/// Writes an image file to the native macOS pasteboard with both PNG and TIFF
+/// flavors and marks its change count so the watcher does not re-capture it.
+#[tauri::command]
+pub async fn clipboard_write_image<R: tauri::Runtime>(
+    path: String,
+    app: AppHandle<R>,
+) -> Result<bool, String> {
+    crate::clipboard_cache::pasteboard::write_image_native(&app, std::path::Path::new(&path)).await
+}
+
+/// Writes file paths to the native macOS pasteboard as `NSURL` objects and marks
+/// the resulting change count so the watcher does not re-capture it.
+#[tauri::command]
+pub async fn clipboard_write_files<R: tauri::Runtime>(
+    paths: Vec<String>,
+    app: AppHandle<R>,
+) -> Result<bool, String> {
+    crate::clipboard_cache::pasteboard::write_files_native(&app, paths).await
+}
+
+/// Records the current macOS pasteboard change count after a Meridian write.
+#[tauri::command]
+pub async fn clipboard_mark_self_write<R: tauri::Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    crate::clipboard_cache::pasteboard::mark_self_write(&app).await
+}
+
+/// Consumes and reports whether the current macOS pasteboard change count came
+/// from a Meridian write.
+#[tauri::command]
+pub async fn clipboard_consume_self_write<R: tauri::Runtime>(
+    app: AppHandle<R>,
+) -> Result<bool, String> {
+    crate::clipboard_cache::pasteboard::consume_self_write(&app).await
+}

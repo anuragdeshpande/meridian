@@ -23,3 +23,56 @@ export async function clipboardAdoptImage(id: string, sourcePath: string): Promi
 export async function clipboardForgetImage(path: string): Promise<boolean> {
   return invokeSafeVoid('clipboard_forget_image', { path }, { silent: true });
 }
+
+/**
+ * Writes an image file to the native macOS pasteboard with both PNG and TIFF
+ * representations on the main thread and records its `changeCount`. Returns
+ * `false` off macOS or when the native command is unavailable so callers can
+ * fall back to `tauri-plugin-clipboard-x`.
+ */
+export async function clipboardWriteImage(path: string): Promise<boolean> {
+  try {
+    return Boolean(await invokeSafe<boolean>('clipboard_write_image', { path }, { silent: true }));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Writes file paths to the native macOS pasteboard as `NSURL` objects and
+ * records the resulting `changeCount`. Returns `false` off macOS or when the
+ * native command is unavailable.
+ */
+export async function clipboardWriteFiles(paths: string[]): Promise<boolean> {
+  try {
+    return Boolean(await invokeSafe<boolean>('clipboard_write_files', { paths }, { silent: true }));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Records the current macOS pasteboard `changeCount` immediately after a
+ * Meridian-initiated clipboard write so the watcher suppresses self-capture.
+ */
+export async function clipboardMarkSelfWrite(): Promise<boolean> {
+  try {
+    return await invokeSafeVoid('clipboard_mark_self_write', undefined, { silent: true });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Consumes the pending Meridian self-write marker if the current pasteboard
+ * `changeCount` still matches what Meridian wrote.
+ */
+export async function clipboardConsumeSelfWrite(): Promise<boolean> {
+  try {
+    return Boolean(
+      await invokeSafe<boolean>('clipboard_consume_self_write', undefined, { silent: true }),
+    );
+  } catch {
+    return false;
+  }
+}

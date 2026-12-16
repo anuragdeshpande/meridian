@@ -22,6 +22,7 @@
 use std::path::{Path, PathBuf};
 
 pub mod commands;
+pub mod pasteboard;
 
 /// Directory holding one PNG per `image` clipboard row, named by item id.
 pub fn cache_dir(app_data_dir: &Path) -> PathBuf {

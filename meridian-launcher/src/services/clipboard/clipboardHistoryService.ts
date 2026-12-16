@@ -22,7 +22,14 @@ import {
 import { platform } from '@tauri-apps/plugin-os';
 import { readFile } from '@tauri-apps/plugin-fs';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { clipboardAdoptImage, clipboardForgetImage } from '../../lib/ipc/clipboardCacheCommands';
+import {
+  clipboardAdoptImage,
+  clipboardConsumeSelfWrite,
+  clipboardForgetImage,
+  clipboardMarkSelfWrite,
+  clipboardWriteFiles,
+  clipboardWriteImage,
+} from '../../lib/ipc/clipboardCacheCommands';
 import * as commands from '../../lib/ipc/commands';
 import type {
   ClipboardDeleteResult,
@@ -61,10 +68,13 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
   private unlistenClipboard: (() => void) | null = null;
   private unlistenCaptureState: UnlistenFn | null = null;
   private isAndroid: boolean = false;
+  private isMacOs: boolean = false;
   private pollingInterval: number | null = null;
   private isMonitoring: boolean = false;
   private initialized: boolean = false;
   private monitoringTransition: Promise<void> = Promise.resolve();
+  private suppressSelfCaptureDepth: number = 0;
+  private suppressSelfCaptureUntil: number = 0;
 
   /**
    * Gives this history item sole ownership of its image file.
@@ -101,11 +111,13 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
     try {
       const currentPlatform = await platform();
       this.isAndroid = currentPlatform === 'android';
+      this.isMacOs = currentPlatform === 'macos';
       if (this.isAndroid) {
         logService.info('Running on Android — clipboard monitoring limited to text only');
       }
     } catch {
       this.isAndroid = false;
+      this.isMacOs = false;
     }
 
     if (!this.unlistenCaptureState) {
@@ -193,11 +205,13 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
     try {
       const currentPlatform = await platform();
       this.isAndroid = currentPlatform === 'android';
+      this.isMacOs = currentPlatform === 'macos';
       if (this.isAndroid) {
         logService.info('Running on Android — clipboard monitoring limited to text only');
       }
     } catch {
       this.isAndroid = false;
+      this.isMacOs = false;
     }
 
     if (this.isAndroid) {
@@ -294,6 +308,18 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
   private async handleClipboardChange(result: ReadClipboard): Promise<void> {
     if (!this.isMonitoring) {
       logService.debug('Clipboard change dropped: monitoring is stopped');
+      return;
+    }
+    if (this.suppressSelfCaptureDepth > 0) {
+      logService.debug('Clipboard change dropped: Meridian write in flight');
+      return;
+    }
+    if (await clipboardConsumeSelfWrite()) {
+      logService.debug('Clipboard change dropped: matched Meridian pasteboard write');
+      return;
+    }
+    if (!this.isMacOs && Date.now() < this.suppressSelfCaptureUntil) {
+      logService.debug('Clipboard change dropped: Meridian self-write cooldown active');
       return;
     }
     const sourceApp = await this.captureSourceApp();
@@ -567,7 +593,7 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
       context: {
         message:
           customMessage ??
-          'Asyar needs macOS Accessibility permission to paste. Enable Asyar under ' +
+          'Meridian needs macOS Accessibility permission to paste. Enable Meridian under ' +
             'System Settings → Privacy & Security → Accessibility, then try again.',
       },
     });
@@ -648,42 +674,56 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
       throw new Error('Cannot paste item with empty content');
     }
 
-    if (
-      this.isAndroid &&
-      (item.type === ClipboardItemType.Html || item.type === ClipboardItemType.Rtf)
-    ) {
-      // Android: write as plain text fallback
-      const plaintext =
-        item.type === ClipboardItemType.Html
-          ? await this.stripHtml(item.content)
-          : (await this.stripRtf(item.content)) || item.content;
-      await writeText(plaintext);
-      return;
-    }
+    this.suppressSelfCaptureDepth += 1;
+    let wroteNativeWithCount = false;
+    try {
+      if (
+        this.isAndroid &&
+        (item.type === ClipboardItemType.Html || item.type === ClipboardItemType.Rtf)
+      ) {
+        // Android: write as plain text fallback
+        const plaintext =
+          item.type === ClipboardItemType.Html
+            ? await this.stripHtml(item.content)
+            : (await this.stripRtf(item.content)) || item.content;
+        await writeText(plaintext);
+        this.suppressSelfCaptureUntil = Date.now() + 1500;
+        return;
+      }
 
-    switch (item.type) {
-      case ClipboardItemType.Text:
-        await writeText(item.content);
-        break;
+      switch (item.type) {
+        case ClipboardItemType.Text:
+          await writeText(item.content);
+          break;
 
-      case ClipboardItemType.Html:
-        await this.writeHtmlContent(item.content);
-        break;
+        case ClipboardItemType.Html:
+          await this.writeHtmlContent(item.content);
+          break;
 
-      case ClipboardItemType.Image:
-        await this.writeImageContent(item.content);
-        break;
+        case ClipboardItemType.Image:
+          wroteNativeWithCount = await this.writeImageContent(item.content);
+          break;
 
-      case ClipboardItemType.Rtf:
-        await this.writeRtfContent(item.content);
-        break;
+        case ClipboardItemType.Rtf:
+          await this.writeRtfContent(item.content);
+          break;
 
-      case ClipboardItemType.Files:
-        await this.writeFileContent(item.content);
-        break;
+        case ClipboardItemType.Files:
+          wroteNativeWithCount = await this.writeFileContent(item.content);
+          break;
 
-      default:
-        throw new Error(`Unsupported clipboard item type: ${item.type}`);
+        default:
+          throw new Error(`Unsupported clipboard item type: ${item.type}`);
+      }
+
+      if (!wroteNativeWithCount) {
+        await clipboardMarkSelfWrite();
+      }
+      if (!this.isMacOs) {
+        this.suppressSelfCaptureUntil = Date.now() + 1500;
+      }
+    } finally {
+      this.suppressSelfCaptureDepth = Math.max(0, this.suppressSelfCaptureDepth - 1);
     }
   }
 
@@ -699,19 +739,25 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
   }
 
   /**
-   * Write image content to clipboard
+   * Write image content to clipboard. Returns `true` when the native macOS
+   * command handled the write (multi-format PNG+TIFF and `changeCount`).
    */
-  private async writeImageContent(imageData: string): Promise<void> {
+  private async writeImageContent(imageData: string): Promise<boolean> {
     logService.debug(`Writing image to clipboard`);
 
     if (imageData.startsWith('data:')) {
       // Legacy backward compat: old items stored as data URIs
       // For now, log a warning — these can't be written back with the new plugin
       logService.warn('Cannot write legacy data URI image to clipboard');
-      return;
+      return false;
+    }
+
+    if (await clipboardWriteImage(imageData)) {
+      return true;
     }
 
     await writeImage(imageData);
+    return false;
   }
 
   /**
@@ -723,12 +769,17 @@ export class ClipboardHistoryService implements IClipboardHistoryService {
   }
 
   /**
-   * Write file paths to clipboard
+   * Write file paths to clipboard. Returns `true` when the native macOS
+   * command handled the write (`NSURL` file objects and `changeCount`).
    */
-  private async writeFileContent(content: string): Promise<void> {
+  private async writeFileContent(content: string): Promise<boolean> {
     try {
       const paths: string[] = JSON.parse(content);
+      if (await clipboardWriteFiles(paths)) {
+        return true;
+      }
       await writeFiles(paths);
+      return false;
     } catch (error) {
       logService.error(`Failed to write files to clipboard: ${error}`);
       throw error;

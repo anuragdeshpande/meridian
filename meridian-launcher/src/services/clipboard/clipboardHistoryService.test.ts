@@ -38,6 +38,10 @@ vi.mock('../../lib/ipc/clipboardCacheCommands', () => ({
     Promise.resolve(`/app/data/clipboard_cache/${id}.png`),
   ),
   clipboardForgetImage: vi.fn(() => Promise.resolve(true)),
+  clipboardWriteImage: vi.fn(() => Promise.resolve(false)),
+  clipboardWriteFiles: vi.fn(() => Promise.resolve(false)),
+  clipboardMarkSelfWrite: vi.fn(() => Promise.resolve(true)),
+  clipboardConsumeSelfWrite: vi.fn(() => Promise.resolve(false)),
 }));
 
 vi.mock('@tauri-apps/plugin-os', () => ({
@@ -1502,5 +1506,67 @@ describe('scoped capture subscriptions and platform service', () => {
 
     expect(invoke).toHaveBeenCalledWith('clipboard_search', { query: 'queried', limit: 50 });
     expect(results).toEqual([mockItem]);
+  });
+
+  it('prefers native multi-format clipboardWriteImage over plugin writeImage when handled', async () => {
+    const { clipboardWriteImage } = await import('../../lib/ipc/clipboardCacheCommands');
+    const { writeImage } = await import('tauri-plugin-clipboard-x-api');
+    vi.mocked(clipboardWriteImage).mockResolvedValueOnce(true);
+
+    const svc = getInstance(false);
+    await svc.writeToClipboard(
+      makeItem(ClipboardItemType.Image, '/app/data/clipboard_cache/img.png'),
+    );
+
+    expect(clipboardWriteImage).toHaveBeenCalledWith('/app/data/clipboard_cache/img.png');
+    expect(writeImage).not.toHaveBeenCalled();
+  });
+
+  it('prefers native NSURL clipboardWriteFiles over plugin writeFiles when handled', async () => {
+    const { clipboardWriteFiles } = await import('../../lib/ipc/clipboardCacheCommands');
+    const { writeFiles } = await import('tauri-plugin-clipboard-x-api');
+    vi.mocked(clipboardWriteFiles).mockResolvedValueOnce(true);
+
+    const svc = getInstance(false);
+    await svc.writeToClipboard(
+      makeItem(ClipboardItemType.Files, JSON.stringify(['/tmp/a.png', '/tmp/b.png'])),
+    );
+
+    expect(clipboardWriteFiles).toHaveBeenCalledWith(['/tmp/a.png', '/tmp/b.png']);
+    expect(writeFiles).not.toHaveBeenCalled();
+  });
+
+  it('suppresses duplicate image capture when clipboardConsumeSelfWrite matches', async () => {
+    const { onClipboardChange } = await import('tauri-plugin-clipboard-x-api');
+    const { clipboardAdoptImage, clipboardConsumeSelfWrite } =
+      await import('../../lib/ipc/clipboardCacheCommands');
+    const { clipboardHistoryStore } = await import('./stores/clipboardHistoryStore.svelte');
+    vi.mocked(invoke).mockResolvedValue({
+      active_consumers: ['clipboard-history'],
+      transition: 'start',
+    });
+
+    let handler: ((res: any) => Promise<void>) | undefined;
+    vi.mocked(onClipboardChange).mockImplementationOnce(async (cb: any) => {
+      handler = cb;
+      return vi.fn<() => void>();
+    });
+
+    const svc = getInstance(false);
+    await svc.startMonitoring();
+
+    vi.mocked(clipboardConsumeSelfWrite).mockResolvedValueOnce(true);
+    await handler?.({ image: { type: 'image', value: '/tmp/plugin.png', width: 100, height: 80 } });
+
+    expect(clipboardAdoptImage).not.toHaveBeenCalled();
+    expect(clipboardHistoryStore.addHistoryItem).not.toHaveBeenCalled();
+
+    vi.mocked(clipboardConsumeSelfWrite).mockResolvedValueOnce(false);
+    await handler?.({
+      image: { type: 'image', value: '/tmp/external.png', width: 100, height: 80 },
+    });
+
+    expect(clipboardAdoptImage).toHaveBeenCalledTimes(1);
+    expect(clipboardHistoryStore.addHistoryItem).toHaveBeenCalledTimes(1);
   });
 });
