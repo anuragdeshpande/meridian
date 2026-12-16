@@ -15,6 +15,13 @@
       "name": "Quit Meridian",
       "description": "Quit the Meridian application",
       "mode": "background"
+    },
+    {
+      "id": "confetti",
+      "name": "Confetti",
+      "icon": "icon:sparkles",
+      "description": "Celebrate with full-screen confetti",
+      "mode": "background"
     }
   ]
 }

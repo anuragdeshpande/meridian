@@ -99,8 +99,12 @@ export class MessageBroker {
   private handleMessage(event: MessageEvent | Record<string, unknown>) {
     const data = this.isBrowser || this.isDedicatedWorker ? (event as MessageEvent).data : event;
     if (!data || typeof data !== 'object') return;
+    const rawType = typeof data.type === 'string' ? data.type : '';
+    const msgType = rawType.startsWith('asyar:')
+      ? `meridian:${rawType.slice('asyar:'.length)}`
+      : rawType;
 
-    if (data.type === 'meridian:response') {
+    if (msgType === 'meridian:response') {
       const response = data as IPCResponse;
       const pending = this.pendingRequests.get(response.messageId);
       if (pending) {
@@ -142,18 +146,18 @@ export class MessageBroker {
         }
         this.pendingRequests.delete(response.messageId);
       }
-    } else if (data.type?.startsWith('meridian:event:')) {
-      const listeners = this.eventListeners.get(data.type);
+    } else if (msgType.startsWith('meridian:event:')) {
+      const listeners = this.eventListeners.get(msgType);
       if (listeners) {
         listeners.forEach((listener) => listener(data.payload));
       }
-    } else if (data.type?.startsWith('meridian:invoke:')) {
+    } else if (msgType.startsWith('meridian:invoke:')) {
       // Main app calling an extension function
-      const listeners = this.eventListeners.get(data.type);
+      const listeners = this.eventListeners.get(msgType);
       if (listeners) {
         listeners.forEach((listener) => listener(data));
       }
-    } else if (data.messageId && data.type?.startsWith('meridian:api:')) {
+    } else if (data.messageId && msgType.startsWith('meridian:api:')) {
       // Ignore messages intended for main app if they loop back somehow
       return;
     }

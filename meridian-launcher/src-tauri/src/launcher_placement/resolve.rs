@@ -121,7 +121,7 @@ pub fn resolve_origin(
         LauncherAnchor::Free { x, y } => {
             TravelSpace::new(monitor, window_width, reserve_height).to_origin((x, y))
         }
-        // COMPAT(remove in 0.2.0): pre-#860 fractions used the monitor's full
+        // COMPAT(remove in 0.3.0): pre-#860 fractions used the monitor's full
         // extent. Keep the old formula only until the reveal path migrates it.
         LauncherAnchor::LegacyFree { x, y } => legacy_monitor_fraction_origin((x, y), monitor),
     };
@@ -132,7 +132,7 @@ pub fn resolve_origin(
     )
 }
 
-/// COMPAT(remove in 0.2.0): resolves the pre-#860 fraction space, where a
+/// COMPAT(remove in 0.3.0): resolves the pre-#860 fraction space, where a
 /// free anchor described the window corner as fractions of the full monitor.
 pub fn legacy_monitor_fraction_origin(fractions: (f64, f64), monitor: Rect) -> (f64, f64) {
     (

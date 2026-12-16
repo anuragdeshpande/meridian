@@ -449,7 +449,7 @@ pub(crate) fn authorize_resolved_target(
     Ok(())
 }
 
-/// COMPAT(remove in 0.2.0): before `network:lan`, `fetch` only blocked private
+/// COMPAT(remove in 0.3.0): before `network:lan`, `fetch` only blocked private
 /// IP literals, so published extensions without `network:lan` reach hostnames
 /// that resolve to private or Tailscale addresses (e.g. a self-hosted Mealie
 /// URL). Keep allowing that, with a deprecation warning, so they don't break.
@@ -795,15 +795,15 @@ mod tests {
     }
 
     #[test]
-    fn legacy_private_hostname_compat_is_removed_before_0_2_0() {
+    fn legacy_private_hostname_compat_is_removed_before_0_3_0() {
         let current =
             semver::Version::parse(env!("CARGO_PKG_VERSION")).expect("package version must parse");
-        let deadline = semver::Version::parse("0.2.0").unwrap();
+        let deadline = semver::Version::parse("0.3.0").unwrap();
         assert!(
             current < deadline,
             "launcher is at {current}: remove authorize_fetch_target's legacy hostname compat"
         );
-        assert!(include_str!("service.rs").contains("COMPAT(remove in 0.2.0)"));
+        assert!(include_str!("service.rs").contains("COMPAT(remove in 0.3.0)"));
     }
 
     #[test]

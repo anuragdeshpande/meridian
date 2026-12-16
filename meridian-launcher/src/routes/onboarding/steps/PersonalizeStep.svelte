@@ -10,9 +10,9 @@
     type ExistingLaunchersStatus,
   } from '../../../lib/ipc/commands';
   import { settingsService } from '../../../services/settings/settingsService.svelte';
-  import { portalStore } from '../../../built-in-features/portals/portalStore.svelte';
-  import { syncAllPortalsToIndex } from '../../../built-in-features/portals/portalLifecycle';
-  import { RaycastImportState } from '../../../built-in-features/raycast-import/raycastImportState.svelte';
+  import { portalStore } from '../../../services/portals/portalStore.svelte';
+  import { syncAllPortalsToIndex } from '../../../services/portals/portalLifecycle';
+  import { RaycastImportState } from '../../../services/raycastImport/raycastImportState.svelte';
   import { onboardingNav } from '../onboardingNav.svelte';
   import { advanceStep } from '../stepLogic';
   import { t } from '../../../services/i18n';

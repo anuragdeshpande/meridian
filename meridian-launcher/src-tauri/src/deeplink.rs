@@ -14,7 +14,7 @@ pub fn deep_link_scheme(app: &AppHandle) -> &'static str {
     }
 }
 
-/// COMPAT(remove in 0.2.0): Normalize legacy `meridian://` production deep links
+/// COMPAT(remove in 0.3.0): Normalize legacy `meridian://` production deep links
 /// to `meridian://` when running the production flavor.
 fn normalize_deeplink_for_scheme<'a>(
     raw: &'a str,

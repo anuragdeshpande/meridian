@@ -622,14 +622,6 @@ pub fn get_builtin_records() -> Vec<ExtensionRecord> {
                     include_str!("../../../src/built-in-features/calculator/manifest.json"),
                 ),
                 (
-                    "clipboard-history",
-                    include_str!("../../../src/built-in-features/clipboard-history/manifest.json"),
-                ),
-                (
-                    "create-extension",
-                    include_str!("../../../src/built-in-features/create-extension/manifest.json"),
-                ),
-                (
                     "feedback",
                     include_str!("../../../src/built-in-features/feedback/manifest.json"),
                 ),
@@ -646,32 +638,12 @@ pub fn get_builtin_records() -> Vec<ExtensionRecord> {
                     include_str!("../../../src/built-in-features/mcp/manifest.json"),
                 ),
                 (
-                    "notes",
-                    include_str!("../../../src/built-in-features/notes/manifest.json"),
-                ),
-                (
-                    "portals",
-                    include_str!("../../../src/built-in-features/portals/manifest.json"),
-                ),
-                (
                     "quit",
                     include_str!("../../../src/built-in-features/quit/manifest.json"),
                 ),
                 (
-                    "raycast-import",
-                    include_str!("../../../src/built-in-features/raycast-import/manifest.json"),
-                ),
-                (
                     "runs",
                     include_str!("../../../src/built-in-features/runs/manifest.json"),
-                ),
-                (
-                    "screen-ocr",
-                    include_str!("../../../src/built-in-features/screen-ocr/manifest.json"),
-                ),
-                (
-                    "scripts",
-                    include_str!("../../../src/built-in-features/scripts/manifest.json"),
                 ),
                 (
                     "settings",
@@ -680,10 +652,6 @@ pub fn get_builtin_records() -> Vec<ExtensionRecord> {
                 (
                     "shortcuts",
                     include_str!("../../../src/built-in-features/shortcuts/manifest.json"),
-                ),
-                (
-                    "snippets",
-                    include_str!("../../../src/built-in-features/snippets/manifest.json"),
                 ),
                 (
                     "store",
@@ -698,20 +666,8 @@ pub fn get_builtin_records() -> Vec<ExtensionRecord> {
                     include_str!("../../../src/built-in-features/system-settings/manifest.json"),
                 ),
                 (
-                    "url-opener",
-                    include_str!("../../../src/built-in-features/url-opener/manifest.json"),
-                ),
-                (
-                    "usage-stats",
-                    include_str!("../../../src/built-in-features/usage-stats/manifest.json"),
-                ),
-                (
                     "walkthrough",
                     include_str!("../../../src/built-in-features/walkthrough/manifest.json"),
-                ),
-                (
-                    "window-management",
-                    include_str!("../../../src/built-in-features/window-management/manifest.json"),
                 ),
             ];
 
@@ -1180,6 +1136,7 @@ mod first_view_component_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         }
     }
@@ -1200,6 +1157,7 @@ mod first_view_component_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         }
     }
@@ -1250,6 +1208,7 @@ mod first_view_component_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         }]);
         assert_eq!(m.first_view_component(), None);
@@ -1283,6 +1242,7 @@ mod first_view_component_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         }]);
         assert_eq!(m.first_view_component(), Some("DefaultView"));
@@ -1343,6 +1303,7 @@ mod onboarding_validation_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         }
     }
@@ -1382,6 +1343,7 @@ mod onboarding_validation_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         };
         // background command requires a background.main bundle
@@ -1782,6 +1744,7 @@ mod discovery_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         };
         // Simulate what discovery does
@@ -1812,6 +1775,7 @@ mod discovery_tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         };
         if let Some(ref schedule) = cmd.schedule {
@@ -2681,7 +2645,7 @@ mod manifest_schema_tests {
     #[test]
     fn test_get_builtin_records_statically_compiled() {
         let records = get_builtin_records();
-        assert_eq!(records.len(), 25, "expected 25 built-in feature records");
+        assert_eq!(records.len(), 14, "expected 14 built-in feature records");
         for record in &records {
             assert!(
                 record.is_built_in,
@@ -3421,6 +3385,7 @@ mod manifest_schema_tests {
                 actions: None,
                 arguments: None,
                 require_any_of: None,
+                footer_underlay: None,
                 search_bar_accessory: Some(SearchBarAccessory::Dropdown {
                     default: None,
                     options: vec![SearchBarAccessoryDropdownOption {

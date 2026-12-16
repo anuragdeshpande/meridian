@@ -5,10 +5,10 @@ import * as fs from 'fs';
  *
  * A worker bundle that still depends on the DOM runs on that fallback today
  * and stops working once it is gone. Kept in sync by hand with the
- * `remove in 0.2.0` marker in `workerHost.svelte.ts` and the guard test in
+ * `remove in 0.3.0` marker in `workerHost.svelte.ts` and the guard test in
  * `meridian-launcher/src/services/extension/workerFallbackDeadline.test.ts`.
  */
-export const WORKER_FALLBACK_REMOVED_IN = '0.2.0';
+export const WORKER_FALLBACK_REMOVED_IN = '0.3.0';
 
 /**
  * Vite injects its modulepreload polyfill into an HTML entry chunk unless

@@ -160,10 +160,14 @@ export class ExtensionBridge {
   }
 
   private setupIPCListeners() {
-    // The launcher announces the chords of the actions visible in this view
-    // (see ExtensionBridge.installNavigationKeyForwarder). Each message is the
-    // full current set, so a stale chord stops forwarding as soon as its
-    // action disappears.
+    const normalizeIncomingType = (t: unknown): string =>
+      typeof t === 'string' && t.startsWith('asyar:')
+        ? `meridian:${t.slice('asyar:'.length)}`
+        : typeof t === 'string'
+          ? t
+          : '';
+
+    // Listen for events from the launcher
     this.broker.on('meridian:event:actions:shortcuts', (raw: unknown) => {
       const payload = raw as { chords?: unknown; enterPrimary?: unknown } | undefined;
       this.enterPrimaryActive = payload?.enterPrimary === true;
@@ -175,16 +179,20 @@ export class ExtensionBridge {
     // Listen for events from main app
     this.broker.on('meridian:invoke:command', async (raw: unknown) => {
       const data = raw as IPCMessage<{ commandId: string; args?: Record<string, unknown> }>;
+      const respType =
+        typeof data.type === 'string' && data.type.startsWith('asyar:')
+          ? 'asyar:response'
+          : 'meridian:response';
       try {
         const result = await this.executeCommand(data.payload!.commandId, data.payload!.args);
         this.broker.send({
-          type: 'meridian:response',
+          type: respType,
           messageId: data.messageId,
           result,
         } as IPCResponse);
       } catch (err: unknown) {
         this.broker.send({
-          type: 'meridian:response',
+          type: respType,
           messageId: data.messageId,
           error: err instanceof Error ? err.message : String(err),
         } as IPCResponse);
@@ -242,8 +250,10 @@ export class ExtensionBridge {
         const data = event.data;
         if (!data || typeof data !== 'object') return;
 
+        const normalizedType = normalizeIncomingType(data.type);
+
         // Handle action execution (moved from constructor)
-        if (data.type === 'meridian:action:execute') {
+        if (normalizedType === 'meridian:action:execute') {
           const actionId = data.payload?.actionId;
           if (actionId) {
             const action = this.actionRegistry.get(actionId);
@@ -258,7 +268,7 @@ export class ExtensionBridge {
         }
 
         // Handle scheduled/direct command execution from host
-        if (data.type === 'meridian:command:execute') {
+        if (normalizedType === 'meridian:command:execute') {
           const { commandId, args } = data.payload;
           // Each Tier 2 iframe has exactly one extension
           for (const extension of this.extensionImplementations.values()) {
@@ -272,7 +282,12 @@ export class ExtensionBridge {
         }
 
         // Handle search requests (existing logic)
-        if (data.type !== 'meridian:search:request') return;
+        if (normalizedType !== 'meridian:search:request') return;
+
+        const searchRespType =
+          typeof data.type === 'string' && data.type.startsWith('asyar:')
+            ? 'asyar:search:response'
+            : 'meridian:search:response';
 
         const { messageId, payload } = data;
         const query = payload?.query ?? '';
@@ -296,6 +311,9 @@ export class ExtensionBridge {
                   viewPath: r.viewPath,
                   actionId: r.actionId,
                   actionPayload: r.actionPayload,
+                  primaryActionLabel: r.primaryActionLabel,
+                  actions: r.actions,
+                  priority: r.priority,
                   // Do NOT send `action` — functions can't be serialized via postMessage
                 })),
               ];
@@ -304,7 +322,7 @@ export class ExtensionBridge {
 
           // Send results back to host
           postToHost({
-            type: 'meridian:search:response',
+            type: searchRespType,
             messageId,
             result: results,
           });

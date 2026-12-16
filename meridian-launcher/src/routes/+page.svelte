@@ -63,6 +63,27 @@
   let searchInput = $state<HTMLInputElement | null>(null);
   let listContainer = $state<HTMLDivElement | undefined>(undefined);
   let shellContentEl = $state<HTMLDivElement | null>(null);
+  // Views stay clear of the glass footer unless they are built-in lists or their command opts in.
+  const FOOTER_UNDERLAY_VIEWS = new Set([
+    'clipboard-history/DefaultView',
+    'file-search/DefaultView',
+    'notes/DefaultView',
+    'portals/DefaultView',
+    'shortcuts/DefaultView',
+    'snippets/DefaultView',
+    'store/DefaultView',
+  ]);
+  let clearsFooter = $derived.by(() => {
+    if (preferencesPromptStore.active) return true;
+    const view = controller.activeViewVal;
+    if (!view) return false;
+    const [extensionId, component = 'DefaultView'] = view.split('/');
+    if (FOOTER_UNDERLAY_VIEWS.has(`${extensionId}/${component}`)) return false;
+    const command = extensionManager
+      .getManifestById(extensionId)
+      ?.commands?.find((c) => c.component === component);
+    return !command?.footerUnderlay;
+  });
   let bottomActionBarInstance = $state<ReturnType<typeof BottomActionBar>>();
   let isActionPanelOpen = $state(false);
   // Bound by SearchHeader when the accessory dropdown is rendered. Task 15
@@ -311,6 +332,7 @@
   $effect(() => {
     const handleBlur = () => {
       compactSync.compactExpanded = false;
+      keyboard.handleCompositionCancel();
       widgetService.setModifierNumberMode('none');
     };
     const updateModifierHints = (e: KeyboardEvent) => {
@@ -332,6 +354,8 @@
       }
     };
     document.addEventListener('click', keyboard.maintainSearchFocus, true);
+    window.addEventListener('compositionstart', keyboard.handleCompositionStart, true);
+    window.addEventListener('compositionend', keyboard.handleCompositionEnd, true);
     window.addEventListener('keydown', keyboard.handleGlobalKeydown, true);
     window.addEventListener('keydown', updateModifierHints, true);
     window.addEventListener('keyup', updateModifierHints, true);
@@ -384,6 +408,8 @@
       .catch((e) => logService.debug(`[+page] listen become-key failed: ${e}`));
 
     return () => {
+      window.removeEventListener('compositionstart', keyboard.handleCompositionStart, true);
+      window.removeEventListener('compositionend', keyboard.handleCompositionEnd, true);
       window.removeEventListener('keydown', keyboard.handleGlobalKeydown, true);
       window.removeEventListener('keydown', updateModifierHints, true);
       window.removeEventListener('keyup', updateModifierHints, true);
@@ -723,6 +749,8 @@
     bind:this={shellContentEl}
     class="shell-content custom-scrollbar"
     class:shell-content--view={!!controller.activeViewVal || !!preferencesPromptStore.active}
+    class:shell-content--clear-footer={clearsFooter}
+    class:shell-scroll-safe={!controller.activeViewVal && !preferencesPromptStore.active}
   >
     {#if preferencesPromptStore.active}
       {@const prompt = preferencesPromptStore.active}

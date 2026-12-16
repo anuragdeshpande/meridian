@@ -2,6 +2,11 @@ import { iframeReadyAck } from '../../lib/ipc/iframeLifecycleCommands';
 import { post } from './extensionDelivery';
 import { logService } from '../log/logService';
 import { extensionPendingState } from './extensionPendingState.svelte';
+import {
+  extractWirePrefix,
+  normalizeInboundWireType,
+  recordExtensionWirePrefix,
+} from './protocolCompat';
 
 class ExtensionReadinessListener {
   private handler: ((e: MessageEvent) => void) | null = null;
@@ -24,7 +29,8 @@ class ExtensionReadinessListener {
   private async handle(event: MessageEvent): Promise<void> {
     const data = event.data;
     if (!data || typeof data !== 'object') return;
-    if (data.type !== 'meridian:extension:loaded') return;
+    const rawType = typeof data.type === 'string' ? data.type : '';
+    if (normalizeInboundWireType(rawType) !== 'meridian:extension:loaded') return;
 
     const iframes = Array.from(
       document.querySelectorAll<HTMLIFrameElement>('iframe[data-extension-id]'),
@@ -50,6 +56,7 @@ class ExtensionReadinessListener {
       return;
     }
     const role: 'view' | 'worker' = payloadRole;
+    recordExtensionWirePrefix(extensionId, role, extractWirePrefix(rawType));
 
     let drained;
     try {

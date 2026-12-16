@@ -2,6 +2,7 @@ import { postToExtension } from './extensionDelivery';
 import { getExtensionFrameOrigin } from '../../lib/ipc/extensionOrigin';
 import { logService } from '../log/logService';
 import { pickExtensionIframe } from './extensionIframeSelector';
+import { formatOutboundWireType, normalizeInboundWireType } from './protocolCompat';
 import { workerHost } from './workerHost.svelte';
 export interface ActiveViewProvider {
   getActiveView(): string | null;
@@ -53,7 +54,10 @@ export class ExtensionIframeManager {
     const iframe = pickExtensionIframe(extensionId, 'view');
     if (iframe?.contentWindow) {
       iframe.contentWindow.postMessage(
-        { type: 'meridian:view:keydown', payload: keyEvent },
+        {
+          type: formatOutboundWireType('meridian:view:keydown', extensionId, 'view'),
+          payload: keyEvent,
+        },
         getExtensionFrameOrigin(extensionId),
       );
     }
@@ -69,7 +73,10 @@ export class ExtensionIframeManager {
     const iframe = pickExtensionIframe(extensionId, 'view');
     if (iframe?.contentWindow) {
       iframe.contentWindow.postMessage(
-        { type: 'meridian:event:actions:shortcuts', payload: { chords, enterPrimary } },
+        {
+          type: formatOutboundWireType('meridian:event:actions:shortcuts', extensionId, 'view'),
+          payload: { chords, enterPrimary },
+        },
         getExtensionFrameOrigin(extensionId),
       );
     }
@@ -90,7 +97,7 @@ export class ExtensionIframeManager {
   ): void {
     if (role === 'worker' && workerHost.hasWorker(extensionId)) {
       workerHost.post(extensionId, {
-        type: 'meridian:action:execute',
+        type: formatOutboundWireType('meridian:action:execute', extensionId, 'worker'),
         payload: { actionId, actionPayload: payload },
       });
       return;
@@ -98,7 +105,10 @@ export class ExtensionIframeManager {
     const iframe = pickExtensionIframe(extensionId, role ?? 'view');
     if (iframe?.contentWindow) {
       iframe.contentWindow.postMessage(
-        { type: 'meridian:action:execute', payload: { actionId, actionPayload: payload } },
+        {
+          type: formatOutboundWireType('meridian:action:execute', extensionId, role ?? 'view'),
+          payload: { actionId, actionPayload: payload },
+        },
         getExtensionFrameOrigin(extensionId),
       );
     } else {
@@ -144,7 +154,7 @@ export class ExtensionIframeManager {
       // iframe routes this to registered listeners (see ExtensionBridge).
       iframe.contentWindow.postMessage(
         {
-          type: 'meridian:event:preferences:set-all',
+          type: formatOutboundWireType('meridian:event:preferences:set-all', extensionId, 'view'),
           payload: {
             extension: bundle.extension,
             commands: bundle.commands,
@@ -159,7 +169,10 @@ export class ExtensionIframeManager {
     const iframe = pickExtensionIframe(extensionId, 'view');
     if (iframe?.contentWindow) {
       iframe.contentWindow.postMessage(
-        { type: 'meridian:view:search', payload: { query } },
+        {
+          type: formatOutboundWireType('meridian:view:search', extensionId, 'view'),
+          payload: { query },
+        },
         getExtensionFrameOrigin(extensionId),
       );
     }
@@ -179,7 +192,14 @@ export class ExtensionIframeManager {
     const iframe = pickExtensionIframe(extensionId, 'view');
     if (iframe?.contentWindow) {
       iframe.contentWindow.postMessage(
-        { type: 'meridian:event:searchBar:filterChange', payload },
+        {
+          type: formatOutboundWireType(
+            'meridian:event:searchBar:filterChange',
+            extensionId,
+            'view',
+          ),
+          payload,
+        },
         getExtensionFrameOrigin(extensionId),
       );
     }
@@ -189,7 +209,10 @@ export class ExtensionIframeManager {
     const iframe = pickExtensionIframe(extensionId, 'view');
     if (iframe?.contentWindow) {
       iframe.contentWindow.postMessage(
-        { type: 'meridian:view:submit', payload: { query } },
+        {
+          type: formatOutboundWireType('meridian:view:submit', extensionId, 'view'),
+          payload: { query },
+        },
         getExtensionFrameOrigin(extensionId),
       );
     }
@@ -221,8 +244,9 @@ export class ExtensionIframeManager {
 
       pendingSearchRequests.set(messageId, { resolve, reject, timer });
 
+      const targetRole = worker ? 'worker' : 'view';
       const message = {
-        type: 'meridian:search:request',
+        type: formatOutboundWireType('meridian:search:request', extensionId, targetRole),
         messageId,
         payload: { query },
       };
@@ -237,7 +261,8 @@ export class ExtensionIframeManager {
    */
   public handleSearchResponse(event: MessageEvent): void {
     const data = event.data;
-    if (!data || data.type !== 'meridian:search:response') return;
+    if (!data || typeof data.type !== 'string') return;
+    if (normalizeInboundWireType(data.type) !== 'meridian:search:response') return;
 
     const pending = pendingSearchRequests.get(data.messageId);
     if (pending) {

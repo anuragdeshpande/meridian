@@ -1618,8 +1618,20 @@ describe('ExtensionIpcRouter — real IPC pipeline tests (Calculator, Screen OCR
       )
         required = 'notes:write';
       else if (
+        apiType.startsWith('meridian:api:notes:upsert') ||
+        apiType.startsWith('meridian:api:notes:update') ||
+        apiType.startsWith('meridian:api:notes:remove') ||
+        apiType.startsWith('meridian:api:notes:togglePin') ||
+        apiType.startsWith('meridian:api:notes:exportMarkdown') ||
+        apiType.startsWith('meridian:api:notes:sticky')
+      )
+        required = 'notes:manage';
+      else if (
         apiType.startsWith('meridian:api:notes:search') ||
-        apiType.startsWith('meridian:api:notes:get')
+        apiType.startsWith('meridian:api:notes:get') ||
+        apiType.startsWith('meridian:api:notes:backlinks') ||
+        apiType.startsWith('meridian:api:notes:subscribeChanged') ||
+        apiType.startsWith('meridian:api:notes:unsubscribeChanged')
       )
         required = 'notes:read';
       else if (apiType.startsWith('meridian:api:mcp:')) required = 'mcp';

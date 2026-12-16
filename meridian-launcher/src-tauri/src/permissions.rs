@@ -206,9 +206,9 @@ impl ExtensionPermissionRegistry {
     }
 }
 
-/// COMPAT(remove in 0.2.0): Normalize legacy `meridian:api:*` extension calls to `meridian:api:*`.
+/// COMPAT: Normalize `asyar:api:*` extension calls to `meridian:api:*`.
 fn normalize_wire_call(call_type: &str) -> std::borrow::Cow<'_, str> {
-    if let Some(rest) = call_type.strip_prefix("meridian:api:") {
+    if let Some(rest) = call_type.strip_prefix("asyar:api:") {
         std::borrow::Cow::Owned(format!("meridian:api:{rest}"))
     } else {
         std::borrow::Cow::Borrowed(call_type)
@@ -225,10 +225,17 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         "meridian:api:clipboard:readCurrentText" => Some("clipboard:read"),
         "meridian:api:clipboard:writeToClipboard" => Some("clipboard:write"),
         "meridian:api:clipboard:pasteItem" => Some("clipboard:write"),
+        "meridian:api:clipboard:pasteMerged" => Some("clipboard:write"),
+        "meridian:api:clipboard:copyMerged" => Some("clipboard:write"),
         "meridian:api:clipboard:simulatePaste" => Some("clipboard:write"),
         // Clipboard History: stored history query
         "meridian:api:clipboard:getRecentItems" => Some("clipboard-history:read"),
         "meridian:api:clipboard:searchHistory" => Some("clipboard-history:read"),
+        "meridian:api:clipboard:listInitial" => Some("clipboard-history:read"),
+        "meridian:api:clipboard:listOlder" => Some("clipboard-history:read"),
+        "meridian:api:clipboard:search" => Some("clipboard-history:read"),
+        "meridian:api:clipboard:listSourceApps" => Some("clipboard-history:read"),
+        "meridian:api:clipboard:getItem" => Some("clipboard-history:read"),
         // Clipboard History: background capture subscription
         "meridian:api:clipboard:subscribeCapture" => Some("clipboard-history:capture"),
         "meridian:api:clipboard:unsubscribeCapture" => Some("clipboard-history:capture"),
@@ -252,6 +259,8 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         "meridian:api:network:listLanDevices" => Some("network:lan"),
         "meridian:api:network:requestLanDevice" => Some("network:lan"),
         "meridian:api:network:requestLanHost" => Some("network:lan"),
+        // Web Preview
+        "meridian:api:webPreview:createFromUrl" => Some("network"),
         // Opener
         "meridian:api:opener:open" => Some("shell:open-url"),
         "meridian:api:opener:openPath" => Some("shell:open-path"),
@@ -280,6 +289,7 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         // Screen sampling (eyedropper) and OCR capture
         "meridian:api:screen:pickColor" => Some("screen:pick-color"),
         "meridian:api:screen:captureText" => Some("screen:capture"),
+        "meridian:api:screen:recognizeImageFile" => Some("screen:capture"),
         // Calculator evaluation
         "meridian:api:calculator:evaluate" => Some("calculator:evaluate"),
         // Selection
@@ -301,6 +311,9 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         "meridian:api:window:setWindowBounds" => Some("window:manage"),
         "meridian:api:window:setFullscreen" => Some("window:manage"),
         "meridian:api:window:applyPreset" => Some("window:manage"),
+        "meridian:api:window:listWindows" => Some("window:manage"),
+        "meridian:api:window:focusWindow" => Some("window:manage"),
+        "meridian:api:window:closeWindow" => Some("window:manage"),
         // Extension Preferences
         "meridian:api:preferences:getAll" => Some("preferences:read"),
         "meridian:api:preferences:set" => Some("preferences:write"),
@@ -342,9 +355,79 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         // Filesystem watcher — patterns are sidecarred in permissionArgs.
         "meridian:api:fsWatcher:create" => Some("fs:watch"),
         "meridian:api:fsWatcher:dispose" => Some("fs:watch"),
-        // Snippets — extension contributes shortcodes to the snippets service
+        // Snippets — extension contributes shortcodes or reads/manages snippets
         "meridian:api:snippets:registerShortcodes" => Some("snippets:contribute"),
         "meridian:api:snippets:unregisterShortcodes" => Some("snippets:contribute"),
+        "meridian:api:snippets:openCreateForm" => Some("snippets:contribute"),
+        "meridian:api:snippets:getAll"
+        | "meridian:api:snippets:getStatus"
+        | "meridian:api:snippets:consumeCreatePrefill"
+        | "meridian:api:snippets:subscribeChanged"
+        | "meridian:api:snippets:unsubscribeChanged" => Some("snippets:read"),
+        "meridian:api:snippets:create"
+        | "meridian:api:snippets:update"
+        | "meridian:api:snippets:remove"
+        | "meridian:api:snippets:togglePin"
+        | "meridian:api:snippets:togglePrivate"
+        | "meridian:api:snippets:clearAll"
+        | "meridian:api:snippets:paste"
+        | "meridian:api:snippets:setExpansionEnabled"
+        | "meridian:api:snippets:openAccessibilityPreferences" => Some("snippets:manage"),
+        // Portals — extension reads or manages saved portals
+        "meridian:api:portals:getAll"
+        | "meridian:api:portals:getById"
+        | "meridian:api:portals:subscribeChanged"
+        | "meridian:api:portals:unsubscribeChanged" => Some("portals:read"),
+        "meridian:api:portals:create"
+        | "meridian:api:portals:update"
+        | "meridian:api:portals:remove"
+        | "meridian:api:portals:togglePin"
+        | "meridian:api:portals:toggleHiddenInRootSearch"
+        | "meridian:api:portals:importPortals"
+        | "meridian:api:portals:importFromJsonDialog"
+        | "meridian:api:portals:open"
+        | "meridian:api:portals:execute"
+        | "meridian:api:portals:fetchFavicon"
+        | "meridian:api:portals:pickPath" => Some("portals:manage"),
+        // Raycast import — extension picks, parses, and imports Raycast export files
+        "meridian:api:raycastImport:pickExportFile"
+        | "meridian:api:raycastImport:parse"
+        | "meridian:api:raycastImport:apply" => Some("raycast-import:manage"),
+        // Scripts — extension reads or manages watched script directories
+        "meridian:api:scripts:getAll"
+        | "meridian:api:scripts:listDirectories"
+        | "meridian:api:scripts:subscribeChanged"
+        | "meridian:api:scripts:unsubscribeChanged" => Some("scripts:read"),
+        "meridian:api:scripts:pickDirectory"
+        | "meridian:api:scripts:addDirectory"
+        | "meridian:api:scripts:removeDirectory"
+        | "meridian:api:scripts:rescan"
+        | "meridian:api:scripts:makeExecutable"
+        | "meridian:api:scripts:run" => Some("scripts:manage"),
+        // Usage stats — extension reads local usage stats or triggers manual send
+        "meridian:api:usage:getStats" => Some("usage:read"),
+        "meridian:api:usage:sendNow" => Some("usage:send"),
+        // Extension builder / Developer Tools
+        "meridian:api:extBuilder:onScaffoldProgress"
+        | "meridian:api:extBuilder:subscribeScaffoldProgress"
+        | "meridian:api:extBuilder:unsubscribeScaffoldProgress"
+        | "meridian:api:extBuilder:getBuildState"
+        | "meridian:api:extBuilder:subscribeBuildState"
+        | "meridian:api:extBuilder:unsubscribeBuildState"
+        | "meridian:api:extBuilder:listReadyProviders"
+        | "meridian:api:extBuilder:listCreatedExtensions"
+        | "meridian:api:extBuilder:searchCreatedExtensions"
+        | "meridian:api:extBuilder:scanSecrets" => Some("extBuilder:read"),
+        "meridian:api:extBuilder:pickDirectory"
+        | "meridian:api:extBuilder:scaffold"
+        | "meridian:api:extBuilder:startAiBuild"
+        | "meridian:api:extBuilder:answerQuestion"
+        | "meridian:api:extBuilder:cancelBuild"
+        | "meridian:api:extBuilder:resetBuild"
+        | "meridian:api:extBuilder:approveRuntimes"
+        | "meridian:api:extBuilder:openInEditor"
+        | "meridian:api:extBuilder:openTerminal"
+        | "meridian:api:extBuilder:publishExtension" => Some("extBuilder:manage"),
         // Browser bridge — tabs (read = list/inspect, write = act/open/search).
         "meridian:api:browser:listTabs" => Some("browser:tabs.read"),
         "meridian:api:browser:getActiveTab" => Some("browser:tabs.read"),
@@ -386,16 +469,27 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         // OS user directory paths — gated behind files:read so unprivileged
         // extensions cannot fingerprint the user's OS username or layout.
         "meridian:api:environment:getPaths" => Some("files:read"),
-        // Notes SDK service — third-party extensions can search/read/create/
-        // append to the user's Notes (never update-in-place or delete an
-        // arbitrary note by id, so a buggy or malicious extension cannot
-        // silently corrupt or destroy the user's own notes; see
-        // NotesServiceProxy for the full rationale).
-        "meridian:api:notes:search" => Some("notes:read"),
-        "meridian:api:notes:list" => Some("notes:read"),
-        "meridian:api:notes:get" => Some("notes:read"),
-        "meridian:api:notes:create" => Some("notes:write"),
-        "meridian:api:notes:append" => Some("notes:write"),
+        // Notes SDK service — `notes:read` and `notes:write` are safe for
+        // third-party extensions (search/read/create/append only); `notes:manage`
+        // grants full CRUD, export, and desktop sticky-note control.
+        "meridian:api:notes:search"
+        | "meridian:api:notes:list"
+        | "meridian:api:notes:get"
+        | "meridian:api:notes:getAll"
+        | "meridian:api:notes:searchFull"
+        | "meridian:api:notes:backlinks"
+        | "meridian:api:notes:subscribeChanged"
+        | "meridian:api:notes:unsubscribeChanged" => Some("notes:read"),
+        "meridian:api:notes:create" | "meridian:api:notes:append" => Some("notes:write"),
+        "meridian:api:notes:upsert"
+        | "meridian:api:notes:update"
+        | "meridian:api:notes:remove"
+        | "meridian:api:notes:togglePin"
+        | "meridian:api:notes:exportMarkdown"
+        | "meridian:api:notes:stickyOpen"
+        | "meridian:api:notes:stickyClose"
+        | "meridian:api:notes:stickyNew"
+        | "meridian:api:notes:stickyIsStuck" => Some("notes:manage"),
         // Agent runs — extension-owned Tier 2 run tracking. Previously ungated
         // (fail-open hole): any extension could start/write/cancel runs without
         // declaring anything. Mirrors the JS PERMISSION_MAP's runs:track.
@@ -415,7 +509,9 @@ fn get_required_permission(call_type: &str) -> Option<&'static str> {
         | "meridian:api:mcp:listTools"
         | "meridian:api:mcp:invokeTool" => Some("mcp"),
         // AI Model Prompting — Tier 2 extensions prompting configured AI providers / spending tokens.
-        "meridian:api:ai:streamChat" | "meridian:api:ai:complete" => Some("ai"),
+        "meridian:api:ai:streamChat" | "meridian:api:ai:complete" | "meridian:api:ai:openChat" => {
+            Some("ai")
+        }
         // browser:listAvailableBrowsers / isCompanionInstalled are intentionally
         // permission-free (discovery, low blast radius).
         // search:rank is intentionally permission-free: the caller supplies its
@@ -482,6 +578,7 @@ fn is_public_call(call_type: &str) -> bool {
             | "meridian:api:actions:unregisterAction"
             | "meridian:api:actions:setContext"
             | "meridian:api:actions:executeAction"
+            | "meridian:api:actions:openPrompt"
             | "meridian:api:extensions:navigateToView"
             | "meridian:api:extensions:goBack"
             | "meridian:api:extensions:forwardKeyToActiveView"
@@ -489,6 +586,7 @@ fn is_public_call(call_type: &str) -> bool {
             | "meridian:api:extensions:setActiveViewSubtitle"
             | "meridian:api:searchBar:set"
             | "meridian:api:searchBar:clear"
+            | "meridian:api:searchBar:setQuery"
             | "meridian:api:statusBar:registerItem"
             | "meridian:api:statusBar:unregisterItem"
             | "meridian:api:statusBar:updateItem"
@@ -542,6 +640,11 @@ fn is_public_call(call_type: &str) -> bool {
             | "meridian:api:onboarding:complete"
         // Read-only host environment and locale metadata.
             | "meridian:api:environment:getEnvironment"
+        // Web Preview: offline HTML preview is permission-free (Rust enforces
+        // `network` when `allowRemoteResources: true`), and revoke is scoped
+        // to tokens owned by the calling extension.
+            | "meridian:api:webPreview:createFromHtml"
+            | "meridian:api:webPreview:revoke"
     )
 }
 
@@ -804,6 +907,22 @@ mod tests {
     }
 
     #[test]
+    fn web_preview_permissions_gate_url_and_allow_offline_html() {
+        assert_eq!(
+            get_required_permission("asyar:api:webPreview:createFromUrl"),
+            Some("network")
+        );
+        assert_eq!(
+            gate_decision("asyar:api:webPreview:createFromHtml"),
+            GateDecision::AllowPublic
+        );
+        assert_eq!(
+            gate_decision("asyar:api:webPreview:revoke"),
+            GateDecision::AllowPublic
+        );
+    }
+
+    #[test]
     fn test_get_required_permission_opener() {
         assert_eq!(
             get_required_permission("meridian:api:opener:open"),
@@ -894,6 +1013,62 @@ mod tests {
         assert_eq!(
             get_required_permission("meridian:api:notes:append"),
             Some("notes:write")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:getAll"),
+            Some("notes:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:searchFull"),
+            Some("notes:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:backlinks"),
+            Some("notes:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:subscribeChanged"),
+            Some("notes:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:unsubscribeChanged"),
+            Some("notes:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:upsert"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:update"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:remove"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:togglePin"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:exportMarkdown"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:stickyOpen"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:stickyClose"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:stickyNew"),
+            Some("notes:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:notes:stickyIsStuck"),
+            Some("notes:manage")
         );
     }
 
@@ -1274,6 +1449,43 @@ mod tests {
             get_required_permission("meridian:api:clipboard:searchHistory"),
             Some("clipboard-history:read")
         );
+        assert_eq!(
+            get_required_permission("asyar:api:clipboard:listInitial"),
+            Some("clipboard-history:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:clipboard:listOlder"),
+            Some("clipboard-history:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:clipboard:search"),
+            Some("clipboard-history:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:clipboard:listSourceApps"),
+            Some("clipboard-history:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:clipboard:getItem"),
+            Some("clipboard-history:read")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:clipboard:pasteMerged"),
+            Some("clipboard:write")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:clipboard:copyMerged"),
+            Some("clipboard:write")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:screen:recognizeImageFile"),
+            Some("screen:capture")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:openCreateForm"),
+            Some("snippets:contribute")
+        );
+        assert_eq!(get_required_permission("asyar:api:ai:openChat"), Some("ai"));
 
         // Background capture subscription requires clipboard-history:capture
         assert_eq!(
@@ -1403,6 +1615,18 @@ mod tests {
         );
         assert_eq!(
             get_required_permission("meridian:api:window:setFullscreen"),
+            Some("window:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:window:listWindows"),
+            Some("window:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:window:focusWindow"),
+            Some("window:manage")
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:window:closeWindow"),
             Some("window:manage")
         );
     }
@@ -1750,6 +1974,206 @@ mod tests {
         assert_eq!(
             get_required_permission("meridian:api:snippets:unregisterShortcodes"),
             Some("snippets:contribute"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:getAll"),
+            Some("snippets:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:getStatus"),
+            Some("snippets:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:consumeCreatePrefill"),
+            Some("snippets:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:subscribeChanged"),
+            Some("snippets:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:unsubscribeChanged"),
+            Some("snippets:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:create"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:update"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:remove"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:togglePin"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:togglePrivate"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:clearAll"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:paste"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:setExpansionEnabled"),
+            Some("snippets:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:snippets:openAccessibilityPreferences"),
+            Some("snippets:manage"),
+        );
+    }
+
+    #[test]
+    fn scripts_permissions_map_correctly() {
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:getAll"),
+            Some("scripts:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:listDirectories"),
+            Some("scripts:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:subscribeChanged"),
+            Some("scripts:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:unsubscribeChanged"),
+            Some("scripts:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:pickDirectory"),
+            Some("scripts:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:addDirectory"),
+            Some("scripts:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:removeDirectory"),
+            Some("scripts:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:rescan"),
+            Some("scripts:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:makeExecutable"),
+            Some("scripts:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:scripts:run"),
+            Some("scripts:manage"),
+        );
+    }
+
+    #[test]
+    fn portals_permissions_map_correctly() {
+        assert_eq!(
+            get_required_permission("asyar:api:portals:getAll"),
+            Some("portals:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:getById"),
+            Some("portals:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:subscribeChanged"),
+            Some("portals:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:unsubscribeChanged"),
+            Some("portals:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:create"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:update"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:remove"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:togglePin"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:toggleHiddenInRootSearch"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:importPortals"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:importFromJsonDialog"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:open"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:execute"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:fetchFavicon"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:portals:pickPath"),
+            Some("portals:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:raycastImport:pickExportFile"),
+            Some("raycast-import:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:raycastImport:parse"),
+            Some("raycast-import:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:raycastImport:apply"),
+            Some("raycast-import:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:usage:getStats"),
+            Some("usage:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:usage:sendNow"),
+            Some("usage:send"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:extBuilder:getBuildState"),
+            Some("extBuilder:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:extBuilder:listCreatedExtensions"),
+            Some("extBuilder:read"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:extBuilder:scaffold"),
+            Some("extBuilder:manage"),
+        );
+        assert_eq!(
+            get_required_permission("asyar:api:extBuilder:startAiBuild"),
+            Some("extBuilder:manage"),
         );
     }
 

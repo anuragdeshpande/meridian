@@ -90,13 +90,17 @@ export class RunService {
       this.outputUnlisten = null;
     }
 
-    this.stateChangedUnlisten = await listen<Run>('runs:state-changed', (ev) => {
-      this.stateChangedQueue = this.stateChangedQueue.then(() => this.onStateChanged(ev.payload));
-    });
+    try {
+      this.stateChangedUnlisten = await listen<Run>('runs:state-changed', (ev) => {
+        this.stateChangedQueue = this.stateChangedQueue.then(() => this.onStateChanged(ev.payload));
+      });
 
-    this.outputUnlisten = await listen<{ id: string; line: string }>('runs:output', (ev) => {
-      this.onOutputLine(ev.payload);
-    });
+      this.outputUnlisten = await listen<{ id: string; line: string }>('runs:output', (ev) => {
+        this.onOutputLine(ev.payload);
+      });
+    } catch {
+      // Non-Tauri environments (e.g. SSR or unit tests without a WebView mock) lack `window`.
+    }
   }
 
   async start(

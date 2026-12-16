@@ -92,7 +92,10 @@ const extensionLoaded: IpcHandler = {
     if (!ctx.extensionId) return;
     const bundle = await extensionPreferencesService.getEffectivePreferences(ctx.extensionId);
     const prefMsg = {
-      type: 'meridian:event:preferences:set-all',
+      type:
+        ctx.requestPrefix === 'asyar'
+          ? 'asyar:event:preferences:set-all'
+          : 'meridian:event:preferences:set-all',
       payload: { extension: bundle.extension, commands: bundle.commands },
     };
     if (

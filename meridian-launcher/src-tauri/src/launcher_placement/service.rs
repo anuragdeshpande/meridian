@@ -101,7 +101,7 @@ pub mod macos_conv {
     }
 }
 
-/// COMPAT(remove in 0.2.0): migrates a pre-#860 anchor at the only ingress
+/// COMPAT(remove in 0.3.0): migrates a pre-#860 anchor at the only ingress
 /// that knows the selected monitor, then persists it away from the reveal's
 /// latency-sensitive path.
 fn migrate_on_reveal<R: Runtime + 'static>(

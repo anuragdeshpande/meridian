@@ -158,6 +158,7 @@ export interface ExtensionManifest {
   icon?: ManifestIcon;
   commands: ExtensionCommand[];
   meridianSdk?: string;
+  asyarSdk?: string;
   minAppVersion?: string;
   platforms?: string[];
   permissions?: string[];
@@ -258,6 +259,23 @@ export interface ExtensionCommand {
    * and `default` (when present) must be one of those options' values.
    */
   searchBarAccessory?: import('./SearchBarAccessoryType').SearchBarAccessoryManifestDeclaration;
+  /**
+   * Only on `mode: "view"` commands. When true, the view extends under the
+   * launcher's glass footer instead of stopping above it. Pad the
+   * bottom of your scroller with `var(--shell-safe-bottom, 0px)` so the last
+   * item can scroll clear; the variable is 0px wherever nothing overlays.
+   */
+  footerUnderlay?: boolean;
+}
+
+export interface ExtensionResultAction {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  shortcut?: string;
+  actionId: string;
+  actionPayload?: unknown;
 }
 
 export interface ExtensionResult {
@@ -280,6 +298,10 @@ export interface ExtensionResult {
   actionId?: string;
   /** Serializable payload delivered to the action handler. Must survive JSON. */
   actionPayload?: unknown;
+  /** Optional label for the primary Enter action in the launcher footer (e.g. 'Open'). */
+  primaryActionLabel?: string;
+  /** Optional ⌘K panel actions contributed by the extension for this search result. */
+  actions?: ExtensionResultAction[];
   /**
    * @internal Reserved for built-in features (Calculator, Currency, etc.) that
    * compute synthetic answers from the user's query. Third-party extensions

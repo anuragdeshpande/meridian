@@ -30,10 +30,16 @@ export class MeridianIconElement extends HTMLElementClass {
   }
 }
 
-/** Register the <meridian-icon> custom element. */
+class AsyarIconElement extends MeridianIconElement {}
+
+/** Register the <meridian-icon> (and legacy <asyar-icon>) custom element. */
 export function registerIconElement(tagName?: string): void {
+  if (typeof customElements === 'undefined') return;
   const tag = tagName || 'meridian-icon';
-  if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
+  if (!customElements.get(tag)) {
     customElements.define(tag, MeridianIconElement);
+  }
+  if (!tagName && !customElements.get('asyar-icon')) {
+    customElements.define('asyar-icon', AsyarIconElement);
   }
 }

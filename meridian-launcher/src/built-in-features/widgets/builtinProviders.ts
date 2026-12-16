@@ -7,15 +7,15 @@ import {
   getSystemMetricsSnapshot,
   mediaControl,
   mediaGetNowPlaying,
+  noteGetAll,
   timerCancel,
   timerList,
   timerSchedule,
 } from '../../lib/ipc/commands';
 import { feedbackService } from '../../services/feedback/feedbackService.svelte';
 import { viewManager } from '../../services/extension/viewManager.svelte';
-import { noteStore } from '../notes/noteStore.svelte';
-import { dispatchScriptCommand } from '../scripts/dispatch';
-import { scriptsManager } from '../scripts/scriptsManager.svelte';
+import { dispatchScriptCommand } from '../../services/scripts/dispatch';
+import { scriptsManager } from '../../services/scripts/scriptsManager.svelte';
 import type { WidgetDefinition, WidgetGaugeItem, WidgetTone } from './types';
 
 function formatShortTime(now: Date): string {
@@ -272,8 +272,7 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
     supportedSizes: ['medium', 'large'],
     defaultRefreshSec: 30,
     fetchSnapshot: async () => {
-      await noteStore.init();
-      const notes = noteStore.getAll().slice(0, 3);
+      const notes = await noteGetAll().catch(() => []);
       return {
         kind: 'list',
         title: 'Notes',
@@ -281,13 +280,13 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
         emptyText: 'No notes yet',
         primaryAction: {
           label: 'Open Notes',
-          run: () => viewManager.navigateToView('notes/DefaultView'),
+          run: () => viewManager.navigateToView('org.asyar.notes/DefaultView'),
         },
-        items: notes.map((n) => ({
+        items: notes.slice(0, 3).map((n) => ({
           id: n.id,
           title: n.title || 'Untitled Note',
           accessory: n.pinned ? 'Pinned' : undefined,
-          onAction: () => viewManager.navigateToView('notes/DefaultView'),
+          onAction: () => viewManager.navigateToView('org.asyar.notes/DefaultView'),
         })),
       };
     },
@@ -311,7 +310,7 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
         emptyText: 'Clipboard history is empty',
         primaryAction: {
           label: 'Open Clipboard History',
-          run: () => viewManager.navigateToView('clipboard-history/DefaultView'),
+          run: () => viewManager.navigateToView('org.asyar.clipboard-history/DefaultView'),
         },
         items: recent.map((entry) => ({
           id: entry.id,
@@ -330,7 +329,7 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
                 context: { message: 'Copied to clipboard' },
               });
             } else {
-              viewManager.navigateToView('clipboard-history/DefaultView');
+              viewManager.navigateToView('org.asyar.clipboard-history/DefaultView');
             }
           },
         })),
@@ -355,7 +354,7 @@ export const BUILTIN_WIDGET_DEFINITIONS: WidgetDefinition[] = [
         emptyText: 'Add a script directory in Settings → Built-in Features → Scripts',
         primaryAction: {
           label: 'Open Script Library',
-          run: () => viewManager.navigateToView('scripts/ScriptLibraryView'),
+          run: () => viewManager.navigateToView('org.asyar.scripts/ScriptLibraryView'),
         },
         items: scripts.map((script) => ({
           id: script.dynamicId,

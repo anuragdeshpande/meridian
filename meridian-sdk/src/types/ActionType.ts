@@ -103,6 +103,14 @@ export type ExtensionActionInput = Omit<ExtensionAction, 'extensionId'> & {
   extensionId?: string;
 };
 
+export interface ActionPromptOptions {
+  title: string;
+  value?: string;
+  placeholder?: string;
+  contextLabel?: string;
+  icon?: string;
+}
+
 export interface IActionService {
   registerAction(action: ExtensionActionInput): void;
   unregisterAction(actionId: string): void;
@@ -116,6 +124,11 @@ export interface IActionService {
     actionId: string,
     handler: (payload?: unknown) => Promise<void> | void,
   ): void;
+  /**
+   * Opens the launcher's Action Panel in prompt mode and resolves with the
+   * submitted string, or `null` if cancelled.
+   */
+  openPrompt(options: ActionPromptOptions): Promise<string | null>;
 }
 
 /**

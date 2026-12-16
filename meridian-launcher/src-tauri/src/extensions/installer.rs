@@ -450,9 +450,9 @@ pub(crate) fn validate_file_path(path: &Path) -> Result<(), AppError> {
         return Err(AppError::NotFound(format!("File not found: {:?}", path)));
     }
     match path.extension().and_then(|e| e.to_str()) {
-        Some("meridian") => Ok(()),
+        Some("meridian" | "asyar") => Ok(()),
         _ => Err(AppError::Validation(
-            "File must have .meridian extension".to_string(),
+            "File must have .meridian or .asyar extension".to_string(),
         )),
     }
 }
@@ -533,7 +533,7 @@ pub(crate) async fn install_from_file(
     Ok(())
 }
 
-fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), AppError> {
+pub(crate) fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), AppError> {
     fs::create_dir_all(dst)?;
     for entry in fs::read_dir(src)? {
         let entry = entry?;

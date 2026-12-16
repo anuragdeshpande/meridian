@@ -77,6 +77,8 @@ function buildMacosConfirmMessage(appName: string, scan: UninstallScanResult): s
   return lines.join(' ');
 }
 
+import type { ActionPromptOptions } from 'meridian-sdk/contracts';
+
 export interface ActionPromptConfig {
   title: string;
   value?: string;
@@ -175,9 +177,29 @@ export class ActionService implements IActionService {
     this.panelOpener?.();
   }
 
-  public openPrompt(config: ActionPromptConfig) {
-    this.activePrompt = config;
-    this.openActionPanel();
+  public openPrompt(config: ActionPromptConfig | ActionPromptOptions): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      let settled = false;
+      const cfg = config as Partial<ActionPromptConfig> & ActionPromptOptions;
+      this.activePrompt = {
+        ...cfg,
+        onsave: async (val: string) => {
+          if (!settled) {
+            settled = true;
+            resolve(val);
+          }
+          await cfg.onsave?.(val);
+        },
+        oncancel: () => {
+          if (!settled) {
+            settled = true;
+            resolve(null);
+          }
+          cfg.oncancel?.();
+        },
+      };
+      this.openActionPanel();
+    });
   }
 
   public closePrompt() {

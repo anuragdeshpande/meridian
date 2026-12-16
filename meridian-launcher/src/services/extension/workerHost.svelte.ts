@@ -4,6 +4,12 @@ import { feedbackService } from '../feedback/feedbackService.svelte';
 import { iframeReadyAck, type IpcPendingMessage } from '../../lib/ipc/iframeLifecycleCommands';
 import { toWireMessage } from './extensionWireMessage';
 import { extensionPendingState } from './extensionPendingState.svelte';
+import {
+  extractWirePrefix,
+  formatOutboundWireType,
+  normalizeInboundWireType,
+  recordExtensionWirePrefix,
+} from './protocolCompat';
 
 export type PreferenceProvider = (extensionId: string) => Promise<{
   extension: Record<string, unknown>;
@@ -40,10 +46,10 @@ export function createWorkerBootstrap(
     self.__MERIDIAN_ROLE__ = 'worker';
     self.__MERIDIAN_EXTENSION_ID__ = ${JSON.stringify(extensionId)};
     self.__MERIDIAN_MOUNT_TOKEN__ = ${mountToken};
-    // COMPAT(remove in 0.2.0): pre-rebrand meridian-sdk extension bundles read __MERIDIAN_*__
-    self.__MERIDIAN_ROLE__ = 'worker';
-    self.__MERIDIAN_EXTENSION_ID__ = ${JSON.stringify(extensionId)};
-    self.__MERIDIAN_MOUNT_TOKEN__ = ${mountToken};
+    // COMPAT: external/upstream asyar-sdk extension bundles read __ASYAR_*__
+    self.__ASYAR_ROLE__ = 'worker';
+    self.__ASYAR_EXTENSION_ID__ = ${JSON.stringify(extensionId)};
+    self.__ASYAR_MOUNT_TOKEN__ = ${mountToken};
     import(${JSON.stringify(workerUrl)}).catch(err => self.postMessage({
       type: 'meridian:feedback:uncaught',
       payload: { kind: 'worker_bootstrap_error', developerDetail: String(err && err.stack ? err.stack : err) }
@@ -168,7 +174,7 @@ export class WorkerHost {
       logService.warn(`[workerHost] cannot deliver to missing worker: ${extensionId}`);
       return;
     }
-    const wire = toWireMessage(message);
+    const wire = toWireMessage(message, extensionId, 'worker');
     if (!wire) return;
     channel.postMessage(wire);
   }
@@ -190,7 +196,7 @@ export class WorkerHost {
     },
   ): void {
     this.post(extensionId, {
-      type: 'meridian:event:preferences:set-all',
+      type: formatOutboundWireType('meridian:event:preferences:set-all', extensionId, 'worker'),
       payload: { extension: bundle.extension, commands: bundle.commands },
     });
   }
@@ -204,7 +210,7 @@ export class WorkerHost {
     this._fallbackEntries.splice(0, this._fallbackEntries.length);
   }
 
-  // remove in 0.2.0 — compatibility for published HTML-built worker bundles.
+  // remove in 0.3.0 — compatibility for published HTML-built worker bundles.
   private fallbackToIframe(extensionId: string, mountToken: number, reason?: unknown): void {
     const current = this.activeWorkers.get(extensionId);
     if (current && current.mountToken !== mountToken) return;
@@ -337,9 +343,11 @@ export class WorkerHost {
     if (this.activeWorkers.get(extensionId) !== channel) return;
     if (!data || typeof data !== 'object') return;
 
-    const msgType = typeof data.type === 'string' ? data.type : '';
+    const rawType = typeof data.type === 'string' ? data.type : '';
+    const msgType = normalizeInboundWireType(rawType);
 
     if (msgType === 'meridian:extension:loaded') {
+      recordExtensionWirePrefix(extensionId, 'worker', extractWirePrefix(rawType));
       this.readyWorkers.add(extensionId);
       void this.handleReadiness(extensionId, mountToken, channel);
       return;
@@ -399,7 +407,11 @@ export class WorkerHost {
         const bundle = await preferenceProvider(extensionId);
         if (bundle && this.activeWorkers.get(extensionId) === channel) {
           channel.postMessage({
-            type: 'meridian:event:preferences:set-all',
+            type: formatOutboundWireType(
+              'meridian:event:preferences:set-all',
+              extensionId,
+              'worker',
+            ),
             payload: { extension: bundle.extension, commands: bundle.commands },
           });
         }

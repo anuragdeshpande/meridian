@@ -14,13 +14,14 @@ export function setupThemeInjection(): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   window.addEventListener('message', (event: MessageEvent) => {
-    if (event.data?.type === 'meridian:theme:variables') {
+    const msgType = event.data?.type;
+    if (msgType === 'meridian:theme:variables' || msgType === 'asyar:theme:variables') {
       const vars = event.data.payload as Record<string, string>;
       if (!vars || typeof vars !== 'object') return;
       injectThemeVariables(vars);
       return;
     }
-    if (event.data?.type === 'meridian:theme:fonts') {
+    if (msgType === 'meridian:theme:fonts' || msgType === 'asyar:theme:fonts') {
       const css = event.data.payload as string;
       if (!css || typeof css !== 'string') return;
       injectFontFaceCSS(css);

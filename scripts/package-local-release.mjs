@@ -104,11 +104,18 @@ console.log(
 // 1. Prerequisites
 execSync('pnpm --dir meridian-sdk run build:all', { cwd: root, stdio: 'inherit' });
 execSync('pnpm --dir meridian-raycast-runtime run build', { cwd: root, stdio: 'inherit' });
+execSync('node scripts/stage-default-extensions.mjs --build --require', {
+  cwd: root,
+  stdio: 'inherit',
+});
 
-const sidecarDest = resolve(root, 'meridian-ext-builder', 'dist', 'sidecar.js');
-if (!existsSync(sidecarDest)) {
+const sidecarDir = resolve(root, 'meridian-ext-builder');
+const sidecarDest = resolve(sidecarDir, 'dist', 'sidecar.js');
+if (existsSync(resolve(sidecarDir, 'package.json'))) {
+  execSync('bun install && bun run build:js', { cwd: sidecarDir, stdio: 'inherit' });
+} else if (!existsSync(sidecarDest)) {
   const installedSidecar =
-    '/Applications/meridian.app/Contents/Resources/resources/ext-builder/sidecar.js';
+    '/Applications/Meridian.app/Contents/Resources/resources/ext-builder/sidecar.js';
   if (existsSync(installedSidecar)) {
     mkdirSync(dirname(sidecarDest), { recursive: true });
     copyFileSync(installedSidecar, sidecarDest);

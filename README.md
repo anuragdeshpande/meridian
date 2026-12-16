@@ -3,6 +3,7 @@
   <h1>Meridian</h1>
   <p><strong>Archipelago’s native desktop launcher. Privacy by design.</strong></p>
   <p>A fast, local-first Rust & Tauri launcher themed for Archipelago — derived from <a href="https://github.com/Xoshbin/asyar">Asyar</a>.</p>
+
   <p>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-GPL--3.0--only-blue.svg"></a>
     <a href="NOTICE.md"><img alt="Upstream Notice" src="https://img.shields.io/badge/Based%20on-Asyar-111317"></a>
@@ -99,7 +100,8 @@ curl -fsSL https://raw.githubusercontent.com/anuragdeshpande/meridian/main/insta
 ```bash
 brew tap anuragdeshpande/meridian
 brew trust --tap xoshbin/asyar   # one-time — Homebrew 6+ requires trusting third-party taps
-brew install --cask asyar
+
+brew install --cask meridian
 ```
 
 **Windows, or a manual download for any OS:** grab the installer for your platform from
@@ -193,6 +195,7 @@ If you are moving over from Raycast, you don't have to rebuild your configuratio
 The launcher interface follows your system language and is available in:
 
 - English
+- العربية (Arabic)
 - Français
 - Português (Brasil)
 - 简体中文 (Simplified Chinese)
@@ -537,7 +540,7 @@ cd asyar
 node setup.mjs
 ```
 
-`setup.mjs` installs workspace dependencies, builds the SDK, clones any optional Tier 2 sample extensions (like `sdk-playground`) into `extensions/`, and runs `asyar doctor` to verify the setup.
+`setup.mjs` installs workspace dependencies, builds the SDK, and runs `asyar doctor` to verify the setup. Tier 2 extensions live in [asyar-extensions](https://github.com/Xoshbin/asyar-extensions).
 
 ### Runtime downloads (bun / uv / claude)
 

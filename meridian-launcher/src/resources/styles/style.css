@@ -233,6 +233,10 @@
      host. They exist as tokens so those five stay in agreement. */
   --shell-header-h: 56px;
   --shell-footer-h: 40px;
+  /* How much of a scroller's bottom the footer overlays. 0 for the classic
+     footer; the footer height for the glass one, which content scrolls
+     under (see .shell-content). */
+  --shell-safe-bottom: 0px;
   /* The result row. This is the most consequential number in the product:
      with a 480px window, a 56px header and a 40px footer, the content area is
      384px and the list insets it by --space-3 top and bottom, leaving 368px.
@@ -458,6 +462,15 @@ body {
   font-size: var(--font-size-base);
 }
 
+/* Undo the UA popover look so top-layer dropdowns (lib/floating.ts) keep
+   their component styles; :where keeps any component rule in charge. */
+:where([popover]) {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+}
+
 /* macOS launcher: WKWebView is pinned at 480, NSWindow is cropped around it
    (platform/macos.rs). Freezing the height chain keeps the DOM static — using
    100vh would force WebKit to re-lay out on every setFrame. */
@@ -465,6 +478,10 @@ html[data-platform='macos'],
 html[data-platform='macos'] body,
 html[data-platform='macos'] .app-root {
   height: 480px;
+}
+
+html[data-footer-style='glass'] {
+  --shell-safe-bottom: var(--shell-footer-h);
 }
 
 /* ── Theme ────────────────────────────────────────────────
@@ -498,6 +515,7 @@ html[data-platform='macos'] .app-root {
     --bg-selected: rgba(56, 189, 248, 0.2);
     --bg-secondary-full-opacity: rgb(25, 28, 34);
     --bg-popup: rgb(20, 22, 27);
+    --footer-glass-bg: rgba(255, 255, 255, 0.07);
 
     /* Text */
     --text-primary: rgba(244, 246, 248, 0.95);
@@ -575,6 +593,7 @@ html[data-platform='macos'] .app-root {
   --bg-selected: rgba(56, 189, 248, 0.2);
   --bg-secondary-full-opacity: rgb(25, 28, 34);
   --bg-popup: rgb(20, 22, 27);
+  --footer-glass-bg: rgba(255, 255, 255, 0.07);
 
   --text-primary: rgba(244, 246, 248, 0.95);
   --text-secondary: rgba(203, 213, 225, 0.68);
@@ -643,6 +662,7 @@ html[data-platform='macos'] .app-root {
     --bg-selected: rgba(2, 132, 199, 0.13);
     --bg-secondary-full-opacity: rgb(230, 230, 235);
     --bg-popup: rgb(240, 240, 245);
+    --footer-glass-bg: rgba(255, 255, 255, 0.55);
 
     --text-primary: rgba(15, 23, 42, 0.9);
     --text-secondary: rgba(60, 60, 67, 0.7);
@@ -710,6 +730,7 @@ html[data-platform='macos'] .app-root {
   --bg-selected: rgba(2, 132, 199, 0.13);
   --bg-secondary-full-opacity: rgb(230, 230, 235);
   --bg-popup: rgb(240, 240, 245);
+  --footer-glass-bg: rgba(255, 255, 255, 0.55);
 
   --text-primary: rgba(15, 23, 42, 0.9);
   --text-secondary: rgba(60, 60, 67, 0.7);
@@ -810,11 +831,30 @@ html[data-platform='macos'] .app-root {
     z-index: var(--z-header);
   }
 
-  /* The scrollable area between the two fixed bars. */
+  /* The scrollable area below the header. It stops at the footer, or
+     runs under the glass footer by --shell-safe-bottom. */
   .shell-content {
     @apply fixed left-0 right-0 overflow-y-auto;
     top: var(--shell-header-h);
+    bottom: calc(var(--shell-footer-h) - var(--shell-safe-bottom));
+  }
+
+  /* A view that hasn't opted into footerUnderlay keeps clear of the glass. */
+  .shell-content.shell-content--clear-footer {
     bottom: var(--shell-footer-h);
+    --shell-safe-bottom: 0px;
+  }
+
+  /* A scroller that runs under the glass footer: its last item can still
+     scroll clear, and keyboard scrollIntoView stops above the glass. */
+  .shell-scroll-safe {
+    scroll-padding-bottom: var(--shell-safe-bottom);
+  }
+  .shell-scroll-safe::after {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    height: var(--shell-safe-bottom);
   }
 
   .shell-content.shell-content--view {
@@ -1322,6 +1362,10 @@ html[data-platform='windows'] body {
 }
 
 /* ── Platform: Linux ────────────────────────────────────── */
+
+html[data-platform='linux'] {
+  --footer-glass-bg: var(--bg-popup);
+}
 
 @media (prefers-color-scheme: light) {
   html[data-platform='linux']:not([data-theme]) {

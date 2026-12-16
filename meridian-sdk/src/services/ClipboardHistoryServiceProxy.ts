@@ -1,5 +1,15 @@
 import type { IClipboardHistoryService } from './IClipboardHistoryService';
-import type { ClipboardHistoryItem } from '../types';
+import type {
+  ClipboardCursor,
+  ClipboardFilter,
+  ClipboardHistoryItem,
+  ClipboardInitialPage,
+  ClipboardMergeCopyResult,
+  ClipboardMergePasteResult,
+  ClipboardOlderPage,
+  ClipboardSearchResult,
+  SourceAppSummary,
+} from '../types';
 import { ClipboardItemType } from '../types';
 import { BaseServiceProxy } from './BaseServiceProxy';
 
@@ -59,6 +69,38 @@ export class ClipboardHistoryServiceProxy
 
   searchHistory(query: string): Promise<ClipboardHistoryItem[]> {
     return this.broker.invoke<ClipboardHistoryItem[]>('clipboard:searchHistory', { query });
+  }
+
+  listInitial(limit?: number, filter?: ClipboardFilter): Promise<ClipboardInitialPage> {
+    return this.broker.invoke<ClipboardInitialPage>('clipboard:listInitial', { limit, filter });
+  }
+
+  listOlder(
+    cursor: ClipboardCursor,
+    limit?: number,
+    filter?: ClipboardFilter,
+  ): Promise<ClipboardOlderPage> {
+    return this.broker.invoke<ClipboardOlderPage>('clipboard:listOlder', { cursor, limit, filter });
+  }
+
+  search(query: string, limit?: number, filter?: ClipboardFilter): Promise<ClipboardSearchResult> {
+    return this.broker.invoke<ClipboardSearchResult>('clipboard:search', { query, limit, filter });
+  }
+
+  listSourceApps(): Promise<SourceAppSummary[]> {
+    return this.broker.invoke<SourceAppSummary[]>('clipboard:listSourceApps');
+  }
+
+  getItem(id: string): Promise<ClipboardHistoryItem | null> {
+    return this.broker.invoke<ClipboardHistoryItem | null>('clipboard:getItem', { id });
+  }
+
+  pasteMerged(ids: string[]): Promise<ClipboardMergePasteResult> {
+    return this.broker.invoke<ClipboardMergePasteResult>('clipboard:pasteMerged', { ids });
+  }
+
+  copyMerged(ids: string[]): Promise<ClipboardMergeCopyResult> {
+    return this.broker.invoke<ClipboardMergeCopyResult>('clipboard:copyMerged', { ids });
   }
 
   toggleItemFavorite(itemId: string): Promise<boolean> {

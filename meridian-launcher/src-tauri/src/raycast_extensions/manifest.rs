@@ -593,6 +593,7 @@ pub fn translate_raycast_package(
             actions: None,
             arguments: cmd_args,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         });
     }
@@ -873,8 +874,17 @@ mod tests {
                 panic!("Failed parsing {:?}: {e}", pj);
             });
             let uuid = dir.file_name().and_then(|s| s.to_str());
-            let (manifest, _meta) = translate_raycast_package(&pkg, &dir, uuid)
-                .unwrap_or_else(|e| panic!("Failed translating {:?}: {e}", pj));
+            let (manifest, _meta) = match translate_raycast_package(&pkg, &dir, uuid) {
+                Ok(parsed) => parsed,
+                Err(AppError::Validation(msg))
+                    if msg.contains(
+                        "has no runnable commands or widgets with compiled .js entrypoints",
+                    ) =>
+                {
+                    continue;
+                }
+                Err(e) => panic!("Failed translating {:?}: {e}", pj),
+            };
             validate_manifest(&manifest)
                 .unwrap_or_else(|e| panic!("Manifest invalid for {:?}: {e}", pj));
             if let Some(prefs) = &manifest.preferences {

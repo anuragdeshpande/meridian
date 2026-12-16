@@ -12,6 +12,8 @@ pub mod lifecycle;
 pub mod onboarding_intercept;
 pub mod onboarding_state;
 pub mod scheduler;
+pub mod seeder;
+pub mod tier2_migration;
 pub mod update_scheduler;
 pub mod updater;
 
@@ -305,6 +307,11 @@ pub struct ExtensionCommand {
     /// [`validate_extension_command`].
     #[serde(default)]
     pub search_bar_accessory: Option<SearchBarAccessory>,
+    /// When true, the view extends under the launcher's glass footer
+    /// instead of stopping above it. Only legal on `mode: "view"` commands;
+    /// cross-validated by [`validate_extension_command`].
+    #[serde(default)]
+    pub footer_underlay: Option<bool>,
 }
 
 /// Declares the onboarding entry-point for an extension. When present, the
@@ -495,7 +502,7 @@ pub struct ExtensionManifest {
     pub permission_args: Option<serde_json::Map<String, serde_json::Value>>,
     #[serde(default)]
     pub min_app_version: Option<String>,
-    #[serde(default, alias = "meridianSdk")]
+    #[serde(default, alias = "meridianSdk", alias = "asyarSdk")]
     pub meridian_sdk: Option<String>,
     #[serde(default)]
     pub platforms: Option<Vec<String>>,
@@ -917,6 +924,12 @@ pub fn validate_extension_command(cmd: &ExtensionCommand) -> Result<(), String> 
                 cmd.id
             ));
         }
+    }
+    if cmd.footer_underlay == Some(true) && cmd.mode.as_deref() != Some("view") {
+        return Err(format!(
+            "command '{}': footerUnderlay is only valid on mode='view' commands",
+            cmd.id
+        ));
     }
     if let Some(args) = &cmd.arguments {
         dynamic_commands::validate_arguments(args)
@@ -1870,6 +1883,7 @@ mod tests {
             actions: None,
             arguments: None,
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: Some(SearchBarAccessory::Dropdown {
                 default: None,
                 options: vec![SearchBarAccessoryDropdownOption {
@@ -1884,6 +1898,16 @@ mod tests {
             err.contains("searchBarAccessory") && err.contains("view"),
             "got: {err}"
         );
+    }
+
+    #[test]
+    fn validate_extension_command_footer_underlay_only_on_view() {
+        let mut cmd = make_cmd_with_args(vec![]);
+        cmd.footer_underlay = Some(true);
+        let err = validate_extension_command(&cmd).unwrap_err();
+        assert!(err.contains("footerUnderlay"), "got: {err}");
+        cmd.mode = Some("view".to_string());
+        assert!(validate_extension_command(&cmd).is_ok());
     }
 
     fn make_cmd_with_args(args: Vec<CommandArgument>) -> ExtensionCommand {
@@ -1902,6 +1926,7 @@ mod tests {
             actions: None,
             arguments: Some(args),
             require_any_of: None,
+            footer_underlay: None,
             search_bar_accessory: None,
         }
     }

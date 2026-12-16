@@ -98,8 +98,7 @@ export const SETTINGS_ROW_CATALOG: CatalogEntry[] = [
   },
   {
     labelKey: 'settings.privacy.clipboard_privacy',
-    tab: 'built-in-features',
-    extensionId: 'clipboard-history',
+    tab: 'privacy',
     keywords: ['denylist', 'clipboard'],
   },
   {
@@ -122,9 +121,8 @@ export const SETTINGS_ROW_CATALOG: CatalogEntry[] = [
   },
   {
     labelKey: 'settings.advanced.text_expansion',
-    tab: 'built-in-features',
-    extensionId: 'snippets',
-    keywords: ['snippets', 'expand'],
+    tab: 'advanced',
+    keywords: ['snippets', 'expand', 'text expansion'],
   },
   {
     labelKey: 'settings.ai.providers_section',

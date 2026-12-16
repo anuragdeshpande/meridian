@@ -399,11 +399,12 @@ export class ExtensionManager implements IExtensionManager {
 
   private async syncWalkthroughTasks(): Promise<void> {
     try {
-      const { walkthroughProbeSources, setInstalledExtensionCountProvider } =
+      const { walkthroughProbeSources, setInstalledExtensionCountProvider, refreshNoteCountProbe } =
         await import('../walkthrough/probeSources');
       setInstalledExtensionCountProvider(
         () => this.extensionRecords.filter((r) => !r.isBuiltIn).length,
       );
+      await refreshNoteCountProbe?.();
 
       await walkthroughService.sync(
         Array.from(this.manifestsById.values()),
@@ -737,10 +738,10 @@ export class ExtensionManager implements IExtensionManager {
   }
 
   /**
-   * @deprecated Use `actionService.registerAction({ ..., primary: true })`. Remove in 0.2.0.
+   * @deprecated Use `actionService.registerAction({ ..., primary: true })`. Remove in 0.3.0.
    */
   public setActiveViewActionLabel(label: string | null): void {
-    // COMPAT(remove in 0.2.0): legacy label-only primary action indicator for published extensions
+    // COMPAT(remove in 0.3.0): legacy label-only primary action indicator for published extensions
     logService.info(`[ExtensionManager] Setting active view action label to: ${label}`);
     viewManager.activeViewPrimaryActionLabel = label;
   }

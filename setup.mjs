@@ -101,19 +101,6 @@ run('pnpm install');
 
 console.log('  ✓ Dependencies installed and SDK workspace-linked');
 
-// ── Build and attach extensions ──────────────────────────────────────────────
-
-step('Setting up extensions (build + attach)');
-
-for (const ext of extensions) {
-  const dir = resolve(extDir, ext.name);
-  console.log(`  Building extensions/${ext.name}...`);
-  run('pnpm build', { cwd: dir });
-  console.log(`  Attaching extensions/${ext.name}...`);
-  run('pnpm exec asyar attach', { cwd: dir });
-  console.log(`  ✓ extensions/${ext.name} built and attached`);
-}
-
 // ── Verify setup ─────────────────────────────────────────────────────────────
 
 step('Verifying setup (asyar doctor)');

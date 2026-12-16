@@ -1,4 +1,5 @@
 import type { IpcPendingMessage } from '../../lib/ipc/iframeLifecycleCommands';
+import { formatOutboundWireType } from './protocolCompat';
 
 const WIRE: Record<IpcPendingMessage['kind'], string | null> = {
   command: 'meridian:command:execute',
@@ -10,8 +11,11 @@ const WIRE: Record<IpcPendingMessage['kind'], string | null> = {
 
 export function toWireMessage(
   message: IpcPendingMessage,
+  extensionId?: string,
+  role: 'view' | 'worker' = 'view',
 ): { type: string; payload: Record<string, unknown> } | null {
-  const type = WIRE[message.kind];
-  if (!type) return null;
+  const rawType = WIRE[message.kind];
+  if (!rawType) return null;
+  const type = extensionId ? formatOutboundWireType(rawType, extensionId, role) : rawType;
   return { type, payload: message.payload };
 }

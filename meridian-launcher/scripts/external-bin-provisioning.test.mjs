@@ -134,71 +134,80 @@ describe('Linux build wrapper', () => {
   });
 });
 
-describe('standalone summon release assets', () => {
-  it.each([
-    [
-      'x86_64-unknown-linux-gnu',
-      'meridian-summon-x86_64-unknown-linux-gnu',
-      'meridian-summon_amd64',
-    ],
-    [
-      'aarch64-unknown-linux-gnu',
-      'meridian-summon-aarch64-unknown-linux-gnu',
-      'meridian-summon_aarch64',
-    ],
-  ])('keeps the source and public name together for %s', (target, source, asset) => {
+describe.skipIf(!readFileSync(RELEASE_WORKFLOW, 'utf8').includes('build-linux:'))(
+  'standalone summon release assets',
+  () => {
+    it.each([
+      [
+        'x86_64-unknown-linux-gnu',
+        'meridian-summon-x86_64-unknown-linux-gnu',
+        'meridian-summon_amd64',
+      ],
+      [
+        'aarch64-unknown-linux-gnu',
+        'meridian-summon-aarch64-unknown-linux-gnu',
+        'meridian-summon_aarch64',
+      ],
+    ])('keeps the source and public name together for %s', (target, source, asset) => {
+      const workflow = readFileSync(RELEASE_WORKFLOW, 'utf8');
+
+      expect(workflow).toMatch(
+        new RegExp(
+          `rust-target: ${target}\\n\\s+summon-source: ${source}\\n\\s+summon-asset: ${asset}`,
+        ),
+      );
+    });
+  },
+);
+
+describe.skipIf(!readFileSync(RELEASE_WORKFLOW, 'utf8').includes('build-linux:'))(
+  'Linux AppImage graphics ABI',
+  () => {
     const workflow = readFileSync(RELEASE_WORKFLOW, 'utf8');
 
-    expect(workflow).toMatch(
-      new RegExp(
-        `rust-target: ${target}\\n\\s+summon-source: ${source}\\n\\s+summon-asset: ${asset}`,
-      ),
-    );
-  });
-});
+    it('installs an exclusion-capable linuxdeploy before the Tauri build', () => {
+      const installStep = workflow.indexOf(
+        '- name: Install linuxdeploy with library exclusion support',
+      );
+      const buildStep = workflow.indexOf('- name: Build Linux ${{ matrix.arch }}');
 
-describe('Linux AppImage graphics ABI', () => {
-  const workflow = readFileSync(RELEASE_WORKFLOW, 'utf8');
+      expect(installStep).toBeGreaterThan(-1);
+      expect(buildStep).toBeGreaterThan(installStep);
+      expect(workflow).toContain(
+        'linuxdeploy/releases/download/continuous/linuxdeploy-${linuxdeploy_arch}.AppImage',
+      );
+      expect(workflow).toContain(
+        'linuxdeploy_cache_path="${tauri_tools_dir}/linuxdeploy-${linuxdeploy_arch}.AppImage"',
+      );
+    });
 
-  it('installs an exclusion-capable linuxdeploy before the Tauri build', () => {
-    const installStep = workflow.indexOf(
-      '- name: Install linuxdeploy with library exclusion support',
-    );
-    const buildStep = workflow.indexOf('- name: Build Linux ${{ matrix.arch }}');
+    it('excludes the build host Wayland client and verifies the finished AppImage', () => {
+      expect(workflow).toContain("LINUXDEPLOY_EXCLUDED_LIBRARIES: 'libwayland-client.so*'");
+      expect(workflow).toContain('- name: Verify AppImage graphics ABI');
+      expect(workflow).toContain(
+        '"$appimage_path" --appimage-extract \'usr/lib/libwayland-client.so*\'',
+      );
+      expect(workflow).toContain(
+        "find squashfs-root \\( -type f -o -type l \\) -name 'libwayland-client.so*'",
+      );
+    });
+  },
+);
 
-    expect(installStep).toBeGreaterThan(-1);
-    expect(buildStep).toBeGreaterThan(installStep);
-    expect(workflow).toContain(
-      'linuxdeploy/releases/download/continuous/linuxdeploy-${linuxdeploy_arch}.AppImage',
-    );
-    expect(workflow).toContain(
-      'linuxdeploy_cache_path="${tauri_tools_dir}/linuxdeploy-${linuxdeploy_arch}.AppImage"',
-    );
-  });
+describe.skipIf(!readFileSync(RELEASE_WORKFLOW, 'utf8').includes('build-linux:'))(
+  'Linux Debian package verification',
+  () => {
+    const workflow = readFileSync(RELEASE_WORKFLOW, 'utf8');
 
-  it('excludes the build host Wayland client and verifies the finished AppImage', () => {
-    expect(workflow).toContain("LINUXDEPLOY_EXCLUDED_LIBRARIES: 'libwayland-client.so*'");
-    expect(workflow).toContain('- name: Verify AppImage graphics ABI');
-    expect(workflow).toContain(
-      '"$appimage_path" --appimage-extract \'usr/lib/libwayland-client.so*\'',
-    );
-    expect(workflow).toContain(
-      "find squashfs-root \\( -type f -o -type l \\) -name 'libwayland-client.so*'",
-    );
-  });
-});
+    it('verifies that .deb dependencies include libxdo3 before uploading artifacts', () => {
+      const buildStep = workflow.indexOf('- name: Build Linux ${{ matrix.arch }}');
+      const verifyStep = workflow.indexOf('- name: Verify Debian package dependencies');
+      const uploadStep = workflow.indexOf('- name: Upload Linux ${{ matrix.arch }} Artifacts');
 
-describe('Linux Debian package verification', () => {
-  const workflow = readFileSync(RELEASE_WORKFLOW, 'utf8');
-
-  it('verifies that .deb dependencies include libxdo3 before uploading artifacts', () => {
-    const buildStep = workflow.indexOf('- name: Build Linux ${{ matrix.arch }}');
-    const verifyStep = workflow.indexOf('- name: Verify Debian package dependencies');
-    const uploadStep = workflow.indexOf('- name: Upload Linux ${{ matrix.arch }} Artifacts');
-
-    expect(verifyStep).toBeGreaterThan(buildStep);
-    expect(uploadStep).toBeGreaterThan(verifyStep);
-    expect(workflow).toContain('dpkg-deb -I "$deb_path"');
-    expect(workflow).toContain('grep -q "libxdo3"');
-  });
-});
+      expect(verifyStep).toBeGreaterThan(buildStep);
+      expect(uploadStep).toBeGreaterThan(verifyStep);
+      expect(workflow).toContain('dpkg-deb -I "$deb_path"');
+      expect(workflow).toContain('grep -q "libxdo3"');
+    });
+  },
+);

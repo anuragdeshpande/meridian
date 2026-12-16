@@ -50,6 +50,7 @@
     };
     version: string | null;
     meridianSdk?: string;
+    asyarSdk?: string;
     manifest?: {
       platforms?: string[];
       permissions?: string[];
@@ -90,7 +91,7 @@
       : undefined,
   );
   let isTheme = $derived(extensionDetail?.category?.toLowerCase() === 'theme');
-  let requiredSdkVersion = $derived(extensionDetail?.meridianSdk ?? extensionDetail?.meridianSdk);
+  let requiredSdkVersion = $derived(extensionDetail?.meridianSdk ?? extensionDetail?.asyarSdk);
   let isSdkCompatibleWithHost = $derived(
     !requiredSdkVersion || isSdkCompatible(requiredSdkVersion, envService.supportedSdkVersion),
   );
@@ -246,7 +247,7 @@
         context: {
           message: t('features.store.ui.sdk_too_old', {
             name: extensionDetail.name,
-            sdk: extensionDetail.meridianSdk ?? extensionDetail.meridianSdk ?? '',
+            sdk: extensionDetail.meridianSdk ?? extensionDetail.asyarSdk ?? '',
           }),
         },
       });
@@ -381,7 +382,7 @@
             : !installed
               ? {
                   label: !compatible
-                    ? `Incompatible (Requires SDK ${detail.meridianSdk ?? detail.meridianSdk})`
+                    ? `Incompatible (Requires SDK ${detail.meridianSdk ?? detail.asyarSdk})`
                     : theme
                       ? t('features.store.act.install')
                       : t('features.store.act.install'),
@@ -541,12 +542,12 @@
                 </div>
               {/if}
 
-              {#if !isInstalled && (extensionDetail?.meridianSdk || extensionDetail?.meridianSdk) && !isSdkCompatibleWithHost}
+              {#if !isInstalled && (extensionDetail?.meridianSdk || extensionDetail?.asyarSdk) && !isSdkCompatibleWithHost}
                 <WarningBanner>
                   {#snippet children()}
                     <p class="text-caption">
                       This extension requires a newer version of Meridian (SDK {extensionDetail?.meridianSdk ??
-                        extensionDetail?.meridianSdk})
+                        extensionDetail?.asyarSdk})
                     </p>
                   {/snippet}
                 </WarningBanner>

@@ -1,6 +1,7 @@
 import { getExtensionFrameOrigin } from '../../lib/ipc/extensionOrigin';
 import type { IpcPendingMessage } from '../../lib/ipc/iframeLifecycleCommands';
 import { toWireMessage } from './extensionWireMessage';
+import { formatOutboundWireType } from './protocolCompat';
 import { workerHost } from './workerHost.svelte';
 import { pickExtensionIframe } from './extensionIframeSelector';
 import { logService } from '../log/logService';
@@ -14,8 +15,17 @@ export function postToExtension(
   message: unknown,
   options: { fallback?: boolean; logTag?: string } = {},
 ): boolean {
+  const outbound =
+    message &&
+    typeof message === 'object' &&
+    typeof (message as { type?: unknown }).type === 'string'
+      ? {
+          ...(message as Record<string, unknown>),
+          type: formatOutboundWireType((message as { type: string }).type, extensionId, role),
+        }
+      : message;
   if (role === 'worker' && workerHost.hasWorker(extensionId)) {
-    workerHost.post(extensionId, message);
+    workerHost.post(extensionId, outbound);
     return true;
   }
   const iframe = pickExtensionIframe(
@@ -24,7 +34,7 @@ export function postToExtension(
     options.fallback === undefined ? {} : { fallback: options.fallback },
   );
   if (iframe?.contentWindow) {
-    iframe.contentWindow.postMessage(message, getExtensionFrameOrigin(extensionId));
+    iframe.contentWindow.postMessage(outbound, getExtensionFrameOrigin(extensionId));
     return true;
   }
   logService.warn(
@@ -34,9 +44,11 @@ export function postToExtension(
 }
 
 export function post(iframe: HTMLIFrameElement, message: IpcPendingMessage): void {
-  const wire = toWireMessage(message);
-  if (!wire) return;
   const extensionId = iframe.getAttribute('data-extension-id');
+  const rawRole = iframe.getAttribute('data-role');
+  const role: 'view' | 'worker' = rawRole === 'worker' ? 'worker' : 'view';
+  const wire = toWireMessage(message, extensionId ?? undefined, role);
+  if (!wire) return;
   if (!extensionId || !iframe.contentWindow) return;
   iframe.contentWindow.postMessage(wire, getExtensionFrameOrigin(extensionId));
 }

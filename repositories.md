@@ -4,17 +4,17 @@ This repository is a fork of the upstream Asyar project.
 
 ## Remotes
 
-| Remote     | URL                                               | Purpose                                                |
-| ---------- | ------------------------------------------------- | ------------------------------------------------------ |
-| `origin`   | `https://github.com/anuragdeshpande/meridian.git` | Current fork repository (fetch & push)                 |
-| `upstream` | `https://github.com/anuragdeshpande/meridian.git` | Upstream Asyar repository (`anuragdeshpande/meridian`) |
+| Remote     | URL                                               | Purpose                                     |
+| ---------- | ------------------------------------------------- | ------------------------------------------- |
+| `origin`   | `https://github.com/anuragdeshpande/meridian.git` | Current fork repository (fetch & push)      |
+| `upstream` | `https://github.com/Xoshbin/asyar.git`            | Upstream Asyar repository (`Xoshbin/asyar`) |
 
 ## Configuring `upstream` Locally
 
 If `upstream` is not yet configured in your local clone:
 
 ```bash
-git remote add upstream https://github.com/anuragdeshpande/meridian.git
+git remote add upstream https://github.com/Xoshbin/asyar.git
 git remote -v
 ```
 

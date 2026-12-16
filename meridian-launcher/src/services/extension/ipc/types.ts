@@ -1,5 +1,6 @@
 import type { ExtendedManifest } from '../../../types/ExtendedManifest';
 import type { ServiceRegistry } from '../defineServiceRegistry';
+import type { WirePrefix } from '../protocolCompat';
 
 export type IframeRole = 'view' | 'worker';
 
@@ -29,6 +30,7 @@ export interface IpcContext {
   /** The raw message body — `meridian:stream:abort` reads `streamId` off it. */
   readonly data: any;
   readonly type: string;
+  readonly requestPrefix?: WirePrefix;
   readonly payload: any;
   readonly messageId: string | undefined;
   readonly source: MessageEventSource | null;

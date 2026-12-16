@@ -51,7 +51,8 @@ export function onSearch(cb: (query: string) => void): () => void {
   const listener = (event: MessageEvent) => {
     if (event.source && event.source !== window.parent) return;
     const data = event.data as { type?: unknown; payload?: { query?: unknown } } | null;
-    if (!data || data.type !== 'meridian:view:search') return;
+    if (!data || (data.type !== 'meridian:view:search' && data.type !== 'asyar:view:search'))
+      return;
     if (typeof data.payload?.query === 'string') {
       cb(data.payload.query);
     }
@@ -68,7 +69,8 @@ export function onKey(cb: (event: ViewKeyEvent) => void): () => void {
   const listener = (event: MessageEvent) => {
     if (event.source && event.source !== window.parent) return;
     const data = event.data as { type?: unknown; payload?: Partial<ViewKeyEvent> } | null;
-    if (!data || data.type !== 'meridian:view:keydown') return;
+    if (!data || (data.type !== 'meridian:view:keydown' && data.type !== 'asyar:view:keydown'))
+      return;
     const payload = data.payload;
     if (payload && typeof payload.key === 'string') {
       cb({

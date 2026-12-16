@@ -7,7 +7,7 @@ import { invokeSafe } from './invokeSafe';
 export async function raycastImportParse(
   path: string,
   password?: string,
-): Promise<import('../../built-in-features/raycast-import/types').ParseOutcome> {
+): Promise<import('meridian-sdk/contracts').RaycastParseOutcome> {
   return invokeSafe('raycast_import_parse', { path, password });
 }
 
