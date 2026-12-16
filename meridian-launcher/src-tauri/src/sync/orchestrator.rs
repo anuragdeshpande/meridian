@@ -394,9 +394,9 @@ fn parse_hex_hash(hex: &str) -> Option<[u8; 32]> {
     if hex.len() != 64 {
         return None;
     }
-    let bytes_iter = hex.as_bytes().chunks_exact(2);
+    let (pairs, _) = hex.as_bytes().as_chunks::<2>();
     let mut out = [0u8; 32];
-    for (i, pair) in bytes_iter.enumerate() {
+    for (i, pair) in pairs.iter().enumerate() {
         let high = hex_nibble(pair[0])?;
         let low = hex_nibble(pair[1])?;
         out[i] = (high << 4) | low;

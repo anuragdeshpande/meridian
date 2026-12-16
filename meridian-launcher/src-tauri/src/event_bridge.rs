@@ -129,6 +129,7 @@ fn emit_to_non_poller_windows<R: tauri::Runtime>(
 /// Long-poll command. Returns the whole queued batch, waits on `Notify`
 /// (re-draining before each wake) and times out after `POLL_TIMEOUT`.
 #[tauri::command]
+#[allow(clippy::result_unit_err)]
 pub async fn bridge_poll(
     state: tauri::State<'_, Arc<EventBridge>>,
 ) -> Result<Vec<BridgeEvent>, ()> {

@@ -103,6 +103,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.97.0
         with:
           targets: ${{ matrix.rust-target }}
+      - name: Prefer rustup toolchain over Homebrew Rust
+        run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: meridian-launcher/src-tauri -> target

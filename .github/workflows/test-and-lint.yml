@@ -99,6 +99,9 @@ jobs:
         with:
           components: clippy, rustfmt
 
+      - name: Prefer rustup toolchain over Homebrew Rust
+        run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
       # build.rs reads node_modules/meridian-sdk/package.json to inject the
       # SDK version, so the workspace symlink must exist. --ignore-scripts
       # skips native (keytar) builds the Rust tests don't need.
