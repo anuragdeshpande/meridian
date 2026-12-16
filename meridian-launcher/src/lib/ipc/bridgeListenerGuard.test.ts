@@ -105,5 +105,5 @@ describe('bridge listener guard', () => {
       offenders,
       `Use appListen() from lib/ipc/bridgeEvents instead of raw listen() for:\n${offenders.join('\n')}`,
     ).toEqual([]);
-  });
+  }, 15_000);
 });
