@@ -114,6 +114,8 @@ pub fn parse_extension_deeplink(
 pub enum DeeplinkRoute {
     /// Targets an extension command → frontend event `meridian:deeplink:extension`.
     Extension(ExtensionDeeplinkPayload),
+    /// Opens Meridian's Settings window (`{scheme}://settings`).
+    Settings,
     /// Any other in-scheme URL (auth / OAuth) → frontend event `meridian:deep-link`.
     Raw(String),
 }
@@ -130,6 +132,11 @@ pub fn classify_deeplink(raw: &str, scheme: &str) -> Option<DeeplinkRoute> {
     if url_str.starts_with(&format!("{scheme}://extensions/")) {
         // Malformed extension links must be dropped, not re-routed as raw.
         return parse_extension_deeplink(url_str, scheme).map(DeeplinkRoute::Extension);
+    }
+    if let Ok(parsed) = url::Url::parse(url_str) {
+        if parsed.host_str() == Some("settings") {
+            return Some(DeeplinkRoute::Settings);
+        }
     }
     Some(DeeplinkRoute::Raw(url_str.to_string()))
 }
@@ -214,6 +221,17 @@ pub fn dispatch_url(app: &AppHandle, scheme: &str, raw: &str) {
                 payload.command_id
             );
             crate::event_bridge::bridge_emit(app, "meridian:deeplink:extension", payload);
+        }
+        Some(DeeplinkRoute::Settings) => {
+            log::info!("[Deeplink] Opening Settings window from {raw}");
+            let app_handle = app.clone();
+            let _ = app.run_on_main_thread(move || {
+                if let Some(window) = tauri::Manager::get_webview_window(&app_handle, "settings") {
+                    crate::tray::show_settings_window(&window);
+                } else {
+                    let _ = crate::commands::app::show_launcher(&app_handle);
+                }
+            });
         }
         Some(DeeplinkRoute::Raw(url)) => {
             crate::event_bridge::bridge_emit(app, "meridian:deep-link", url);
@@ -424,6 +442,22 @@ mod tests {
             ]
         );
         assert!(pending.take().is_empty(), "second take must be empty");
+    }
+
+    #[test]
+    fn classifies_settings_link() {
+        assert_eq!(
+            classify_deeplink("meridian://settings", "meridian"),
+            Some(DeeplinkRoute::Settings),
+        );
+        assert_eq!(
+            classify_deeplink("meridian://settings/ai", "meridian"),
+            Some(DeeplinkRoute::Settings),
+        );
+        assert_eq!(
+            classify_deeplink("meridian://settings", "meridian-dev"),
+            None
+        );
     }
 
     #[test]

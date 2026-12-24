@@ -17,7 +17,7 @@ const SETTINGS_REVEAL_FALLBACK_MS: u64 = 250;
 /// `show()` paints that stale frame before WebKit catches up. Reveal on the
 /// next presented frame instead (same treatment as onboarding; see
 /// `reveal_window_after_first_paint`). Already-visible windows just refocus.
-fn show_settings_window(window: &tauri::WebviewWindow) {
+pub(crate) fn show_settings_window(window: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
     if !window.is_visible().unwrap_or(false) {
         crate::platform::macos::reveal_window_after_first_paint(
