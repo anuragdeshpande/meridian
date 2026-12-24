@@ -15,6 +15,13 @@ function descriptor(
 
 const PROVIDERS: IProviderPlugin[] = [
   descriptor({
+    id: 'archipelago',
+    name: 'Archipelago',
+    requiresApiKey: false,
+    requiresBaseUrl: false,
+    baseUrlPlaceholder: 'http://127.0.0.1:4848/api/v1/ai/v1',
+  }),
+  descriptor({
     id: 'openai',
     name: 'OpenAI',
     requiresApiKey: true,

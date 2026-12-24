@@ -340,3 +340,39 @@ fn model_listing_in_api_mode_still_reports_an_unreadable_key_row() {
         "{message}"
     );
 }
+
+#[test]
+fn archipelago_provider_request_and_model_parsing() {
+    let req = provider_model_request("archipelago", &config(None), Some("tok-123")).unwrap();
+    assert_eq!(req.url, "http://127.0.0.1:4848/api/v1/ai/v1/models");
+    assert_eq!(
+        req.headers.get("Authorization").map(String::as_str),
+        Some("Bearer tok-123")
+    );
+    assert_eq!(
+        req.headers
+            .get("X-Archipelago-Caller-Id")
+            .map(String::as_str),
+        Some("com.archipelago.meridian")
+    );
+
+    let payload = json!({
+        "object": "list",
+        "data": [
+            {
+                "id": "cloud:github_copilot/gpt-6-luna",
+                "display_name": "GitHub Copilot · gpt-6-luna"
+            },
+            {
+                "id": "cloud:antigravity/gemini-4-neon-medium",
+                "display_name": "Antigravity · gemini-4-neon-medium"
+            }
+        ]
+    });
+    let parsed = parse_provider_models("archipelago", payload).unwrap();
+    assert_eq!(parsed.len(), 2);
+    assert_eq!(parsed[0].id, "cloud:github_copilot/gpt-6-luna");
+    assert_eq!(parsed[0].label, "GitHub Copilot · gpt-6-luna");
+    assert_eq!(parsed[1].id, "cloud:antigravity/gemini-4-neon-medium");
+    assert_eq!(parsed[1].label, "Antigravity · gemini-4-neon-medium");
+}

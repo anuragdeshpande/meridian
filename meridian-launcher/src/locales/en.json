@@ -1644,6 +1644,7 @@
       "tagline_extension": "From {name}",
       "tagline_google": "Gemini models · API key or Antigravity CLI",
       "tagline_ollama": "Run models locally and privately",
+      "tagline_archipelago": "Use AI models configured in Archipelago",
       "tagline_openai": "GPT models · API key or Codex CLI",
       "tagline_openrouter": "Hundreds of models with one key",
       "tavily_desc": "AI-optimized search engine for LLM agents. Provides 1,000 free searches per month at",

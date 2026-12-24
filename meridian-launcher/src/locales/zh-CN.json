@@ -1644,6 +1644,7 @@
       "tagline_extension": "来自 {name}",
       "tagline_google": "Gemini 模型 · API 密钥或 Antigravity CLI",
       "tagline_ollama": "本地私密运行模型",
+      "tagline_archipelago": "使用 Archipelago 中配置的 AI 模型",
       "tagline_openai": "GPT 模型 · API 密钥或 Codex CLI",
       "tagline_openrouter": "一个密钥，数百个模型",
       "tavily_desc": "为 LLM 智能体优化的 AI 搜索引擎。每月提供 1,000 次免费搜索，详见",

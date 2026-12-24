@@ -17,6 +17,7 @@ pub fn build_request(
         "google" => build_google_request(config, api_key, messages, params),
         "ollama" => build_ollama_request(config, messages, params),
         "openrouter" => build_openrouter_request(config, api_key, messages, params),
+        "archipelago" => build_archipelago_request(config, api_key, messages, params),
         "custom" => build_custom_request(config, api_key, messages, params),
         _ => Err(AppError::Other(format!("Unknown provider: {provider_id}"))),
     }?;
@@ -92,7 +93,9 @@ impl ProviderStreamParser {
             "openai" | "custom" if self.config.open_ai_api_mode.as_deref() == Some("responses") => {
                 self.parse_openai_responses(payload)
             }
-            "openai" | "openrouter" | "custom" => self.parse_openai_compatible(payload),
+            "openai" | "openrouter" | "archipelago" | "custom" => {
+                self.parse_openai_compatible(payload)
+            }
             "anthropic" => self.parse_anthropic(payload),
             "google" => self.parse_google(payload),
             _ => Ok(Vec::new()),
@@ -1067,6 +1070,69 @@ fn build_openrouter_request(
 }
 
 // ─── Custom ──────────────────────────────────────────────────────────────────
+
+fn build_archipelago_request(
+    config: &ProviderConfig,
+    api_key: Option<&str>,
+    messages: &[ChatMessage],
+    params: &ChatParams,
+) -> Result<RequestSpec, AppError> {
+    let base_url = config
+        .base_url
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("http://127.0.0.1:4848/api/v1/ai/v1")
+        .trim_end_matches('/');
+    let url = format!("{base_url}/chat/completions");
+
+    let token = api_key
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+        .or_else(crate::archipelago_icons::read_archipelago_control_token);
+
+    let mut headers = HashMap::new();
+    headers.insert("Content-Type".to_string(), "application/json".to_string());
+    headers.insert(
+        "X-Archipelago-Caller-Id".to_string(),
+        "com.archipelago.meridian".to_string(),
+    );
+    headers.insert(
+        "X-Archipelago-Caller-Name".to_string(),
+        "Meridian".to_string(),
+    );
+    if let Some(ref bearer) = token {
+        headers.insert("Authorization".to_string(), format!("Bearer {bearer}"));
+    }
+
+    let mut formatted_messages = Vec::new();
+    if let Some(system_prompt) = params
+        .system_prompt
+        .as_deref()
+        .filter(|prompt| !prompt.trim().is_empty())
+    {
+        formatted_messages.push(json!({ "role": "system", "content": system_prompt }));
+    }
+    formatted_messages.extend(openai_messages(messages, true));
+    let mut body = json!({
+        "model": params.model_id,
+        "messages": formatted_messages,
+        "stream": true,
+        "max_tokens": params.max_tokens,
+    });
+    if let Some(obj) = body.as_object_mut() {
+        if let Some(temperature) = params.temperature {
+            obj.insert("temperature".to_string(), json!(temperature));
+        }
+        let tools = openai_tool_definitions(params);
+        if !tools.is_empty() {
+            obj.insert("tools".to_string(), Value::Array(tools));
+        }
+    }
+
+    Ok(RequestSpec { url, headers, body })
+}
 
 fn build_custom_request(
     config: &ProviderConfig,

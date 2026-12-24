@@ -1644,6 +1644,7 @@
       "tagline_extension": "من {name}",
       "tagline_google": "نماذج Gemini · مفتاح API أو Antigravity CLI",
       "tagline_ollama": "شغّل النماذج محليًا وبخصوصية",
+      "tagline_archipelago": "استخدام نماذج الذكاء الاصطناعي المُعدّة في Archipelago",
       "tagline_openai": "نماذج GPT · مفتاح API أو Codex CLI",
       "tagline_openrouter": "مئات النماذج بمفتاح واحد",
       "tavily_desc": "محرك بحث محسّن للذكاء الاصطناعي لوكلاء LLM. يوفر 1,000 بحث مجاني شهريًا على",

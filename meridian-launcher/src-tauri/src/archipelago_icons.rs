@@ -116,6 +116,11 @@ fn read_control_token_from_path(path: Option<PathBuf>) -> Option<String> {
     }
 }
 
+/// Reads Archipelago's local HTTP control-plane bearer token (`control.token`), if present.
+pub(crate) fn read_archipelago_control_token() -> Option<String> {
+    read_control_token_from_path(control_token_path())
+}
+
 /// Maps Meridian semantic icon names to clean Nucleo search terms.
 pub fn map_semantic_icon_query(name: &str) -> String {
     let trimmed = name.trim().to_ascii_lowercase();

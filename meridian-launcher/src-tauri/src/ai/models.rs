@@ -93,6 +93,30 @@ pub(super) fn provider_model_request(
                 ("X-Title".into(), "Meridian".into()),
             ]),
         },
+        "archipelago" => {
+            let base = config
+                .base_url
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("http://127.0.0.1:4848/api/v1/ai/v1")
+                .trim_end_matches('/');
+            let token = api_key
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .or_else(crate::archipelago_icons::read_archipelago_control_token);
+            let mut headers = authorization_header(token.as_deref());
+            headers.insert(
+                "X-Archipelago-Caller-Id".into(),
+                "com.archipelago.meridian".into(),
+            );
+            headers.insert("X-Archipelago-Caller-Name".into(), "Meridian".into());
+            ProviderModelRequest {
+                url: format!("{base}/models"),
+                headers,
+            }
+        }
         "custom" => {
             let raw_base = config.base_url.as_deref().ok_or_else(|| {
                 AppError::Validation("Custom AI provider requires a base URL".into())
@@ -326,6 +350,17 @@ pub(super) fn parse_provider_models(
                     entry.get("name").and_then(Value::as_str),
                     reasoning_efforts,
                 ))
+            })
+            .collect(),
+        "archipelago" => payload
+            .get("data")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| {
+                let id = entry.get("id")?.as_str()?;
+                let label = entry.get("display_name").and_then(Value::as_str);
+                Some(model(id, label, None))
             })
             .collect(),
         "custom" => payload

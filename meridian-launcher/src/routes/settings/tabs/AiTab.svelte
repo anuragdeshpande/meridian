@@ -469,7 +469,9 @@
       const shouldFetchModels =
         p &&
         canTestAndFetch(p, cfg, credStatus.providers[id]) &&
-        (cfg.connectionMode === 'cli' || cfg.lastModelId) &&
+        (cfg.connectionMode === 'cli' ||
+          cfg.lastModelId ||
+          (!p.requiresApiKey && !p.requiresBaseUrl)) &&
         sessionModelCache[id] === undefined &&
         !fetchingModels[id];
 
@@ -670,7 +672,7 @@
     })),
   ]);
 
-  const SUGGESTED = ['anthropic', 'openai', 'ollama'];
+  const SUGGESTED = ['archipelago', 'anthropic', 'openai', 'ollama'];
   let suggestions = $derived([
     ...cliOptions,
     ...addOptions.filter((o) => SUGGESTED.includes(o.value)),

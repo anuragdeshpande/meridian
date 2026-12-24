@@ -64,8 +64,9 @@ where
 
     let spec = providers::build_request(provider_id, &config, key_to_use, &messages, &params)?;
 
+    let engine_type = config.provider_type.as_deref().unwrap_or(provider_id);
     let client = reqwest::Client::new();
-    let timeout = if config.hosted_web_search == Some(true) {
+    let timeout = if config.hosted_web_search == Some(true) || engine_type == "archipelago" {
         std::time::Duration::from_secs(120)
     } else {
         std::time::Duration::from_secs(30)

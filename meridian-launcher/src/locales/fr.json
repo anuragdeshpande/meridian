@@ -1644,6 +1644,7 @@
       "tagline_extension": "Fourni par {name}",
       "tagline_google": "Modèles Gemini · clé API ou Antigravity CLI",
       "tagline_ollama": "Modèles locaux et privés",
+      "tagline_archipelago": "Utiliser les modèles IA configurés dans Archipelago",
       "tagline_openai": "Modèles GPT · clé API ou Codex CLI",
       "tagline_openrouter": "Des centaines de modèles avec une seule clé",
       "tavily_desc": "Moteur de recherche optimisé pour les agents IA. 1 000 recherches gratuites par mois sur",
