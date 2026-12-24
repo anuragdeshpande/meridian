@@ -78,6 +78,13 @@ export function floating(node: HTMLElement, options: FloatingOptions) {
     destroy() {
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
+      if (typeof node.hidePopover === 'function') {
+        try {
+          if (node.matches(':popover-open')) node.hidePopover();
+        } catch {
+          // Ignore if already disconnected from the top layer.
+        }
+      }
     },
   };
 }

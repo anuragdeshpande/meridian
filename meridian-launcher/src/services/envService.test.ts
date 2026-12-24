@@ -4,11 +4,21 @@ vi.mock('./log/logService', () => ({
   logService: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-import { envService, SUPPORTED_SDK_VERSION } from './envService';
+import { envService, isStoreApiUrl, SUPPORTED_SDK_VERSION } from './envService';
 
 describe('storeApiBaseUrl', () => {
   it('returns the production URL', () => {
     expect(envService.storeApiBaseUrl).toBe('https://github.com/anuragdeshpande/meridian');
+  });
+
+  it('recognizes GitHub repository URLs as not being a Store API endpoint', () => {
+    expect(isStoreApiUrl('https://github.com/anuragdeshpande/meridian')).toBe(false);
+    expect(isStoreApiUrl('https://www.github.com/anuragdeshpande/meridian')).toBe(false);
+    expect(isStoreApiUrl('')).toBe(false);
+    expect(isStoreApiUrl(undefined)).toBe(false);
+    expect(isStoreApiUrl('https://store.meridian.app')).toBe(true);
+    expect(isStoreApiUrl('http://localhost:8080')).toBe(true);
+    expect(envService.hasStoreApi).toBe(false);
   });
 });
 

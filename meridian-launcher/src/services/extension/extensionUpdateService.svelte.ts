@@ -1,5 +1,5 @@
 import * as commands from '../../lib/ipc/commands';
-import { envService } from '../envService';
+import { envService, isStoreApiUrl } from '../envService';
 import { logService } from '../log/logService';
 import { permissionConsentService } from './permissionConsentService.svelte';
 import { settingsService } from '../settings/settingsService.svelte';
@@ -109,6 +109,10 @@ class ExtensionUpdateService {
    */
   async checkForUpdates(): Promise<AvailableUpdate[]> {
     if (this.isChecking) return this.availableUpdates;
+    if (typeof isStoreApiUrl === 'function' && !isStoreApiUrl(envService.storeApiBaseUrl)) {
+      this.availableUpdates = [];
+      return [];
+    }
     this.isChecking = true;
     try {
       const updates = await commands.checkExtensionUpdates(envService.storeApiBaseUrl);

@@ -1,5 +1,25 @@
 // src/services/envService.ts
 
+/**
+ * Returns true when `url` looks like a hosted Meridian Store API base URL
+ * rather than an empty string or a plain GitHub repository page (which has no
+ * `/api/extensions/*` endpoints and responds with HTTP 422 to POSTs).
+ */
+export function isStoreApiUrl(url: string | undefined): boolean {
+  const trimmed = url?.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'github.com' || host === 'www.github.com') {
+      return false;
+    }
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 class EnvService {
   /**
    * Returns the current application mode (development or production).
@@ -20,6 +40,10 @@ class EnvService {
       (import.meta.env.VITE_MERIDIAN_STORE_URL as string | undefined) ??
       'https://github.com/anuragdeshpande/meridian'
     );
+  }
+
+  get hasStoreApi(): boolean {
+    return isStoreApiUrl(this.storeApiBaseUrl);
   }
 
   /**

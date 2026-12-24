@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import {
     SettingsRow,
     Toggle,
@@ -313,8 +313,8 @@
     expandedRows = { ...expandedRows, [id]: !expandedRows[id] };
   }
 
-  // Ensure agents are loaded
-  $effect(() => {
+  // Ensure agents are loaded once on mount rather than inside a reactive effect.
+  onMount(() => {
     agentService.init().catch(() => {
       // init already reports its own diagnostic
     });
@@ -464,22 +464,24 @@
     for (const id of configuredIds) {
       const p = getPlugin(id);
       const cfg = getConfig(id);
-      if (
-        p?.supportsCliMode &&
-        cfg.connectionMode === 'cli' &&
-        !cliStatuses[id] &&
-        !checkingCli[id]
-      ) {
-        checkCli(id, cfg.cliBinaryPath);
-      }
-      if (
+      const shouldCheckCli =
+        p?.supportsCliMode && cfg.connectionMode === 'cli' && !cliStatuses[id] && !checkingCli[id];
+      const shouldFetchModels =
         p &&
         canTestAndFetch(p, cfg, credStatus.providers[id]) &&
         (cfg.connectionMode === 'cli' || cfg.lastModelId) &&
         sessionModelCache[id] === undefined &&
-        !fetchingModels[id]
-      ) {
-        void fetchModels(id, p);
+        !fetchingModels[id];
+
+      if (shouldCheckCli) {
+        untrack(() => {
+          void checkCli(id, cfg.cliBinaryPath);
+        });
+      }
+      if (shouldFetchModels) {
+        untrack(() => {
+          void fetchModels(id, p);
+        });
       }
     }
   });

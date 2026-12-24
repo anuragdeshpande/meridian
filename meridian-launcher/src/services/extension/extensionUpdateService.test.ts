@@ -5,9 +5,13 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn().mockResolvedValue(vi.f
 vi.mock('../../lib/ipc/bridgeEvents', () => ({
   bridgeListen: vi.fn().mockResolvedValue(vi.fn()),
 }));
-vi.mock('../envService', () => ({
-  envService: { storeApiBaseUrl: 'http://localhost' },
-}));
+vi.mock('../envService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../envService')>();
+  return {
+    ...actual,
+    envService: { storeApiBaseUrl: 'http://localhost', hasStoreApi: true },
+  };
+});
 vi.mock('../log/logService', () => ({
   logService: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
@@ -88,5 +92,19 @@ describe('extensionUpdateService', () => {
     expect(extensionUpdateService.availableUpdates).toEqual([update]);
     expect(extensionUpdateService.updatingExtensionIds.size).toBe(0);
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('skips checkExtensionUpdates when storeApiBaseUrl points to a GitHub repo', async () => {
+    const { envService } = await import('../envService');
+    const prev = envService.storeApiBaseUrl;
+    (envService as { storeApiBaseUrl: string }).storeApiBaseUrl =
+      'https://github.com/anuragdeshpande/meridian';
+    try {
+      const updates = await extensionUpdateService.checkForUpdates();
+      expect(updates).toEqual([]);
+      expect(commands.checkExtensionUpdates).not.toHaveBeenCalled();
+    } finally {
+      (envService as { storeApiBaseUrl: string }).storeApiBaseUrl = prev;
+    }
   });
 });

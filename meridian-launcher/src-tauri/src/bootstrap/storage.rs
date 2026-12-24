@@ -160,15 +160,22 @@ pub fn init_fts(
         let app_handle = app.handle().clone();
         let store_for_unlock = data_store.clone();
         keystore.set_on_first_unlock(move |master_key| {
-            if let Err(e) = crate::ai::migration::migrate_settings_dat(
-                &app_handle,
-                &store_for_unlock,
-                &master_key,
-            ) {
-                log::error!(
-                    "[ai::migration] Failed to migrate credentials from settings.dat on unlock: {e}"
-                );
-            }
+            // Run migration off the unlocking caller's thread so callers that
+            // already hold `DataStore`'s mutex (e.g. legacy sync commands)
+            // cannot self-deadlock when triggering a lazy keychain unlock.
+            let app_for_migration = app_handle.clone();
+            let store_for_migration = store_for_unlock.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                if let Err(e) = crate::ai::migration::migrate_settings_dat(
+                    &app_for_migration,
+                    &store_for_migration,
+                    &master_key,
+                ) {
+                    log::error!(
+                        "[ai::migration] Failed to migrate credentials from settings.dat on unlock: {e}"
+                    );
+                }
+            });
             spawn_clipboard_fts_rebuild(
                 app_handle.clone(),
                 store_for_unlock.as_ref().clone(),

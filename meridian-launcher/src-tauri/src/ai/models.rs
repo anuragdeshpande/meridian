@@ -650,8 +650,8 @@ pub async fn resolve_model_listing_key(
     use tauri::Manager;
     let data_store = app.state::<crate::storage::DataStore>();
     let keystore = app.state::<crate::crypto::keystore::KeystoreState>();
-    let conn = data_store.conn()?;
     let master_key = keystore.master_key_async().await?;
+    let conn = data_store.conn()?;
     resolve_model_listing_key_in(&conn, &master_key, provider_id, config)
 }
 

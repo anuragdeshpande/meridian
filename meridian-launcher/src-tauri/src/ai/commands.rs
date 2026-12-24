@@ -162,8 +162,11 @@ pub async fn ai_save_credential(
         ));
     }
     let credential_id = target.to_credential_id()?;
+    // Resolve master_key BEFORE acquiring DataStore's mutex so a lazy keychain
+    // unlock never blocks the async runtime while holding the DB lock or
+    // deadlocks against on_first_unlock migration.
+    let master_key = keystore.master_key_async().await?;
     let conn = data_store.conn()?;
-    let master_key = keystore.master_key()?;
     crate::storage::ai_credentials::set(&conn, &credential_id, trimmed, &master_key)?;
     Ok(())
 }
@@ -189,8 +192,8 @@ pub async fn ai_resolve_provider_credential(
         id: provider_id.clone(),
     }
     .to_credential_id()?;
+    let master_key = keystore.master_key_async().await?;
     let conn = data_store.conn()?;
-    let master_key = keystore.master_key()?;
     match crate::storage::ai_credentials::get(&conn, &credential_id, &master_key) {
         Ok(Some(k)) => Ok(Some(k.to_string())),
         Ok(None) => Ok(None),
@@ -250,8 +253,8 @@ pub async fn ai_get_credential_status(
     data_store: tauri::State<'_, crate::storage::DataStore>,
     keystore: tauri::State<'_, crate::crypto::keystore::KeystoreState>,
 ) -> Result<AiCredentialStatus, AppError> {
+    let master_key = keystore.master_key_async().await?;
     let conn = data_store.conn()?;
-    let master_key = keystore.master_key()?;
     let cred_map = crate::storage::ai_credentials::list_all_statuses(&conn, &master_key)?;
 
     let mut providers = std::collections::HashMap::new();

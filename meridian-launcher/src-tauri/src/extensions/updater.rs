@@ -104,11 +104,39 @@ struct CheckUpdatesResponse {
     updates: Vec<AvailableUpdate>,
 }
 
+/// Returns true when `store_api_base_url` points to a real Store API host
+/// rather than an empty string or a GitHub repository URL (which has no
+/// `/api/extensions/check-updates` endpoint and rejects POSTs with HTTP 422).
+pub(crate) fn is_store_api_url(store_api_base_url: &str) -> bool {
+    let trimmed = store_api_base_url.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let Ok(parsed) = reqwest::Url::parse(trimmed) else {
+        return false;
+    };
+    if parsed.scheme() != "https" && parsed.scheme() != "http" {
+        return false;
+    }
+    !matches!(
+        parsed.host_str().map(str::to_ascii_lowercase).as_deref(),
+        Some("github.com" | "www.github.com")
+    )
+}
+
 /// Check the store API for available updates for all installed (non-built-in) extensions.
 pub async fn check_for_updates(
     registry: &ExtensionRegistryState,
     store_api_base_url: &str,
 ) -> Result<Vec<AvailableUpdate>, AppError> {
+    if !is_store_api_url(store_api_base_url) {
+        info!(
+            "Skipping extension update check: '{}' is not a Store API endpoint",
+            store_api_base_url
+        );
+        return Ok(vec![]);
+    }
+
     // 1. Collect installed non-built-in extension versions
     let local_versions: Vec<LocalExtensionVersion> = {
         let reg = registry.extensions.lock().map_err(|_| AppError::Lock)?;
@@ -796,5 +824,27 @@ mod tests {
         };
         let json2 = serde_json::to_value(&complete).unwrap();
         assert_eq!(json2["status"], "complete");
+    }
+
+    #[test]
+    fn is_store_api_url_rejects_github_and_empty() {
+        assert!(!is_store_api_url(""));
+        assert!(!is_store_api_url(
+            "https://github.com/anuragdeshpande/meridian"
+        ));
+        assert!(!is_store_api_url(
+            "https://www.github.com/anuragdeshpande/meridian"
+        ));
+        assert!(is_store_api_url("https://store.meridian.app"));
+        assert!(is_store_api_url("http://127.0.0.1:8080"));
+    }
+
+    #[tokio::test]
+    async fn check_for_updates_skips_github_repo_url() {
+        let registry = ExtensionRegistryState::default();
+        let updates = check_for_updates(&registry, "https://github.com/anuragdeshpande/meridian")
+            .await
+            .unwrap();
+        assert!(updates.is_empty());
     }
 }

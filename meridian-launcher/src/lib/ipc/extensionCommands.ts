@@ -88,7 +88,11 @@ export async function getExtension(extensionId: string): Promise<ExtensionRecord
 // -- Extension Updates --
 
 export async function checkExtensionUpdates(storeApiBaseUrl: string): Promise<AvailableUpdate[]> {
-  return invokeSafe<AvailableUpdate[]>('check_extension_updates', { storeApiBaseUrl });
+  return invokeSafe<AvailableUpdate[]>(
+    'check_extension_updates',
+    { storeApiBaseUrl },
+    { silent: true },
+  );
 }
 
 export async function updateExtension(update: AvailableUpdate): Promise<void> {
