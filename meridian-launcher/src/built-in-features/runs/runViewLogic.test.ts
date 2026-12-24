@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatRunSubtitle } from './runViewLogic';
+import { formatRunErrorSummary, formatRunSubtitle } from './runViewLogic';
 import type { Run } from 'meridian-sdk/contracts';
 
 const makeRun = (over: Partial<Run> = {}): Run => ({
@@ -50,5 +50,24 @@ describe('formatRunSubtitle', () => {
     const run = makeRun({ status: 'cancelled' });
     const result = formatRunSubtitle(run);
     expect(result).toContain('Cancelled');
+  });
+});
+
+describe('formatRunErrorSummary', () => {
+  it('replaces opaque reqwest url errors with clean host summary', () => {
+    const raw =
+      'error sending request for url (https://api.anthropic.com/v1/messages): connection reset';
+    expect(formatRunErrorSummary(raw)).toBe('Connection error (api.anthropic.com)');
+  });
+
+  it('collapses multiline whitespace and truncates cleanly', () => {
+    const raw = 'First line\n   second line';
+    expect(formatRunErrorSummary(raw)).toBe('First line second line');
+    expect(formatRunErrorSummary('x'.repeat(80), 20)).toBe(`${'x'.repeat(19)}…`);
+  });
+
+  it('falls back when message is empty', () => {
+    expect(formatRunErrorSummary('   ')).toBe('unknown error');
+    expect(formatRunErrorSummary(null)).toBe('unknown error');
   });
 });

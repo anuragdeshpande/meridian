@@ -654,18 +654,32 @@ fn build_openai_request(
 
 // ─── Anthropic ───────────────────────────────────────────────────────────────
 
+fn normalize_anthropic_base(raw_base: Option<&str>) -> String {
+    let trimmed = raw_base
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("https://api.anthropic.com/v1")
+        .trim_end_matches('/');
+    let final_segment = trimmed.rsplit('/').next().unwrap_or_default();
+    let already_versioned = final_segment
+        .strip_prefix('v')
+        .is_some_and(|v| !v.is_empty() && v.chars().all(|c| c.is_ascii_digit()));
+    if already_versioned {
+        trimmed.to_owned()
+    } else {
+        format!("{trimmed}/v1")
+    }
+}
+
 fn build_anthropic_request(
     config: &ProviderConfig,
     api_key: Option<&str>,
     messages: &[ChatMessage],
     params: &ChatParams,
 ) -> Result<RequestSpec, AppError> {
-    let api_key = api_key.unwrap_or("");
-    let base_url = config
-        .base_url
-        .as_deref()
-        .unwrap_or("https://api.anthropic.com/v1");
-    let url = format!("{}/messages", base_url.trim_end_matches('/'));
+    let api_key = api_key.unwrap_or("").trim();
+    let base_url = normalize_anthropic_base(config.base_url.as_deref());
+    let url = format!("{base_url}/messages");
 
     let mut headers = HashMap::new();
     headers.insert("Content-Type".to_string(), "application/json".to_string());
@@ -736,9 +750,13 @@ fn build_anthropic_request(
     }
 
     if let Some(ref _effort) = config.reasoning_effort {
-        body_map.as_object_mut().unwrap().insert(
+        let budget = (params.max_tokens / 2).max(1024);
+        let adjusted_max_tokens = params.max_tokens.max(budget + 1024);
+        let obj = body_map.as_object_mut().unwrap();
+        obj.insert("max_tokens".to_string(), json!(adjusted_max_tokens));
+        obj.insert(
             "thinking".to_string(),
-            json!({ "type": "enabled", "budget_tokens": params.max_tokens }),
+            json!({ "type": "enabled", "budget_tokens": budget }),
         );
     }
 

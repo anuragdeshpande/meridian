@@ -148,6 +148,45 @@ fn test_build_anthropic_request() {
 }
 
 #[test]
+fn test_build_anthropic_request_normalizes_base_url_key_and_thinking_budget() {
+    let mut config = mock_config();
+    config.base_url = Some("  https://api.anthropic.com/  ".to_string());
+    config.reasoning_effort = Some("medium".to_string());
+    let messages = mock_messages();
+    let params = mock_params(None);
+
+    let req = build_request(
+        "anthropic",
+        &config,
+        Some("  sk-ant-123  "),
+        &messages,
+        &params,
+    )
+    .unwrap();
+    assert_eq!(req.url, "https://api.anthropic.com/v1/messages");
+    assert_eq!(req.headers.get("x-api-key").unwrap(), "sk-ant-123");
+
+    let max_tokens = req.body.get("max_tokens").unwrap().as_u64().unwrap();
+    let budget = req
+        .body
+        .get("thinking")
+        .unwrap()
+        .get("budget_tokens")
+        .unwrap()
+        .as_u64()
+        .unwrap();
+    assert!(
+        budget < max_tokens,
+        "expected budget {budget} < max_tokens {max_tokens}"
+    );
+
+    config.base_url = Some("   ".to_string());
+    let req_blank =
+        build_request("anthropic", &config, Some("sk-ant-123"), &messages, &params).unwrap();
+    assert_eq!(req_blank.url, "https://api.anthropic.com/v1/messages");
+}
+
+#[test]
 fn test_parse_anthropic_chunk() {
     let config = mock_config();
     let line = "data: {\"type\": \"content_block_delta\", \"delta\": {\"type\": \"text_delta\", \"text\": \"bot-reply\"}}";

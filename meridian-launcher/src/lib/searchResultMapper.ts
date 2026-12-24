@@ -17,6 +17,7 @@ import { windowService } from '../services/window/windowService';
 import { fileSearchRecordSelection } from './ipc/fileSearchCommands';
 import { openerService } from '../services/opener/openerService';
 import { toResolvedIcon, type IconSource } from './icon';
+import { formatRunErrorSummary } from '../built-in-features/runs/runViewLogic';
 
 export type ResolvedItemMeta = {
   objectId: string;
@@ -186,8 +187,9 @@ function buildRunMappedItem(run: Run): MappedSearchItem {
   const isFailed = run.status === 'failed';
   const isKeptDone = run.status === 'succeeded';
   const type = isFailed ? 'run-failed' : isKeptDone ? 'run-done' : 'run';
+  const rawFailure = run.tailOutput ?? run.errorMessage;
   const subtitle = isFailed
-    ? `Failed · ${run.tailOutput ?? run.errorMessage ?? '(no output)'}`
+    ? `Failed · ${rawFailure ? formatRunErrorSummary(rawFailure, 80) : '(no output)'}`
     : isKeptDone
       ? `Done · ${run.tailOutput ?? '(no output)'}`
       : 'Running';

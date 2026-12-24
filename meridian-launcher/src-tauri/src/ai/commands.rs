@@ -24,6 +24,56 @@ where
     }
 }
 
+use std::error::Error as StdError;
+
+/// Formats a `reqwest::Error` with its host and underlying `source()` cause
+/// instead of leaking opaque `"error sending request for url (...)"` text.
+pub(crate) fn format_reqwest_error(err: &reqwest::Error) -> String {
+    let target = err
+        .url()
+        .and_then(|u| u.host_str().map(str::to_owned))
+        .unwrap_or_else(|| "the AI provider".to_string());
+
+    let mut cause: Option<String> = None;
+    let mut src = err.source();
+    while let Some(s) = src {
+        let msg = s.to_string();
+        if !msg.trim().is_empty() {
+            cause = Some(msg);
+        }
+        src = s.source();
+    }
+
+    if err.is_timeout() {
+        return format!("Request timed out contacting {target}");
+    }
+    if err.is_connect() {
+        return match cause {
+            Some(detail) => format!("Connection failed to {target}: {detail}"),
+            None => format!("Connection failed to {target}"),
+        };
+    }
+    if err.is_builder() {
+        return match cause {
+            Some(detail) => format!("Invalid request configuration: {detail}"),
+            None => "Invalid request configuration".to_string(),
+        };
+    }
+    match cause {
+        Some(detail) => format!("Network error contacting {target}: {detail}"),
+        None => format!("Network error contacting {target}: {err}"),
+    }
+}
+
+fn build_ai_http_client(read_timeout: std::time::Duration) -> Result<reqwest::Client, AppError> {
+    reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(15))
+        .read_timeout(read_timeout)
+        .user_agent(concat!("Meridian/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| AppError::Other(format_reqwest_error(&e)))
+}
+
 #[allow(clippy::too_many_arguments)]
 pub async fn ai_stream_chat_impl<F>(
     provider_id: &str,
@@ -65,27 +115,28 @@ where
     let spec = providers::build_request(provider_id, &config, key_to_use, &messages, &params)?;
 
     let engine_type = config.provider_type.as_deref().unwrap_or(provider_id);
-    let client = reqwest::Client::new();
-    let timeout = if config.hosted_web_search == Some(true) || engine_type == "archipelago" {
+    let read_timeout = if config.hosted_web_search == Some(true) || engine_type == "archipelago" {
         std::time::Duration::from_secs(120)
     } else {
-        std::time::Duration::from_secs(30)
+        std::time::Duration::from_secs(60)
     };
+    let client = build_ai_http_client(read_timeout)?;
 
     let mut req_builder = client.post(&spec.url);
     for (k, v) in spec.headers {
         req_builder = req_builder.header(k, v);
     }
 
-    let response = req_builder.json(&spec.body).timeout(timeout).send().await;
+    let response = req_builder.json(&spec.body).send().await;
 
     let res = match response {
         Ok(r) => r,
         Err(e) => {
+            let formatted = format_reqwest_error(&e);
             on_event(ChatStreamEventPayload::Error {
-                error: e.to_string(),
+                error: formatted.clone(),
             });
-            return Err(AppError::Other(e.to_string()));
+            return Err(AppError::Other(formatted));
         }
     };
 
@@ -109,10 +160,11 @@ where
         let chunk = match chunk_result {
             Ok(c) => c,
             Err(e) => {
+                let formatted = format_reqwest_error(&e);
                 on_event(ChatStreamEventPayload::Error {
-                    error: e.to_string(),
+                    error: formatted.clone(),
                 });
-                return Err(AppError::Other(e.to_string()));
+                return Err(AppError::Other(formatted));
             }
         };
 
@@ -454,6 +506,27 @@ mod tests {
         assert_eq!(models.len(), 1);
         assert_eq!(models[0].id, "custom-model-1");
         m.assert_async().await;
+    }
+
+    #[tokio::test]
+    async fn test_format_reqwest_error_replaces_opaque_url_error() {
+        let client = build_ai_http_client(std::time::Duration::from_secs(5)).unwrap();
+        let err = client
+            .get("http://127.0.0.1:1/unreachable")
+            .send()
+            .await
+            .unwrap_err();
+        let formatted = format_reqwest_error(&err);
+        assert!(
+            !formatted.contains("error sending request for url"),
+            "unexpected raw error: {formatted}"
+        );
+        assert!(formatted.contains("127.0.0.1"), "missing host: {formatted}");
+    }
+
+    #[test]
+    fn test_build_ai_http_client_succeeds() {
+        assert!(build_ai_http_client(std::time::Duration::from_secs(60)).is_ok());
     }
 }
 

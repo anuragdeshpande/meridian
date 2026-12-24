@@ -18,6 +18,7 @@ import AgentEditView from './AgentEditView.svelte';
 import AgentChatView from './AgentChatView.svelte';
 import { registerBuiltinDynamicDispatcher } from '../../services/extension/builtinDynamicDispatchers';
 import { viewManager } from '../../services/extension/viewManager.svelte';
+import { formatRunErrorSummary } from '../runs/runViewLogic';
 import type { ThreadDef } from './types';
 
 export { AgentListView, AgentEditView, AgentChatView };
@@ -422,6 +423,7 @@ class AgentsExtension implements Extension {
     agentsManager.streamingThreadId = threadId;
     agentsManager.streamingStatus = null;
     agentsManager.toolsUnavailableNotice = null;
+    agentsManager.lastError = null;
 
     try {
       await runAgent({
@@ -455,6 +457,15 @@ class AgentsExtension implements Extension {
       });
     } catch (err) {
       logService.warn(`[agents] runAgent failed: ${err}`);
+      const isAbort =
+        controller.signal.aborted || (err instanceof Error && err.name === 'AbortError');
+      if (!isAbort) {
+        const raw = err instanceof Error ? err.message : String(err);
+        agentsManager.lastError = {
+          threadId,
+          message: formatRunErrorSummary(raw, 240),
+        };
+      }
     } finally {
       agentsManager.sending = false;
       agentsManager.activeAbortController = null;

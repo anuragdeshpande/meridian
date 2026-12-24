@@ -2,6 +2,24 @@ import type { Run } from 'meridian-sdk/contracts';
 import { formatElapsed } from '../../components/run/runningSectionLogic';
 
 const ERROR_MESSAGE_MAX = 60;
+const RAW_REQWEST_URL_RE = /error sending request for url \((https?:\/\/([^/)\s]+)[^)]*)\)/i;
+
+/**
+ * Clean up raw transport error strings (such as reqwest's opaque
+ * `"error sending request for url (https://host/...)"`), collapse whitespace,
+ * and optionally truncate with an ellipsis.
+ */
+export function formatRunErrorSummary(
+  raw: string | null | undefined,
+  maxLen: number = ERROR_MESSAGE_MAX,
+): string {
+  const collapsed = (raw ?? '').replace(/\s+/g, ' ').trim();
+  if (!collapsed) return 'unknown error';
+  const match = RAW_REQWEST_URL_RE.exec(collapsed);
+  const cleaned = match ? `Connection error (${match[2]})` : collapsed;
+  if (cleaned.length <= maxLen) return cleaned;
+  return `${cleaned.slice(0, Math.max(1, maxLen - 1))}…`;
+}
 
 /**
  * Produce a subtitle string for a run list item. Examples:
@@ -22,10 +40,7 @@ export function formatRunSubtitle(run: Run): string {
       return duration ? `Succeeded · ${duration}` : 'Succeeded';
     }
     case 'failed': {
-      const msg = run.errorMessage ?? 'unknown error';
-      const truncated =
-        msg.length > ERROR_MESSAGE_MAX ? `${msg.slice(0, ERROR_MESSAGE_MAX - 3)}...` : msg;
-      return `Failed · ${truncated}`;
+      return `Failed · ${formatRunErrorSummary(run.errorMessage)}`;
     }
     case 'cancelled':
       return 'Cancelled';

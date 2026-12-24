@@ -69,6 +69,9 @@
   const streamingText = $derived(agentsManager.streamingText);
   const streamingStatus = $derived(agentsManager.streamingStatus);
   const toolsUnavailableNotice = $derived(agentsManager.toolsUnavailableNotice);
+  const runError = $derived(
+    agentsManager.lastError?.threadId === selectedThreadId ? agentsManager.lastError : null,
+  );
   // The streamed reply belongs to the thread it was sent in; another thread
   // selected meanwhile never shows it.
   const streamingHere = $derived(
@@ -450,6 +453,24 @@
             </div>
           {/if}
 
+          {#if runError}
+            <div class="chat-notice-container" data-testid="agent-run-error-banner">
+              <WarningBanner>
+                <div class="chat-error-banner-body">
+                  <p class="chat-error-text">{runError.message}</p>
+                  <div class="chat-error-actions">
+                    <Button onclick={handleSetUpAi}>
+                      {t('features.agents.setup_ai_button')}
+                    </Button>
+                    <Button onclick={() => (agentsManager.lastError = null)}>
+                      {t('common.dismiss')}
+                    </Button>
+                  </div>
+                </div>
+              </WarningBanner>
+            </div>
+          {/if}
+
           <div
             class="messages-container custom-scrollbar"
             data-no-focus-steal
@@ -610,6 +631,23 @@
     font-size: var(--font-size-sm);
     color: var(--text-primary);
     line-height: 1.4;
+  }
+  .chat-error-banner-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .chat-error-text {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--accent-danger);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .chat-error-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
   }
   .messages-container {
     flex: 1;

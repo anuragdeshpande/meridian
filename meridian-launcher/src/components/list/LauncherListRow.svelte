@@ -155,6 +155,8 @@
       {:else if subtitle || sourceLabel}
         <span
           class="row-subtitle font-medium text-[var(--text-secondary)] truncate flex-shrink"
+          class:row-subtitle-error={status === 'failed'}
+          title={subtitle || sourceLabel}
           style="font-size: var(--font-size-md)">{subtitle || sourceLabel}</span
         >
       {/if}
@@ -217,6 +219,10 @@
     align-items: center;
     min-width: 0;
     gap: var(--space-5);
+  }
+
+  .row-subtitle-error {
+    color: var(--accent-danger);
   }
 
   .row-icon {

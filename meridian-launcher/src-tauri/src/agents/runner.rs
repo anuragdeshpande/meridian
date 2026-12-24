@@ -658,7 +658,7 @@ pub(crate) fn resolve_provider_config(
     let is_extension = crate::storage::ai_credentials::is_extension_ai_provider(provider_id);
     if !matches!(
         engine_type,
-        "openai" | "anthropic" | "google" | "ollama" | "openrouter" | "custom"
+        "openai" | "anthropic" | "google" | "ollama" | "openrouter" | "archipelago" | "custom"
     ) && !is_extension
     {
         return Err(AppError::Validation(format!(

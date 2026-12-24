@@ -67,6 +67,11 @@ export class AgentsManager {
     null,
   );
   /**
+   * Last failed turn error scoped to the thread where the run failed.
+   * Rendered inline in AgentChatView with quick recovery actions.
+   */
+  lastError = $state<{ threadId: string; message: string } | null>(null);
+  /**
    * The thread list each agent last loaded. The chat view mounts fresh on
    * every open, so it renders this until its own load lands rather than an
    * empty sidebar that claims there are no threads.

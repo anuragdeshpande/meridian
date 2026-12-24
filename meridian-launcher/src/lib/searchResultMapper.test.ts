@@ -1188,6 +1188,37 @@ describe('buildMappedItems run rows surface tail output', () => {
     expect(runRow?.subtitle).toBe('Failed · exit code 137');
   });
 
+  it('failed run row subtitle cleans up raw reqwest URL errors', () => {
+    const agentRow = makeResult({
+      objectId: 'cmd_agents_dyn_default',
+      name: 'Meridian Assistant',
+      type: 'command',
+    });
+    const run = makeRun({
+      id: 'r-net',
+      label: 'Meridian Assistant: Hi',
+      kind: 'agent',
+      status: 'failed',
+      subjectId: 'cmd_agents_dyn_default',
+      errorMessage: 'error sending request for url (https://api.anthropic.com/v1/messages)',
+      endedAt: Date.now(),
+    });
+
+    const { mappedItems } = buildMappedItems({
+      searchItems: [agentRow],
+      activeContext: null,
+      shortcutStore: [],
+      localSearchValue: '',
+      selectedIndex: 0,
+      onError: vi.fn(),
+      failedRuns: [run],
+      query: '',
+    });
+
+    const runRow = mappedItems.find((m) => m.object_id === 'run_r-net');
+    expect(runRow?.subtitle).toBe('Failed · Connection error (api.anthropic.com)');
+  });
+
   it('succeeded run row with no tailOutput shows "(no output)"', () => {
     const scriptRow = makeResult({
       objectId: 'cmd_scripts_dyn_quiet',
