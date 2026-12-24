@@ -32,6 +32,7 @@ const tauriDir = resolve(launcherDir, 'src-tauri');
 function parseArgs(argv) {
   let unsigned = false;
   let publish = false;
+  let skipNotarize = false;
   let identity = null;
   let repo = 'anuragdeshpande/meridian';
   let tag = null;
@@ -43,6 +44,8 @@ function parseArgs(argv) {
       unsigned = true;
     } else if (arg === '--publish') {
       publish = true;
+    } else if (arg === '--skip-notarize') {
+      skipNotarize = true;
     } else if (arg === '--identity') {
       identity = argv[++i];
     } else if (arg === '--repo') {
@@ -56,14 +59,17 @@ function parseArgs(argv) {
       process.exit(64);
     }
   }
-  return { unsigned, publish, identity, repo, tag, notes };
+  return { unsigned, publish, skipNotarize, identity, repo, tag, notes };
 }
 
 function detectLocalSigningIdentity() {
   try {
     const out = execSync('security find-identity -v -p codesigning', { encoding: 'utf8' });
-    const match = out.match(/"([^"]+)"/);
-    return match ? match[1] : null;
+    const identities = [...out.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const developerId = identities.find((id) => id.startsWith('Developer ID Application:'));
+    if (developerId) return developerId;
+    const appleDev = identities.find((id) => id.startsWith('Apple Development:'));
+    return appleDev ?? identities[0] ?? null;
   } catch {
     return null;
   }
@@ -111,9 +117,18 @@ execSync('node scripts/stage-default-extensions.mjs --build --require', {
 
 const sidecarDir = resolve(root, 'meridian-ext-builder');
 const sidecarDest = resolve(sidecarDir, 'dist', 'sidecar.js');
-if (existsSync(resolve(sidecarDir, 'package.json'))) {
+let hasBun = false;
+try {
+  execSync('command -v bun', { stdio: 'ignore' });
+  hasBun = true;
+} catch {
+  hasBun = false;
+}
+if (existsSync(resolve(sidecarDir, 'package.json')) && (hasBun || !existsSync(sidecarDest))) {
   execSync('bun install && bun run build:js', { cwd: sidecarDir, stdio: 'inherit' });
-} else if (!existsSync(sidecarDest)) {
+} else if (existsSync(sidecarDest)) {
+  console.log(`Reusing prebuilt ext-builder sidecar at ${sidecarDest} (bun not on PATH)`);
+} else {
   const installedSidecar =
     '/Applications/Meridian.app/Contents/Resources/resources/ext-builder/sidecar.js';
   if (existsSync(installedSidecar)) {
@@ -170,6 +185,11 @@ const dmgPath = join(outDir, `${tauriConf.productName}_${version}_${dmgArch}.dmg
 const stageDir = mkdtempSync(join(tmpdir(), 'meridian-dmg-stage-'));
 try {
   const builtAppPath = join(macBundleDir, `${tauriConf.productName}.app`);
+  if (signingIdentity) {
+    execFileSync('codesign', ['--verify', '--deep', '--strict', builtAppPath], {
+      stdio: 'inherit',
+    });
+  }
   execFileSync('ditto', [builtAppPath, join(stageDir, `${tauriConf.productName}.app`)], {
     stdio: 'inherit',
   });
@@ -190,7 +210,25 @@ try {
     { stdio: 'inherit' },
   );
   if (signingIdentity) {
-    execFileSync('codesign', ['--force', '--sign', signingIdentity, dmgPath], { stdio: 'inherit' });
+    execFileSync('codesign', ['--force', '--timestamp', '--sign', signingIdentity, dmgPath], {
+      stdio: 'inherit',
+    });
+    if (signingIdentity.startsWith('Developer ID Application:') && !opts.skipNotarize) {
+      const notaryProfile = process.env.ARCHIPELAGO_NOTARY_PROFILE || 'archipelago-notary';
+      console.log(`Submitting ${dmgPath} for Apple notarization (profile: ${notaryProfile})...`);
+      execFileSync(
+        'xcrun',
+        ['notarytool', 'submit', dmgPath, '--keychain-profile', notaryProfile, '--wait'],
+        { stdio: 'inherit' },
+      );
+      execFileSync('xcrun', ['stapler', 'staple', dmgPath], { stdio: 'inherit' });
+      execFileSync('xcrun', ['stapler', 'validate', dmgPath], { stdio: 'inherit' });
+      execFileSync(
+        'spctl',
+        ['-a', '-t', 'open', '--context', 'context:primary-signature', '-v', dmgPath],
+        { stdio: 'inherit' },
+      );
+    }
   }
 } finally {
   rmSync(stageDir, { recursive: true, force: true });
