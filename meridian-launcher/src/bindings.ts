@@ -408,7 +408,7 @@ export type LauncherAnchor =
  */
 { kind: "freeTravel"; x: number; y: number } | 
 /**
- *  COMPAT(remove in 0.3.0): pre-#860 `"free"` anchors stored fractions of
+ *  COMPAT(remove in 1.0.0): pre-#860 `"free"` anchors stored fractions of
  *  the full monitor extent. Migrated to [`Self::Free`] on first reveal.
  */
 { kind: "free"; x: number; y: number };

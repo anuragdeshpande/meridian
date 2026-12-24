@@ -48,7 +48,7 @@ export class LauncherPlacementService {
 
   get isDragged(): boolean {
     const kind: string = this.placement.anchor.kind;
-    // COMPAT(remove in 0.3.0): `free` is the pre-#860 monitor-fraction anchor.
+    // COMPAT(remove in 1.0.0): `free` is the pre-#860 monitor-fraction anchor.
     // Rust rewrites it to `freeTravel` on the first reveal.
     return kind === 'freeTravel' || kind === 'free';
   }

@@ -39,7 +39,7 @@ pub enum LauncherAnchor {
     /// travel inside the monitor.
     #[serde(rename = "freeTravel")]
     Free { x: f64, y: f64 },
-    /// COMPAT(remove in 0.3.0): pre-#860 `"free"` anchors stored fractions of
+    /// COMPAT(remove in 1.0.0): pre-#860 `"free"` anchors stored fractions of
     /// the full monitor extent. Migrated to [`Self::Free`] on first reveal.
     #[serde(rename = "free")]
     LegacyFree { x: f64, y: f64 },

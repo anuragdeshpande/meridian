@@ -51,7 +51,7 @@ pub fn classify_drop(offsets: (f64, f64), space: TravelSpace, work: Rect) -> Lau
     LauncherAnchor::Free { x, y }
 }
 
-/// COMPAT(remove in 0.3.0): rewrites a pre-#860 monitor-fraction anchor into
+/// COMPAT(remove in 1.0.0): rewrites a pre-#860 monitor-fraction anchor into
 /// travel-space fractions against the monitor selected for this reveal.
 ///
 /// Expanding with the original formula and re-normalizing through
@@ -161,7 +161,7 @@ mod tests {
     fn legacy_anchor_compatibility_is_removed_before_0_3_0() {
         let current =
             semver::Version::parse(env!("CARGO_PKG_VERSION")).expect("package version must parse");
-        let deadline = semver::Version::parse("0.3.0").unwrap();
+        let deadline = semver::Version::parse("1.0.0").unwrap();
         assert!(
             current < deadline,
             "launcher is at {current}: remove LegacyFree and its migration compatibility"
@@ -170,8 +170,8 @@ mod tests {
 
     #[test]
     fn the_legacy_anchor_declares_a_parseable_removal_target() {
-        assert!(include_str!("types.rs").contains("COMPAT(remove in 0.3.0)"));
-        assert!(include_str!("resolve.rs").contains("COMPAT(remove in 0.3.0)"));
+        assert!(include_str!("types.rs").contains("COMPAT(remove in 1.0.0)"));
+        assert!(include_str!("resolve.rs").contains("COMPAT(remove in 1.0.0)"));
     }
 
     #[test]

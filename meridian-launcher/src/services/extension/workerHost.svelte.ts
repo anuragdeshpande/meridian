@@ -210,7 +210,7 @@ export class WorkerHost {
     this._fallbackEntries.splice(0, this._fallbackEntries.length);
   }
 
-  // remove in 0.3.0 — compatibility for published HTML-built worker bundles.
+  // remove in 1.0.0 — compatibility for published HTML-built worker bundles.
   private fallbackToIframe(extensionId: string, mountToken: number, reason?: unknown): void {
     const current = this.activeWorkers.get(extensionId);
     if (current && current.mountToken !== mountToken) return;
