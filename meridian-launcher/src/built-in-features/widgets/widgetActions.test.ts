@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { validateActionShortcut } from '../../lib/keyboard/actionShortcut';
+import { toResolvedIcon } from '../../lib/icon';
+import { icons } from '../../lib/icons';
 import { actionService } from '../../services/action/actionService.svelte';
 import { buildWidgetActions } from './widgetActions';
 import type { WidgetDefinition, WidgetSnapshot } from './types';
@@ -108,6 +110,11 @@ describe('buildWidgetActions', () => {
 
     for (const action of actions) {
       expect(action.extensionId).toBe('widgets');
+      const resolved = toResolvedIcon(action.icon);
+      expect(resolved?.kind).toBe('glyph');
+      if (resolved?.kind === 'glyph') {
+        expect(icons[resolved.name], `Missing SVG glyph for "${resolved.name}"`).toBeTruthy();
+      }
       if (action.shortcut) {
         expect(validateActionShortcut(action.shortcut)).toBeNull();
       }

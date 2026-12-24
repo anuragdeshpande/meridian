@@ -19,6 +19,19 @@ export interface WidgetActionCallbacks {
 }
 
 /**
+ * Normalize bare ASCII glyph names (e.g. `'arrow-down'`) to the `'icon:'`
+ * prefix expected by `toResolvedIcon()` so `AppIcon` renders an SVG glyph
+ * instead of treating the name as literal emoji text.
+ */
+function toActionIcon(icon: string | undefined): string | undefined {
+  if (!icon) return undefined;
+  const trimmed = icon.trim();
+  if (!trimmed) return undefined;
+  if (/^[a-z0-9-]+$/i.test(trimmed)) return `icon:${trimmed}`;
+  return trimmed;
+}
+
+/**
  * Build unified ⌘K Action Panel entries for the currently focused Root Search widget,
  * mirroring Raycast's widget action structure and valid Meridian keyboard shortcuts.
  */
@@ -221,6 +234,7 @@ export function buildWidgetActions(
 
   return actions.map((action) => ({
     ...action,
+    icon: toActionIcon(action.icon),
     extensionId: 'widgets',
   }));
 }
