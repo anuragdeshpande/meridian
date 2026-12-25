@@ -14,39 +14,39 @@ struct MeridianAppIconView: View {
             Color.clear
 
             ZStack {
-                // Solid flat obsidian monochrome surface (clean HIG silhouette, no muddy gradients)
+                // Solid flat pure-neutral obsidian monochrome surface (no color tint, no outer rim)
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(isDev ? Color(red: 0.11, green: 0.13, blue: 0.17) : Color(red: 0.067, green: 0.075, blue: 0.090))
+                    .fill(isDev ? Color(white: 0.14) : Color(white: 0.08))
 
                 // 3 Archipelago elements + bottom-right monochrome magnifying glass (~62% glyph coverage, ~19% optical padding)
                 // Mirrors MeridianMenuBarIconView so dock/Finder/onboarding icon and menubar icon share one identity.
                 ZStack {
                     // Top-left capsule
                     Capsule(style: .continuous)
-                        .fill(Color(red: 0.957, green: 0.965, blue: 0.973))
+                        .fill(Color(white: 0.96))
                         .frame(width: 312, height: 118)
                         .offset(x: -90, y: -140)
 
                     // Top-right satellite dot
                     Circle()
-                        .fill(Color(red: 0.957, green: 0.965, blue: 0.973))
+                        .fill(Color(white: 0.96))
                         .frame(width: 118, height: 118)
                         .offset(x: 176, y: -140)
 
                     // Bottom-left satellite dot
                     Circle()
-                        .fill(Color(red: 0.85, green: 0.88, blue: 0.92))
+                        .fill(Color(white: 0.84))
                         .frame(width: 118, height: 118)
                         .offset(x: -187, y: 102)
 
                     // Bottom-right magnifying glass (circle ring + 45° handle, composited cleanly)
                     ZStack {
                         Circle()
-                            .strokeBorder(Color(red: 0.957, green: 0.965, blue: 0.973), lineWidth: 46)
+                            .strokeBorder(Color(white: 0.96), lineWidth: 46)
                             .frame(width: 194, height: 194)
 
                         Capsule(style: .continuous)
-                            .fill(Color(red: 0.957, green: 0.965, blue: 0.973))
+                            .fill(Color(white: 0.96))
                             .frame(width: 124, height: 48)
                             .rotationEffect(.degrees(45))
                             .offset(x: 92, y: 92)
@@ -56,12 +56,11 @@ struct MeridianAppIconView: View {
                 }
                 .offset(x: 6, y: 0)
 
-                // Crisp subtle outer monochrome rim
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        isDev ? Color(red: 0.22, green: 0.74, blue: 0.97).opacity(0.65) : Color.white.opacity(0.14),
-                        lineWidth: isDev ? 10 : 3
-                    )
+                // Neutral rim only for dev builds to distinguish from release; release icons have no border.
+                if isDev {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.24), lineWidth: 10)
+                }
             }
             .compositingGroup()
             .frame(width: bodySize, height: bodySize)
@@ -208,6 +207,8 @@ func main() throws {
     }
     try writeResizedPNG(devMaster, pixels: 512, points: 512, to: iconsURL.appendingPathComponent("dev/icon.png"))
     try writeResizedPNG(master, pixels: 142, points: 142, to: rootURL.appendingPathComponent("meridian-launcher/src/resources/images/Square142x142Logo.png"))
+    try writeResizedPNG(master, pixels: 512, points: 512, to: rootURL.appendingPathComponent("meridian-launcher/static/app-icon.png"))
+    try writeResizedPNG(master, pixels: 64, points: 64, to: rootURL.appendingPathComponent("meridian-launcher/static/favicon.png"))
     try writeResizedPNG(master, pixels: 512, points: 512, to: rootURL.appendingPathComponent("docs/images/app-icon.png"))
 
     let menuBarCG = renderCGImage(MeridianMenuBarIconView(size: 36), pixelSize: 36)
