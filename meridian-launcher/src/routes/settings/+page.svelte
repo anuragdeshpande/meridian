@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy, untrack } from 'svelte';
-  import { LoadingState } from '../../components';
+  import { Icon, LoadingState } from '../../components';
   import SettingsSidebar from '../../components/settings/SettingsSidebar.svelte';
   import SettingsDrillHeader from '../../components/settings/SettingsDrillHeader.svelte';
   import { TabHistory } from './tabHistory.svelte';
@@ -209,7 +209,9 @@
           class="p-2 text-center"
           style="background: color-mix(in srgb, var(--accent-warning) 15%, var(--bg-primary)); color: var(--text-primary);"
         >
-          ⚠️ {handler.initError}
+          <span class="inline-flex items-center gap-1.5"
+            ><Icon name="alert-triangle" size={14} /> {handler.initError}</span
+          >
         </div>
       {/if}
 

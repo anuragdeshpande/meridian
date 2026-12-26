@@ -5,7 +5,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
-  import { normalizeHostImageUrl, toResolvedIcon, type IconSource } from '../../lib/icon';
+  import {
+    emojiOrBareToGlyph,
+    normalizeHostImageUrl,
+    toResolvedIcon,
+    type IconSource,
+  } from '../../lib/icon';
   import { resolveRemoteIcon } from '../../services/icon/remoteIconService';
 
   let {
@@ -136,12 +141,9 @@
     ></span>
   {/if}
 {:else if resolved?.kind === 'emoji'}
-  <span
-    class="app-icon app-icon-emoji"
-    style:width="{size}px"
-    style:height="{size}px"
-    style:font-size="{emojiSize}px">{resolved.value}</span
-  >
+  <span class="app-icon" class:app-icon-tile={tile} style:width="{size}px" style:height="{size}px">
+    <Icon name={emojiOrBareToGlyph(resolved.value)} size={glyphSize} />
+  </span>
 {:else if fallback}
   {@render fallback()}
 {/if}
@@ -154,12 +156,19 @@
     flex-shrink: 0;
     line-height: 1;
     object-fit: contain;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
   }
 
   .app-icon-tile {
     border-radius: var(--radius-sm);
-    background-color: var(--accent-primary-fill);
+    background-color: color-mix(in srgb, var(--text-primary) 8%, var(--bg-tertiary));
+    border: var(--border-width-thin) solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+    color: var(--text-primary);
+    box-sizing: border-box;
+  }
+
+  .app-icon-tile.app-icon-colored {
+    border-color: transparent;
     color: var(--text-on-accent);
   }
 

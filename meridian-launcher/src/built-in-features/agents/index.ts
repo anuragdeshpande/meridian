@@ -205,7 +205,7 @@ class AgentsExtension implements Extension {
     actionService.registerAction({
       id: ACTION_NEW_AGENT,
       label: t('features.agents.act.new'),
-      icon: '✨',
+      icon: 'icon:sparkles',
       shortcut: 'Mod+N',
       description: t('features.agents.act.new_desc'),
       category: t('categories.agents'),
@@ -216,7 +216,7 @@ class AgentsExtension implements Extension {
     actionService.registerAction({
       id: ACTION_EDIT_AGENT,
       label: t('features.agents.act.edit'),
-      icon: '✏️',
+      icon: 'icon:pencil',
       shortcut: 'Mod+E',
       description: t('features.agents.act.edit_desc'),
       category: t('categories.agents'),
@@ -228,7 +228,7 @@ class AgentsExtension implements Extension {
     actionService.registerAction({
       id: ACTION_DELETE_AGENT,
       label: t('features.agents.act.delete'),
-      icon: '🗑️',
+      icon: 'icon:trash',
       shortcut: 'Control+X',
       description: t('features.agents.act.delete_desc'),
       category: t('categories.agents'),
@@ -251,7 +251,7 @@ class AgentsExtension implements Extension {
     actionService.registerAction({
       id: ACTION_NEW_THREAD,
       label: t('features.agents.act.new_thread'),
-      icon: '💬',
+      icon: 'icon:ai-chat',
       shortcut: 'Mod+N',
       description: t('features.agents.act.new_thread_desc'),
       category: t('categories.agents'),
@@ -262,7 +262,7 @@ class AgentsExtension implements Extension {
     actionService.registerAction({
       id: ACTION_DELETE_THREAD,
       label: t('features.agents.act.delete_thread'),
-      icon: '🗑️',
+      icon: 'icon:trash',
       shortcut: 'Control+X',
       description: t('features.agents.act.delete_thread_desc'),
       category: t('categories.agents'),
@@ -302,7 +302,7 @@ class AgentsExtension implements Extension {
     actionService.registerAction({
       id: ACTION_CANCEL_SEND,
       label: t('features.agents.act.cancel'),
-      icon: '⛔',
+      icon: 'icon:x-circle',
       description: t('features.agents.act.cancel_desc'),
       category: t('categories.agents'),
       extensionId: 'agents',
@@ -313,7 +313,7 @@ class AgentsExtension implements Extension {
     actionService.registerAction({
       id: ACTION_COPY_LAST_RESPONSE,
       label: t('features.agents.copy_last_response'),
-      icon: '📋',
+      icon: 'icon:clipboard',
       description: t('features.agents.copy_last_response_description'),
       category: t('categories.agents'),
       extensionId: 'agents',

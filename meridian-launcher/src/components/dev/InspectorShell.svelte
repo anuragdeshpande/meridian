@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
   import ExtensionNav from './ExtensionNav.svelte';
+  import Icon from '../base/Icon.svelte';
   import HelpPanel from './HelpPanel.svelte';
   import PanelRuntime from './PanelRuntime.svelte';
   import PanelState from './PanelState.svelte';
@@ -91,7 +92,7 @@
         onclick={() => (inspectorStore.isOpen = false)}
         title="Close (⌘⇧D)"
       >
-        ✕
+        <Icon name="x" size={14} />
       </button>
     </header>
 

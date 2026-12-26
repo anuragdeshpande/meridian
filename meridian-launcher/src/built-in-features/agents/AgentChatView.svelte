@@ -397,7 +397,7 @@
         description={t('features.agents.setup_ai_description')}
       >
         {#snippet icon()}
-          <span class="text-4xl">🤖</span>
+          <span class="opacity-60"><Icon name="bot" size={32} /></span>
         {/snippet}
         <Button onclick={handleSetUpAi}>{t('features.agents.setup_ai_button')}</Button>
       </EmptyState>
@@ -525,7 +525,9 @@
                         {/each}
                         {#each toolUses as tu (tu.id)}
                           <details class="tool-use-chip">
-                            <summary class="chip-name">⚙ {tu.name}</summary>
+                            <summary class="chip-name inline-flex items-center gap-1"
+                              ><Icon name="settings" size={12} /> {tu.name}</summary
+                            >
                             <pre class="chip-input">{JSON.stringify(tu.input, null, 2)}</pre>
                           </details>
                         {/each}

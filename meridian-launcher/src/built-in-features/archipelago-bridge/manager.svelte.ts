@@ -21,6 +21,51 @@ import type {
 export const ARCHIPELAGO_BRIDGE_EXTENSION_ID = 'archipelago-bridge';
 export const ARCHIPELAGO_WIDGET_PREFIX = 'archipelago:';
 
+const SF_SYMBOL_TO_NUCLEO: Record<string, string> = {
+  cpu: 'cpu',
+  memorychip: 'cpu',
+  network: 'globe',
+  wifi: 'wifi',
+  bluetooth: 'bluetooth',
+  'bolt.fill': 'zap',
+  bolt: 'zap',
+  sparkles: 'sparkles',
+  'speaker.wave.2.fill': 'volume-2',
+  'speaker.wave.2': 'volume-2',
+  calendar: 'calendar',
+  'video.fill': 'camera',
+  video: 'camera',
+  'hammer.fill': 'dev-tools',
+  hammer: 'dev-tools',
+  wrench: 'dev-tools',
+  iphone: 'window',
+  'lock.shield': 'shield',
+  'lock.shield.fill': 'shield',
+  'checkmark.shield': 'shield',
+  'arrow.up.right.square': 'external-link',
+  'doc.on.clipboard': 'clipboard',
+  'doc.on.doc': 'copy',
+  gearshape: 'settings',
+  'gearshape.fill': 'settings',
+  magnifyingglass: 'search',
+  'clock.fill': 'clock',
+  clock: 'clock',
+  'battery.100': 'battery',
+  display: 'display',
+  'externaldrive.fill': 'hard-drive',
+};
+
+/** Normalizes SF Symbols or bare icon names from Archipelago intents to `icon:<nucleo>`. */
+export function normalizeArchipelagoIntentIcon(raw?: string | null): string {
+  const trimmed = raw?.trim();
+  if (!trimmed) return 'icon:sparkles';
+  if (trimmed.startsWith('icon:')) return trimmed;
+  if (/^(https:\/\/|data:image\/|meridian-)/.test(trimmed)) return trimmed;
+  const lower = trimmed.toLowerCase();
+  const mapped = SF_SYMBOL_TO_NUCLEO[lower] ?? lower.replace(/[._]/g, '-');
+  return `icon:${mapped}`;
+}
+
 export function makeArchipelagoWidgetId(extensionId: string, intentId: string): string {
   return `${ARCHIPELAGO_WIDGET_PREFIX}${extensionId}:${intentId}`;
 }
@@ -47,6 +92,12 @@ export function parseDynamicCommandId(
   return { extensionId: dynamicId.slice(0, sep), intentId: dynamicId.slice(sep + 2) };
 }
 
+function normalizeWidgetIconName(raw?: string | null): string | undefined {
+  if (!raw?.trim()) return undefined;
+  const normalized = normalizeArchipelagoIntentIcon(raw);
+  return normalized.startsWith('icon:') ? normalized.slice(5) : undefined;
+}
+
 export function adaptIntentWidgetPayload(
   payload: ActionIntentWidgetPayload | undefined | null,
   fallbackTitle: string,
@@ -67,7 +118,7 @@ export function adaptIntentWidgetPayload(
       return {
         kind: 'charts',
         title: payload.title,
-        icon: payload.icon,
+        icon: normalizeWidgetIconName(payload.icon),
         value: payload.value,
         subtitle: payload.subtitle,
         points: Array.isArray(payload.points) ? payload.points : [],
@@ -77,7 +128,7 @@ export function adaptIntentWidgetPayload(
       return {
         kind: 'gauges',
         title: payload.title,
-        icon: payload.icon,
+        icon: normalizeWidgetIconName(payload.icon),
         items: (payload.items ?? []).map((item) => ({
           id: item.id,
           label: item.label,
@@ -91,7 +142,7 @@ export function adaptIntentWidgetPayload(
       return {
         kind: 'stats',
         title: payload.title,
-        icon: payload.icon,
+        icon: normalizeWidgetIconName(payload.icon),
         items: payload.items ?? [],
         primaryAction,
       };
@@ -99,7 +150,7 @@ export function adaptIntentWidgetPayload(
       return {
         kind: 'list',
         title: payload.title,
-        icon: payload.icon,
+        icon: normalizeWidgetIconName(payload.icon),
         layout: payload.layout,
         emptyText: payload.emptyText ?? payload.empty_text,
         items: (payload.items ?? []).map((item) => ({
@@ -107,7 +158,7 @@ export function adaptIntentWidgetPayload(
           title: item.title,
           subtitle: item.subtitle,
           accessory: item.accessory,
-          icon: item.icon,
+          icon: normalizeWidgetIconName(item.icon),
         })),
         primaryAction,
       };
@@ -118,7 +169,7 @@ export function adaptIntentWidgetPayload(
         title: payload.title,
         subtitle: payload.subtitle,
         detail: payload.detail,
-        icon: payload.icon,
+        icon: normalizeWidgetIconName(payload.icon),
         tone: payload.tone,
         primaryAction,
       };
@@ -203,7 +254,7 @@ class ArchipelagoBridgeManager {
         id: makeDynamicCommandId(dto.extensionId, dto.intent.id),
         name: dto.intent.title,
         description: descParts.join(' · '),
-        icon: dto.intent.icon ?? 'sparkles',
+        icon: normalizeArchipelagoIntentIcon(dto.intent.icon),
       };
     });
     try {

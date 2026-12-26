@@ -3,6 +3,7 @@
   import { mcpService } from './mcpService.svelte';
   import { formatRelativeTime, truncateArgs } from './manageServersView.helpers';
   import EmptyState from '../../components/feedback/EmptyState.svelte';
+  import Icon from '../../components/base/Icon.svelte';
   import { t } from '../../services/i18n';
 
   const audit = $derived(mcpService.audit);
@@ -25,7 +26,7 @@
           <span class="audit-time">{formatRelativeTime(row.calledAt)}</span>
           <span class="audit-tool">{row.serverId}.{row.toolId}</span>
           <span class="audit-status" class:success={row.success} class:failure={!row.success}>
-            {row.success ? '✓' : '✗'}
+            <Icon name={row.success ? 'check' : 'x'} size={13} />
           </span>
           {#if row.argsSummary}
             <span class="audit-args">{truncateArgs(row.argsSummary)}</span>

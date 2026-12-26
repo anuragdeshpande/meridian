@@ -1,70 +1,137 @@
 import AppKit
 import SwiftUI
 
+private func hexToHSB(_ hex: String) -> (h: Double, s: Double, b: Double) {
+    let cleaned = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
+    guard cleaned.count == 6, let value = UInt64(cleaned, radix: 16) else {
+        return (0, 0, 0.5)
+    }
+    let r = Double((value >> 16) & 0xFF) / 255.0
+    let g = Double((value >> 8) & 0xFF) / 255.0
+    let b = Double(value & 0xFF) / 255.0
+    let maxC = max(r, g, b)
+    let minC = min(r, g, b)
+    let delta = maxC - minC
+    var h = 0.0
+    if delta > 0 {
+        if maxC == r {
+            h = 60.0 * (((g - b) / delta).truncatingRemainder(dividingBy: 6.0))
+        } else if maxC == g {
+            h = 60.0 * (((b - r) / delta) + 2.0)
+        } else {
+            h = 60.0 * (((r - g) / delta) + 4.0)
+        }
+        if h < 0 { h += 360.0 }
+    }
+    let s = maxC == 0 ? 0 : (delta / maxC)
+    return (h, s, maxC)
+}
+
+private func hsbToColor(h: Double, s: Double, b: Double) -> Color {
+    let hue = ((h.truncatingRemainder(dividingBy: 360.0)) + 360.0).truncatingRemainder(dividingBy: 360.0)
+    return Color(hue: hue / 360.0, saturation: s, brightness: b)
+}
+
+/// 5-stop shortest-arc HSV/HSB hue-arc interpolation (matching Archipelago's StorePrototypeCatalog).
+private func hueArcColors(from hexA: String, to hexB: String, intermediateStops: Int = 3) -> [Color] {
+    let (h1, s1, b1) = hexToHSB(hexA)
+    let (h2, s2, b2) = hexToHSB(hexB)
+    var deltaH = h2 - h1
+    if deltaH > 180.0 { deltaH -= 360.0 }
+    if deltaH <= -180.0 { deltaH += 360.0 }
+    let totalSegments = max(1, intermediateStops + 1)
+    return (0...totalSegments).map { idx in
+        let t = Double(idx) / Double(totalSegments)
+        return hsbToColor(h: h1 + deltaH * t, s: s1 + (s2 - s1) * t, b: b1 + (b2 - b1) * t)
+    }
+}
+
 @available(macOS 14.0, *)
 struct MeridianAppIconView: View {
     let canvasSize: CGFloat = 1024
-    // Apple macOS HIG icon grid: 824x824 continuous squircle inside 1024x1024 canvas
-    let bodySize: CGFloat = 824
-    let cornerRadius: CGFloat = 185.4
     var isDev: Bool = false
+    var fullBleed: Bool = false
+
+    private var bodySize: CGFloat { fullBleed ? 1024 : 824 }
+    private var cornerRadius: CGFloat { fullBleed ? 230 : 185.4 }
+    private var markScale: CGFloat { fullBleed ? 1.18 : 1.0 }
+
+    private var gradientColors: [Color] {
+        if isDev {
+            return hueArcColors(from: "#475569", to: "#6366F1")
+        }
+        // Archipelago Meridian canonical Cobalt -> Indigo -> Violet 5-stop hue-arc gradient
+        return hueArcColors(from: "#3B82F6", to: "#8B5CF6")
+    }
 
     var body: some View {
         ZStack {
             Color.clear
 
             ZStack {
-                // Solid flat pure-neutral obsidian monochrome surface (no color tint, no outer rim)
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(isDev ? Color(white: 0.14) : Color(white: 0.08))
+                    .fill(
+                        LinearGradient(
+                            colors: gradientColors,
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
 
-                // 3 Archipelago elements + bottom-right monochrome magnifying glass (~62% glyph coverage, ~19% optical padding)
-                // Mirrors MeridianMenuBarIconView so dock/Finder/onboarding icon and menubar icon share one identity.
+                // Subtle top-lit specular inner rim for crisp edge separation on light & dark surfaces
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.32), Color.black.opacity(0.14)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: fullBleed ? 4 : 3
+                    )
+
+                // 3 Archipelago elements + bottom-right magnifying glass (~58% uniform optical bounds)
                 ZStack {
-                    // Top-left capsule
                     Capsule(style: .continuous)
-                        .fill(Color(white: 0.96))
-                        .frame(width: 312, height: 118)
-                        .offset(x: -90, y: -140)
+                        .fill(Color.white)
+                        .frame(width: 300, height: 112)
+                        .offset(x: -86, y: -134)
 
-                    // Top-right satellite dot
                     Circle()
-                        .fill(Color(white: 0.96))
-                        .frame(width: 118, height: 118)
-                        .offset(x: 176, y: -140)
+                        .fill(Color.white.opacity(0.92))
+                        .frame(width: 112, height: 112)
+                        .offset(x: 168, y: -134)
 
-                    // Bottom-left satellite dot
                     Circle()
-                        .fill(Color(white: 0.84))
-                        .frame(width: 118, height: 118)
-                        .offset(x: -187, y: 102)
+                        .fill(Color.white.opacity(0.88))
+                        .frame(width: 112, height: 112)
+                        .offset(x: -178, y: 98)
 
-                    // Bottom-right magnifying glass (circle ring + 45° handle, composited cleanly)
                     ZStack {
                         Circle()
-                            .strokeBorder(Color(white: 0.96), lineWidth: 46)
-                            .frame(width: 194, height: 194)
+                            .strokeBorder(Color.white, lineWidth: 44)
+                            .frame(width: 186, height: 186)
 
                         Capsule(style: .continuous)
-                            .fill(Color(white: 0.96))
-                            .frame(width: 124, height: 48)
+                            .fill(Color.white)
+                            .frame(width: 118, height: 46)
                             .rotationEffect(.degrees(45))
-                            .offset(x: 92, y: 92)
+                            .offset(x: 88, y: 88)
                     }
                     .compositingGroup()
-                    .offset(x: 68, y: 74)
+                    .offset(x: 65, y: 72)
                 }
-                .offset(x: 6, y: 0)
-
-                // Neutral rim only for dev builds to distinguish from release; release icons have no border.
-                if isDev {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.24), lineWidth: 10)
-                }
+                .scaleEffect(markScale)
+                .offset(x: 6 * markScale, y: 0)
+                .shadow(color: Color.black.opacity(0.22), radius: fullBleed ? 18 : 14, x: 0, y: 8)
             }
             .compositingGroup()
             .frame(width: bodySize, height: bodySize)
-            .shadow(color: Color.black.opacity(0.28), radius: 22, x: 0, y: 12)
+            .shadow(
+                color: fullBleed ? Color.clear : Color.black.opacity(0.24),
+                radius: fullBleed ? 0 : 20,
+                x: 0,
+                y: fullBleed ? 0 : 12
+            )
         }
         .frame(width: canvasSize, height: canvasSize)
     }
@@ -77,26 +144,21 @@ struct MeridianMenuBarIconView: View {
     var body: some View {
         let scale = size / 18.0
         ZStack {
-            // 3 Archipelago elements (top capsule, top-right dot, bottom-left dot)
-            // Top-left capsule
             Capsule(style: .continuous)
                 .fill(Color.black)
                 .frame(width: 8.4 * scale, height: 3.3 * scale)
                 .offset(x: -2.4 * scale, y: -3.4 * scale)
 
-            // Top-right satellite dot
             Circle()
                 .fill(Color.black)
                 .frame(width: 3.3 * scale, height: 3.3 * scale)
                 .offset(x: 4.4 * scale, y: -3.4 * scale)
 
-            // Bottom-left satellite dot
             Circle()
                 .fill(Color.black)
                 .frame(width: 3.3 * scale, height: 3.3 * scale)
                 .offset(x: -4.4 * scale, y: 3.3 * scale)
 
-            // 4th position (bottom-right): Magnifying glass indicating Meridian launcher in Archipelago ecosystem
             ZStack {
                 Circle()
                     .strokeBorder(Color.black, lineWidth: 1.55 * scale)
@@ -161,12 +223,13 @@ func main() throws {
     let fm = FileManager.default
     let rootURL = URL(fileURLWithPath: fm.currentDirectoryPath)
     let iconsURL = rootURL.appendingPathComponent("meridian-launcher/src-tauri/icons", isDirectory: true)
-    let iconsetURL = rootURL.appendingPathComponent("meridian-launcher/src-tauri/icons/AppIcon.iconset", isDirectory: true)
+    let iconsetURL = iconsURL.appendingPathComponent("AppIcon.iconset", isDirectory: true)
     try fm.createDirectory(at: iconsetURL, withIntermediateDirectories: true)
     try fm.createDirectory(at: iconsURL.appendingPathComponent("dev", isDirectory: true), withIntermediateDirectories: true)
 
-    let master = renderCGImage(MeridianAppIconView(isDev: false), pixelSize: 1024)
-    let devMaster = renderCGImage(MeridianAppIconView(isDev: true), pixelSize: 1024)
+    let master = renderCGImage(MeridianAppIconView(isDev: false, fullBleed: false), pixelSize: 1024)
+    let fullBleedMaster = renderCGImage(MeridianAppIconView(isDev: false, fullBleed: true), pixelSize: 1024)
+    let devMaster = renderCGImage(MeridianAppIconView(isDev: true, fullBleed: false), pixelSize: 1024)
 
     let iconsetSpecs: [(String, Int, Int)] = [
         ("icon_16x16.png", 16, 16),
@@ -206,18 +269,21 @@ func main() throws {
         try writeResizedPNG(master, pixels: px, points: px, to: iconsURL.appendingPathComponent(name))
     }
     try writeResizedPNG(devMaster, pixels: 512, points: 512, to: iconsURL.appendingPathComponent("dev/icon.png"))
-    try writeResizedPNG(master, pixels: 142, points: 142, to: rootURL.appendingPathComponent("meridian-launcher/src/resources/images/Square142x142Logo.png"))
-    try writeResizedPNG(master, pixels: 512, points: 512, to: rootURL.appendingPathComponent("meridian-launcher/static/app-icon.png"))
-    try writeResizedPNG(master, pixels: 64, points: 64, to: rootURL.appendingPathComponent("meridian-launcher/static/favicon.png"))
-    try writeResizedPNG(master, pixels: 512, points: 512, to: rootURL.appendingPathComponent("docs/images/app-icon.png"))
 
+    // Full-bleed edge-to-edge squircle exports for webviews, Settings, Onboarding & docs
+    try writeResizedPNG(fullBleedMaster, pixels: 142, points: 142, to: rootURL.appendingPathComponent("meridian-launcher/src/resources/images/Square142x142Logo.png"))
+    try writeResizedPNG(fullBleedMaster, pixels: 512, points: 512, to: rootURL.appendingPathComponent("meridian-launcher/static/app-icon.png"))
+    try writeResizedPNG(fullBleedMaster, pixels: 64, points: 64, to: rootURL.appendingPathComponent("meridian-launcher/static/favicon.png"))
+    try writeResizedPNG(fullBleedMaster, pixels: 512, points: 512, to: rootURL.appendingPathComponent("docs/images/app-icon.png"))
+
+    // Pure monochrome black template for macOS menu bar
     let menuBarCG = renderCGImage(MeridianMenuBarIconView(size: 36), pixelSize: 36)
     let menuRep = NSBitmapImageRep(cgImage: menuBarCG)
     menuRep.size = NSSize(width: 36, height: 36)
     let menuData = menuRep.representation(using: .png, properties: [:])!
     try menuData.write(to: iconsURL.appendingPathComponent("MenuBarIconTemplate36x36.png"))
 
-    print("Generated Meridian minimal monochrome icons successfully.")
+    print("Generated Meridian Cobalt-Indigo-Violet hue-arc app icons and monochrome menu bar template successfully.")
 }
 
 try MainActor.assumeIsolated {

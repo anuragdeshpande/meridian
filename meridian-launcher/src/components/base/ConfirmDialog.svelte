@@ -1,6 +1,7 @@
 <script lang="ts">
   import Modal from './Modal.svelte';
   import Button from './Button.svelte';
+  import Icon from './Icon.svelte';
   import { t } from '../../services/i18n';
 
   let {
@@ -38,7 +39,9 @@
   {#snippet children()}
     <h2 id="confirm-dialog-title" class="text-xl font-semibold mb-4 text-[var(--text-primary)]">
       {#if variant === 'danger'}
-        <span class="mr-2">⚠️</span>
+        <span class="mr-2 inline-flex align-middle" style="color: var(--accent-danger);"
+          ><Icon name="alert-triangle" size={18} /></span
+        >
       {/if}
       {title}
     </h2>

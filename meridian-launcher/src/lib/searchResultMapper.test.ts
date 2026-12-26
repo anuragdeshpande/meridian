@@ -83,22 +83,22 @@ describe('icon resolution', () => {
     expect(icon).toEqual({ kind: 'emoji', value: '🎯' });
   });
 
-  it('falls back to 🖥️ for application type with no icon', () => {
+  it('falls back to icon:display for application type with no icon', () => {
     const { icon } = resolveItemMeta(
       makeResult({ type: 'application', icon: undefined }),
       noManifest,
     );
-    expect(icon).toBe('🖥️');
+    expect(icon).toBe('icon:display');
   });
 
-  it('falls back to ❯_ for command type with no icon', () => {
+  it('falls back to icon:terminal for command type with no icon', () => {
     const { icon } = resolveItemMeta(makeResult({ type: 'command', icon: undefined }), noManifest);
-    expect(icon).toBe('❯_');
+    expect(icon).toBe('icon:terminal');
   });
 
-  it('falls back to 🧩 for unknown type with no icon', () => {
+  it('falls back to icon:puzzle for unknown type with no icon', () => {
     const { icon } = resolveItemMeta(makeResult({ type: undefined, icon: undefined }), noManifest);
-    expect(icon).toBe('🧩');
+    expect(icon).toBe('icon:puzzle');
   });
 
   it('does not override a provided icon even for application type', () => {

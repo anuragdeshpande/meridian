@@ -121,24 +121,35 @@ pub(crate) fn read_archipelago_control_token() -> Option<String> {
     read_control_token_from_path(control_token_path())
 }
 
-/// Maps Meridian semantic icon names to clean Nucleo search terms.
+/// Maps Meridian semantic icon names and SF Symbols to clean Nucleo search terms.
 pub fn map_semantic_icon_query(name: &str) -> String {
     let trimmed = name.trim().to_ascii_lowercase();
     match trimmed.as_str() {
-        "search" => "magnifying glass".to_string(),
-        "dev-tools" => "wrench".to_string(),
-        "settings" => "gear".to_string(),
-        "x" => "xmark".to_string(),
-        "trash" => "trash".to_string(),
-        "refresh" => "rotate".to_string(),
+        "search" | "magnifyingglass" => "magnifying glass".to_string(),
+        "dev-tools" | "hammer.fill" | "wrench.and.screwdriver" => "wrench".to_string(),
+        "settings" | "gearshape" | "gearshape.fill" => "gear".to_string(),
+        "x" | "xmark" => "xmark".to_string(),
+        "trash" | "trash.fill" => "trash".to_string(),
+        "refresh" | "arrow.clockwise" => "rotate".to_string(),
         "plus" => "plus".to_string(),
-        "copy" => "copy".to_string(),
-        "clipboard" => "clipboard".to_string(),
+        "copy" | "doc.on.doc" => "copy".to_string(),
+        "clipboard" | "doc.on.clipboard" => "clipboard".to_string(),
         "terminal" => "terminal".to_string(),
         "calculator" => "calculator".to_string(),
         "sparkles" => "sparkles".to_string(),
-        "zap" => "bolt".to_string(),
+        "zap" | "bolt" | "bolt.fill" => "bolt".to_string(),
         "power" => "power".to_string(),
+        "cpu" | "memorychip" => "microchip".to_string(),
+        "network" | "globe" => "globe".to_string(),
+        "wifi" => "wifi".to_string(),
+        "bluetooth" => "bluetooth".to_string(),
+        "speaker.wave.2.fill" | "speaker.wave.2" => "volume up".to_string(),
+        "video.fill" | "video" => "camera".to_string(),
+        "calendar" => "calendar".to_string(),
+        "iphone" | "smartphone" => "mobile".to_string(),
+        "lock.shield" | "lock.shield.fill" | "checkmark.shield" => "shield".to_string(),
+        "external-link" | "arrow.up.right.square" => "external link".to_string(),
+        "link" => "link".to_string(),
         other => other.replace(['-', '_', '.'], " "),
     }
 }

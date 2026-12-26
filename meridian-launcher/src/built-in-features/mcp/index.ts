@@ -58,7 +58,7 @@ class McpExtension implements Extension {
       actionService.registerAction({
         id: ACTION_REFRESH,
         label: t('features.mcp.act.refresh'),
-        icon: '🔄',
+        icon: 'icon:refresh',
         shortcut: 'Mod+R',
         description: t('features.mcp.act.refresh_desc'),
         category: t('categories.mcp'),
@@ -72,7 +72,7 @@ class McpExtension implements Extension {
         actionService.registerAction({
           id: ACTION_INSTALL,
           label: t('features.mcp.act.install'),
-          icon: '➕',
+          icon: 'icon:plus',
           shortcut: 'Mod+N',
           description: t('features.mcp.act.install_desc'),
           category: t('categories.mcp'),
@@ -85,7 +85,7 @@ class McpExtension implements Extension {
         actionService.registerAction({
           id: ACTION_IMPORT,
           label: t('features.mcp.act.import'),
-          icon: '📥',
+          icon: 'icon:download',
           description: t('features.mcp.act.import_desc'),
           category: t('categories.mcp'),
           extensionId: 'mcp',
@@ -98,7 +98,7 @@ class McpExtension implements Extension {
       actionService.registerAction({
         id: ACTION_VIEW_PERMISSIONS,
         label: t('features.mcp.act.permissions'),
-        icon: '🔑',
+        icon: 'icon:key',
         description: t('features.mcp.act.permissions_desc'),
         category: t('categories.mcp'),
         extensionId: 'mcp',
@@ -110,7 +110,7 @@ class McpExtension implements Extension {
       actionService.registerAction({
         id: ACTION_VIEW_ACTIVITY,
         label: t('features.mcp.act.activity'),
-        icon: '📜',
+        icon: 'icon:file-text',
         description: t('features.mcp.act.activity_desc'),
         category: t('categories.mcp'),
         extensionId: 'mcp',
@@ -122,7 +122,7 @@ class McpExtension implements Extension {
       actionService.registerAction({
         id: ACTION_TOGGLE_STRICT,
         label: t('features.mcp.act.strict'),
-        icon: '🛡️',
+        icon: 'icon:shield',
         description: t('features.mcp.act.strict_desc'),
         category: t('categories.mcp'),
         extensionId: 'mcp',

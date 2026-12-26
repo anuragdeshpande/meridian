@@ -48,7 +48,7 @@ class RunsExtension implements Extension {
     actionService.registerAction({
       id: OPEN_AGENT_RUN_IN_CHAT_ACTION_ID,
       label: t('features.runs.act.view_conversation'),
-      icon: '💬',
+      icon: 'icon:ai-chat',
       shortcut: 'Enter',
       description: t('features.runs.act.view_conversation_desc'),
       category: t('categories.agents'),

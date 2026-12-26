@@ -133,7 +133,7 @@
     actionService.registerAction({
       id: 'mcp:test-connection',
       label: isTesting ? t('features.mcp.testing') : t('features.mcp.test_connection'),
-      icon: '🧪',
+      icon: 'icon:flask',
       shortcut: 'Mod+T',
       category: t('categories.mcp'),
       extensionId: 'mcp',
@@ -150,7 +150,7 @@
 <FormView
   actionId="mcp:install-submit"
   submitLabel={installLabel}
-  submitIcon="➕"
+  submitIcon="icon:plus"
   extensionId="mcp"
   category={t('categories.mcp')}
   submitDisabled={installing}

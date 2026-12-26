@@ -9,6 +9,7 @@
     KeyboardHint,
     MetadataList,
     EmptyState,
+    Icon,
   } from '../../components';
   import { feedbackService } from '../../services/feedback/feedbackService.svelte';
   import { actionService } from '../../services/action/actionService.svelte';
@@ -90,7 +91,9 @@
   // icons come from the manifest so bundled files resolve.
   const iconForRow = (s: ItemShortcut) =>
     toResolvedIcon(s.itemIcon) ??
-    (s.itemType === 'application' ? '📱' : (extensionManager.getCommandIcon(s.objectId) ?? '⚡'));
+    (s.itemType === 'application'
+      ? 'icon:window'
+      : (extensionManager.getCommandIcon(s.objectId) ?? 'icon:zap'));
 </script>
 
 <div class="view-container">
@@ -156,13 +159,13 @@
           description={t('features.shortcuts.no_shortcuts_description')}
         >
           {#snippet icon()}
-            <span class="text-4xl opacity-50">⌨️</span>
+            <span class="opacity-50"><Icon name="keyboard" size={32} /></span>
           {/snippet}
         </EmptyState>
       {:else}
         <EmptyState message={t('features.shortcuts.no_matching_shortcuts')}>
           {#snippet icon()}
-            <span class="text-4xl opacity-50">🔍</span>
+            <span class="opacity-50"><Icon name="search" size={32} /></span>
           {/snippet}
         </EmptyState>
       {/if}

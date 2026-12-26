@@ -634,8 +634,9 @@ mod tests {
         let items = state.items.read().unwrap();
         assert_eq!(
             items[0].resolved_icon(),
-            Some(crate::icons::ResolvedIcon::Emoji {
-                value: "🍅".to_string()
+            Some(crate::icons::ResolvedIcon::Glyph {
+                name: "clock".to_string(),
+                color: None,
             })
         );
         drop(items);

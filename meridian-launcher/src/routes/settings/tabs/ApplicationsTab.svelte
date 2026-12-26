@@ -392,7 +392,9 @@
             <div class="col-name" role="cell">
               <AppIcon icon={app.icon} size={22} alt="">
                 {#snippet fallback()}
-                  <span class="app-icon app-icon-fallback" aria-hidden="true">🖥️</span>
+                  <span class="app-icon app-icon-fallback" aria-hidden="true"
+                    ><Icon name="display" size={16} /></span
+                  >
                 {/snippet}
               </AppIcon>
               <span class="app-name" title={app.path}>{app.name}</span>
@@ -413,7 +415,7 @@
                   aria-label="Remove alias for {app.name}"
                   onclick={() => handleRemoveAlias(app)}
                 >
-                  ✕
+                  <Icon name="x" size={12} />
                 </button>
               {:else}
                 <button type="button" class="row-action" onclick={() => openAliasCapture(app)}>
@@ -437,7 +439,7 @@
                   aria-label="Remove hotkey for {app.name}"
                   onclick={() => handleRemoveShortcut(app)}
                 >
-                  ✕
+                  <Icon name="x" size={12} />
                 </button>
               {:else}
                 <button type="button" class="row-action" onclick={() => openShortcutCapture(app)}>

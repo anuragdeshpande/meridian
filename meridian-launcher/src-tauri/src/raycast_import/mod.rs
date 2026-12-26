@@ -833,9 +833,8 @@ fn parse_plain_json(items: &[serde_json::Value]) -> Result<ImportBundle, AppErro
 // Placeholder translation
 // ---------------------------------------------------------------------------
 
-/// Default icon for imported portals (Raycast icon names have no Meridian
-/// equivalent — portals use emoji).
-const PORTAL_ICON: &str = "🔗";
+/// Default icon for imported portals (Nucleo `link` glyph).
+const PORTAL_ICON: &str = "icon:link";
 
 /// Rewrite Raycast `{token args...}` placeholders into Meridian's canonical
 /// tokens (see `src/lib/placeholders/placeholderResolver.ts`). Unknown
@@ -1117,7 +1116,7 @@ mod tests {
         assert_eq!(google.raycast_id.as_deref(), Some("02A"));
         assert_eq!(google.name, "Search Google");
         assert_eq!(google.url, "https://google.com/search?q={argument}");
-        assert_eq!(google.icon, "🔗");
+        assert_eq!(google.icon, "icon:link");
 
         // {Query} and {argument name="word" ...} are preserved losslessly for portals
         let translate = &b.portals[1];

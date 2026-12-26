@@ -1015,16 +1015,16 @@ fn vnode_to_status_bar_item(
         .to_string();
 
     let children = convert_menubar_children(&mb.children, 2, cb_map);
-    let fallback_emoji = if icon_path.is_some() || title.is_some() {
+    let fallback_icon = if icon_path.is_some() || title.is_some() {
         None
     } else {
-        Some("⚡".to_string())
+        Some("icon:zap".to_string())
     };
 
     StatusBarItem {
         id: sanitize_tray_item_id(command_name),
         extension_id: Some(extension_id.to_string()),
-        icon: fallback_emoji,
+        icon: fallback_icon,
         icon_path,
         title,
         text: tooltip,

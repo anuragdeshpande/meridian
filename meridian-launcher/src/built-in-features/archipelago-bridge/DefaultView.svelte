@@ -58,7 +58,7 @@
   {#if filteredItems.length === 0}
     <div class="intent-empty">No matching items.</div>
   {:else}
-    <ul class="intent-list" role="listbox">
+    <ul class="intent-list custom-scrollbar" role="listbox">
       {#each filteredItems as item (item.id)}
         <li>
           <button type="button" class="intent-row" onclick={() => void copyItem(item)}>
@@ -82,8 +82,8 @@
   .intent-view {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 12px 16px;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-6);
     height: 100%;
     box-sizing: border-box;
   }
@@ -91,25 +91,25 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-5);
   }
   .intent-header h2 {
     margin: 0;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
   }
   .intent-subtitle {
-    margin: 2px 0 0;
-    font-size: 12px;
-    opacity: 0.7;
+    margin: var(--space-0-5) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
   }
   .intent-filter {
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.06);
-    color: inherit;
-    font-size: 12px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    border: var(--border-width-thin) solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
   }
   .intent-list {
     list-style: none;
@@ -117,7 +117,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
     overflow-y: auto;
   }
   .intent-row {
@@ -125,41 +125,41 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
-    border-radius: 8px;
+    gap: var(--space-5);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-md);
     border: none;
-    background: rgba(255, 255, 255, 0.04);
-    color: inherit;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
     text-align: left;
-    cursor: pointer;
+    cursor: default;
   }
   .intent-row:hover {
-    background: rgba(255, 255, 255, 0.09);
+    background: var(--bg-hover);
   }
   .intent-row-main {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-0-5);
   }
   .intent-row-title {
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
   }
   .intent-row-sub {
-    font-size: 12px;
-    font-family: ui-monospace, SFMono-Regular, monospace;
-    opacity: 0.78;
+    font-size: var(--font-size-sm);
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
   }
   .intent-row-accessory {
-    font-size: 11px;
-    opacity: 0.68;
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
     white-space: nowrap;
   }
   .intent-empty {
-    padding: 24px;
+    padding: var(--space-8);
     text-align: center;
-    opacity: 0.65;
-    font-size: 13px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-md);
   }
 </style>

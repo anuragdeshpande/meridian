@@ -459,6 +459,7 @@
      tile colour keep it. */
   .action-popup :global(.app-icon-tile:not(.app-icon-colored)) {
     background-color: transparent;
+    border-color: transparent;
     color: var(--text-primary);
   }
   .action-popup :global(.app-icon-tile:not(.app-icon-colored) svg) {

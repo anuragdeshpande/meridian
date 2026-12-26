@@ -63,11 +63,12 @@ describe('ExtensionAvatar', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('renders emoji icon when provided', () => {
+  it('normalizes legacy emoji icons to a vector Icon SVG instead of raw emoji text', () => {
     const { container } = render(ExtensionAvatar, {
       name: 'Coffee',
       icon: '☕',
     });
-    expect(container.textContent?.trim()).toContain('☕');
+    expect(container.textContent?.trim()).not.toContain('☕');
+    expect(container.querySelector('svg')).not.toBeNull();
   });
 });

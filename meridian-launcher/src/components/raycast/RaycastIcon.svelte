@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from '../base/Icon.svelte';
-  import { normalizeHostImageUrl } from '../../lib/icon';
+  import { emojiOrBareToGlyph, normalizeHostImageUrl } from '../../lib/icon';
 
   let {
     icon,
@@ -107,10 +107,6 @@
     return 'circle';
   }
 
-  function isLikelyEmoji(str: string): boolean {
-    return str.length > 0 && str.length <= 8 && !/[a-zA-Z0-9_./\\:-]/.test(str);
-  }
-
   const resolved = $derived.by(() => {
     const extracted = extractSource(icon);
     if (!extracted) return null;
@@ -118,14 +114,18 @@
     if (url) {
       return { kind: 'img' as const, url, circle: extracted.mask === 'circle' };
     }
-    if (isLikelyEmoji(extracted.src)) {
-      return { kind: 'emoji' as const, value: extracted.src };
+    if (
+      extracted.src.length > 0 &&
+      extracted.src.length <= 8 &&
+      !/[a-zA-Z0-9_./\\:-]/.test(extracted.src)
+    ) {
+      return { kind: 'glyph' as const, name: emojiOrBareToGlyph(extracted.src) };
     }
     const glyph = mapRaycastIconToGlyph(extracted.src);
     if (glyph) {
       return { kind: 'glyph' as const, name: glyph };
     }
-    return { kind: 'glyph' as const, name: 'sparkles' };
+    return { kind: 'glyph' as const, name: emojiOrBareToGlyph(extracted.src) };
   });
 
   let imgFailed = $state(false);
@@ -150,8 +150,6 @@
     />
   {:else if resolved.kind === 'img'}
     <Icon name="sparkles" {size} />
-  {:else if resolved.kind === 'emoji'}
-    <span class="rc-icon-emoji" style:font-size="{Math.max(12, size - 2)}px">{resolved.value}</span>
   {:else}
     <Icon name={resolved.name} {size} />
   {/if}
@@ -167,13 +165,5 @@
   .rc-icon-circle {
     border-radius: var(--radius-full);
     object-fit: cover;
-  }
-
-  .rc-icon-emoji {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    flex-shrink: 0;
   }
 </style>

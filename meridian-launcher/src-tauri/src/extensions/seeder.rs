@@ -7,7 +7,7 @@
 //! and full uninstall/reinstall freedom.
 
 use crate::error::AppError;
-use crate::extensions::consent::ConsentRecord;
+use crate::extensions::consent::{consent_covers, ConsentRecord};
 use crate::extensions::tier2_migration::LEGACY_EXTENSION_ID_MAP;
 use crate::extensions::{discovery, installer, CompatibilityStatus};
 use log::{info, warn};
@@ -21,6 +21,7 @@ pub const SEEDED_DEFAULTS_KEY: &str = "seededDefaults";
 #[derive(Debug, Default)]
 pub(crate) struct SeedReport {
     pub seeded: Vec<String>,
+    pub upgraded: Vec<String>,
     pub settings_modified: bool,
 }
 
@@ -87,6 +88,7 @@ pub(crate) async fn seed_from_dir(
             continue;
         }
 
+        let install_dir = extensions_dir.join(&manifest.id);
         let already_seeded = settings
             .get("extensions")
             .and_then(|e| e.get(SEEDED_DEFAULTS_KEY))
@@ -94,10 +96,19 @@ pub(crate) async fn seed_from_dir(
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
         if already_seeded {
+            if install_dir.is_dir()
+                && should_upgrade_bundled_extension(&install_dir, &manifest, settings)
+            {
+                manifest.write_icon_copies(temp_dir.path());
+                let _ = fs::remove_dir_all(&install_dir);
+                if fs::rename(temp_dir.path(), &install_dir).is_err() {
+                    installer::copy_dir_recursive(temp_dir.path(), &install_dir)?;
+                }
+                report.upgraded.push(manifest.id);
+            }
             continue;
         }
 
-        let install_dir = extensions_dir.join(&manifest.id);
         if install_dir.exists() {
             mark_seeded_default(settings, &manifest.id);
             report.settings_modified = true;
@@ -132,6 +143,42 @@ pub(crate) async fn seed_from_dir(
     }
 
     Ok(report)
+}
+
+fn should_upgrade_bundled_extension(
+    install_dir: &Path,
+    bundled: &crate::extensions::ExtensionManifest,
+    settings: &serde_json::Value,
+) -> bool {
+    let Ok(installed) = discovery::read_manifest(&install_dir.join("manifest.json")) else {
+        return false;
+    };
+    let (Ok(bundled_ver), Ok(installed_ver)) = (
+        semver::Version::parse(&bundled.version),
+        semver::Version::parse(&installed.version),
+    ) else {
+        return false;
+    };
+    if bundled_ver <= installed_ver {
+        return false;
+    }
+
+    let perms = bundled.permissions.as_deref().unwrap_or(&[]);
+    if perms.is_empty() {
+        return true;
+    }
+    let Some(consent_val) = settings
+        .get("extensions")
+        .and_then(|e| e.get("consent"))
+        .and_then(|c| c.get(&bundled.id))
+    else {
+        return false;
+    };
+    let Ok(record) = serde_json::from_value::<ConsentRecord>(consent_val.clone()) else {
+        return false;
+    };
+    let perm_args = bundled.permission_args.clone().unwrap_or_default();
+    consent_covers(&record, perms, &perm_args)
 }
 
 fn ensure_extensions_obj(
@@ -232,6 +279,13 @@ pub(crate) async fn seed_default_extensions(app_handle: &AppHandle) -> Result<()
             "Seeded {} default extension(s): {}",
             report.seeded.len(),
             report.seeded.join(", ")
+        );
+    }
+    if !report.upgraded.is_empty() {
+        info!(
+            "Upgraded {} bundled default extension(s): {}",
+            report.upgraded.len(),
+            report.upgraded.join(", ")
         );
     }
     Ok(())
@@ -596,5 +650,82 @@ mod tests {
             settings["extensions"]["enabled"]["org.asyar.scripts"],
             serde_json::json!(false)
         );
+    }
+
+    #[tokio::test]
+    async fn upgrades_already_seeded_extension_when_bundled_version_is_newer_and_preserves_enabled_state(
+    ) {
+        let bundle_v1 = TempDir::new().unwrap();
+        let bundle_v2 = TempDir::new().unwrap();
+        let extensions_dir = TempDir::new().unwrap();
+
+        create_test_asyar(
+            bundle_v1.path(),
+            "org.asyar.notes-1.0.0.asyar",
+            notes_manifest(vec!["notes:read"]),
+        )
+        .await;
+
+        let mut settings = serde_json::json!({});
+        let initial = seed_from_dir(bundle_v1.path(), extensions_dir.path(), &mut settings)
+            .await
+            .unwrap();
+        assert_eq!(initial.seeded, vec!["org.asyar.notes"]);
+
+        // User disables the extension after initial seeding.
+        settings["extensions"]["enabled"] = serde_json::json!({
+            "org.asyar.notes": false
+        });
+
+        let mut v2_manifest = notes_manifest(vec!["notes:read"]);
+        v2_manifest["version"] = serde_json::json!("1.1.0");
+        create_test_asyar(bundle_v2.path(), "org.asyar.notes-1.1.0.asyar", v2_manifest).await;
+
+        let upgraded = seed_from_dir(bundle_v2.path(), extensions_dir.path(), &mut settings)
+            .await
+            .unwrap();
+        assert_eq!(upgraded.upgraded, vec!["org.asyar.notes"]);
+
+        let installed =
+            discovery::read_manifest(&extensions_dir.path().join("org.asyar.notes/manifest.json"))
+                .unwrap();
+        assert_eq!(installed.version, "1.1.0");
+        assert_eq!(
+            settings["extensions"]["enabled"]["org.asyar.notes"],
+            serde_json::json!(false),
+            "user disabled state must survive bundled upgrade"
+        );
+    }
+
+    #[tokio::test]
+    async fn does_not_upgrade_seeded_extension_if_permissions_grow() {
+        let bundle_v1 = TempDir::new().unwrap();
+        let bundle_v2 = TempDir::new().unwrap();
+        let extensions_dir = TempDir::new().unwrap();
+
+        create_test_asyar(
+            bundle_v1.path(),
+            "org.asyar.notes-1.0.0.asyar",
+            notes_manifest(vec!["notes:read"]),
+        )
+        .await;
+        let mut settings = serde_json::json!({});
+        seed_from_dir(bundle_v1.path(), extensions_dir.path(), &mut settings)
+            .await
+            .unwrap();
+
+        let mut v2_manifest = notes_manifest(vec!["notes:read", "network"]);
+        v2_manifest["version"] = serde_json::json!("1.1.0");
+        create_test_asyar(bundle_v2.path(), "org.asyar.notes-1.1.0.asyar", v2_manifest).await;
+
+        let upgraded = seed_from_dir(bundle_v2.path(), extensions_dir.path(), &mut settings)
+            .await
+            .unwrap();
+        assert!(upgraded.upgraded.is_empty());
+
+        let installed =
+            discovery::read_manifest(&extensions_dir.path().join("org.asyar.notes/manifest.json"))
+                .unwrap();
+        assert_eq!(installed.version, "1.0.0");
     }
 }

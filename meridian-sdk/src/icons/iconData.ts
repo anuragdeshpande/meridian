@@ -1,325 +1,137 @@
+// Generated from locally installed Nucleo icon packs via scripts/sync-nucleo-sdk-icons.mjs.
+// Primary family: Nucleo UI (18px outline, stroke 1.5, round caps/joins).
+
+export const DEFAULT_ICON_VIEWBOX = '0 0 18 18';
+
+export const ICON_VIEWBOXES: Record<string, string> = {
+  bluetooth: '0 0 24 24',
+  github: '0 0 32 32',
+};
+
 export const ICON_DATA: Record<string, string> = {
-  calculator: `
-    <rect x="4" y="3" width="16" height="18" rx="2" />
-    <line x1="8" y1="10" x2="16" y2="10" />
-    <line x1="8" y1="14" x2="16" y2="14" />
-    <line x1="12" y1="10" x2="12" y2="18" />
-    <line x1="8" y1="7" x2="16" y2="7" />
-  `,
-  'ai-chat': `
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    <path d="M9 10h.01" />
-    <path d="M15 10h.01" />
-    <path d="M9.5 13.5c.5.5 1.5 1 2.5 1s2-.5 2.5-1" />
-  `,
-  settings: `
-    <circle cx="12" cy="12" r="3" />
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.08 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.05 1.41 1.08H21a2 2 0 1 1 0 4h-.09c-.64.03-1.15.58-1.41 1.08z" />
-  `,
-  keyboard: `
-    <rect x="2" y="5" width="20" height="14" rx="2" />
-    <line x1="6" y1="9" x2="6" y2="9.01" />
-    <line x1="10" y1="9" x2="10" y2="9.01" />
-    <line x1="14" y1="9" x2="14" y2="9.01" />
-    <line x1="18" y1="9" x2="18" y2="9.01" />
-    <line x1="6" y1="13" x2="6" y2="13.01" />
-    <line x1="18" y1="13" x2="18" y2="13.01" />
-    <line x1="10" y1="13" x2="14" y2="13" />
-    <line x1="8" y1="16" x2="16" y2="16" />
-  `,
-  'dev-tools': `
-    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-  `,
-  clipboard: `
-    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-    <rect x="8" y="2" width="8" height="4" rx="1" />
-    <line x1="9" y1="12" x2="15" y2="12" />
-    <line x1="9" y1="16" x2="13" y2="16" />
-  `,
-  snippets: `
-    <polyline points="16 18 22 12 16 6" />
-    <polyline points="8 6 2 12 8 18" />
-    <line x1="14" y1="4" x2="10" y2="20" />
-  `,
-  store: `
-    <path d="M3 3h7v7H3z" />
-    <path d="M14 3h7v7h-7z" />
-    <path d="M3 14h7v7H3z" />
-    <path d="M14 14h7v7h-7z" />
-  `,
-  'calc-currency': `
-    <polyline points="17 2 21 6 17 10" />
-    <line x1="3" y1="6" x2="21" y2="6" />
-    <polyline points="7 14 3 18 7 22" />
-    <line x1="3" y1="18" x2="21" y2="18" />
-  `,
-  'calc-units': `
-    <rect x="2" y="7" width="20" height="10" rx="1" />
-    <line x1="6" y1="7" x2="6" y2="11" />
-    <line x1="10" y1="7" x2="10" y2="13" />
-    <line x1="14" y1="7" x2="14" y2="11" />
-    <line x1="18" y1="7" x2="18" y2="13" />
-  `,
-  'calc-date': `
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-  `,
-  'calc-base': `
-    <line x1="4" y1="9" x2="20" y2="9" />
-    <line x1="4" y1="15" x2="20" y2="15" />
-    <line x1="10" y1="3" x2="8" y2="21" />
-    <line x1="16" y1="3" x2="14" y2="21" />
-  `,
-  'calc-time': `
-    <circle cx="12" cy="12" r="10" />
-    <polyline points="12 6 12 12 16 14" />
-  `,
-  'calc-percent': `
-    <line x1="19" y1="5" x2="5" y2="19" />
-    <circle cx="6.5" cy="6.5" r="2.5" />
-    <circle cx="17.5" cy="17.5" r="2.5" />
-  `,
-  'calc-ratio': `
-    <circle cx="12" cy="6" r="1.5" />
-    <line x1="5" y1="12" x2="19" y2="12" />
-    <circle cx="12" cy="18" r="1.5" />
-  `,
-  globe: `
-    <circle cx="12" cy="12" r="10" />
-    <line x1="2" y1="12" x2="22" y2="12" />
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-  `,
-  plus: `
-    <line x1="12" y1="5" x2="12" y2="19" />
-    <line x1="5" y1="12" x2="19" y2="12" />
-  `,
-  trash: `
-    <polyline points="3 6 5 6 21 6" />
-    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-    <line x1="10" y1="11" x2="10" y2="17" />
-    <line x1="14" y1="11" x2="14" y2="17" />
-    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-  `,
-  refresh: `
-    <polyline points="23 4 23 10 17 10" />
-    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-  `,
-  star: `
-    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-  `,
-  pin: `
-    <line x1="12" y1="17" x2="12" y2="22" />
-    <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17" />
-  `,
-  pencil: `
-    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-  `,
-  scissors: `
-    <circle cx="6" cy="6" r="3" />
-    <circle cx="6" cy="18" r="3" />
-    <line x1="20" y1="4" x2="8.12" y2="15.88" />
-    <line x1="14.47" y1="14.48" x2="20" y2="20" />
-    <line x1="8.12" y1="8.12" x2="12" y2="12" />
-  `,
-  filter: `
-    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-  `,
-  copy: `
-    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-  `,
-  layers: `
-    <polygon points="12 2 2 7 12 12 22 7 12 2" />
-    <polyline points="2 17 12 22 22 17" />
-    <polyline points="2 12 12 17 22 12" />
-  `,
-  type: `
-    <polyline points="4 7 4 4 20 4 20 7" />
-    <line x1="9" y1="20" x2="15" y2="20" />
-    <line x1="12" y1="4" x2="12" y2="20" />
-  `,
-  image: `
-    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-    <circle cx="8.5" cy="8.5" r="1.5" />
-    <polyline points="21 15 16 10 5 21" />
-  `,
-  'file-text': `
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-    <polyline points="14 2 14 8 20 8" />
-    <line x1="16" y1="13" x2="8" y2="13" />
-    <line x1="16" y1="17" x2="8" y2="17" />
-  `,
-  link: `
-    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-    <polyline points="15 3 21 3 21 9" />
-    <line x1="10" y1="14" x2="21" y2="3" />
-  `,
-  eye: `
-    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-    <circle cx="12" cy="12" r="3" />
-  `,
-  power: `
-    <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-    <line x1="12" y1="2" x2="12" y2="12" />
-  `,
-  palette: `
-    <circle cx="13.5" cy="6.5" r="1.5" />
-    <circle cx="17.5" cy="10.5" r="1.5" />
-    <circle cx="8.5" cy="7.5" r="1.5" />
-    <circle cx="6.5" cy="12.5" r="1.5" />
-    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
-  `,
-  puzzle: `
-    <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.315 8.685a.98.98 0 0 1 .837-.276c.47.07.802.48.968.925a2.501 2.501 0 1 0 3.214-3.214c-.446-.166-.855-.497-.925-.968a.979.979 0 0 1 .276-.837l1.61-1.61a2.404 2.404 0 0 1 1.705-.707c.618 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02z" />
-  `,
-  'cloud-upload': `
-    <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-    <path d="M12 12v9" />
-    <path d="m16 16-4-4-4 4" />
-  `,
-  user: `
-    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  `,
-  info: `
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 16v-4" />
-    <path d="M12 8h.01" />
-  `,
-  tag: `
-    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-    <path d="M7 7h.01" />
-  `,
-  sparkles: `
-    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
-    <path d="M20 3v4" />
-    <path d="M22 5h-4" />
-    <path d="M4 17v2" />
-    <path d="M5 18H3" />
-  `,
-  history: `
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-    <path d="M3 3v5h5" />
-    <path d="M12 7v5l4 2" />
-  `,
-  'chevron-left': `
-    <path d="m15 18-6-6 6-6" />
-  `,
-  'chevron-right': `
-    <path d="m9 18 6-6-6-6" />
-  `,
-  x: `
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  `,
-  'arrow-up-circle': `
-    <circle cx="12" cy="12" r="10" />
-    <path d="m16 12-4-4-4 4" />
-    <path d="M12 16V8" />
-  `,
-  download: `
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-    <polyline points="7 10 12 15 17 10" />
-    <line x1="12" y1="15" x2="12" y2="3" />
-  `,
-  activity: `
-    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-  `,
-  lock: `
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  `,
-  server: `
-    <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
-    <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
-    <line x1="6" y1="6" x2="6.01" y2="6" />
-    <line x1="6" y1="18" x2="6.01" y2="18" />
-  `,
-  terminal: `
-    <polyline points="4 17 10 11 4 5" />
-    <line x1="12" y1="19" x2="20" y2="19" />
-  `,
-  folder: `
-    <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-  `,
-  'folder-search': `
-    <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-    <circle cx="11" cy="13" r="2.5" />
-    <line x1="13" y1="15" x2="15" y2="17" />
-  `,
-  bookmark: `
-    <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
-  `,
-  moon: `
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-  `,
-  'log-out': `
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-    <polyline points="16 17 21 12 16 7" />
-    <line x1="21" y1="12" x2="9" y2="12" />
-  `,
-  search: `
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.35-4.35" />
-  `,
-  sliders: `
-    <line x1="4" y1="21" x2="4" y2="14" />
-    <line x1="4" y1="10" x2="4" y2="3" />
-    <line x1="12" y1="21" x2="12" y2="12" />
-    <line x1="12" y1="8" x2="12" y2="3" />
-    <line x1="20" y1="21" x2="20" y2="16" />
-    <line x1="20" y1="12" x2="20" y2="3" />
-    <line x1="1" y1="14" x2="7" y2="14" />
-    <line x1="9" y1="8" x2="15" y2="8" />
-    <line x1="17" y1="16" x2="23" y2="16" />
-  `,
-  window: `
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <line x1="3" y1="9" x2="21" y2="9" />
-    <line x1="7" y1="6.5" x2="7.01" y2="6.5" />
-    <line x1="10" y1="6.5" x2="10.01" y2="6.5" />
-    <line x1="13" y1="6.5" x2="13.01" y2="6.5" />
-  `,
-  camera: `
-    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-    <circle cx="12" cy="13" r="3" />
-  `,
-  'arrow-down': `
-    <line x1="12" y1="5" x2="12" y2="19" />
-    <polyline points="19 12 12 19 5 12" />
-  `,
-  'arrow-up': `
-    <line x1="12" y1="19" x2="12" y2="5" />
-    <polyline points="5 12 12 5 19 12" />
-  `,
-  'arrow-left': `
-    <line x1="19" y1="12" x2="5" y2="12" />
-    <polyline points="12 19 5 12 12 5" />
-  `,
-  'arrow-right': `
-    <line x1="5" y1="12" x2="19" y2="12" />
-    <polyline points="12 5 19 12 12 19" />
-  `,
-  minimize: `
-    <polyline points="4 14 10 14 10 20" />
-    <polyline points="20 10 14 10 14 4" />
-    <line x1="14" y1="10" x2="21" y2="3" />
-    <line x1="3" y1="21" x2="10" y2="14" />
-  `,
-  maximize: `
-    <polyline points="15 3 21 3 21 9" />
-    <polyline points="9 21 3 21 3 15" />
-    <line x1="21" y1="3" x2="14" y2="10" />
-    <line x1="3" y1="21" x2="10" y2="14" />
-  `,
-  'eye-off': `
-    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-    <line x1="1" y1="1" x2="23" y2="23" />
-  `,
+  calculator: `<path d="M12.75 1.75H5.25C4.1454 1.75 3.25 2.6454 3.25 3.75V14.25C3.25 15.3546 4.1454 16.25 5.25 16.25H12.75C13.8546 16.25 14.75 15.3546 14.75 14.25V3.75C14.75 2.6454 13.8546 1.75 12.75 1.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M6.25 11C6.6642 11 7 10.6642 7 10.25C7 9.8358 6.6642 9.5 6.25 9.5C5.8358 9.5 5.5 9.8358 5.5 10.25C5.5 10.6642 5.8358 11 6.25 11Z" fill="currentColor" stroke="none"></path> <path d="M9 11C9.4142 11 9.75 10.6642 9.75 10.25C9.75 9.8358 9.4142 9.5 9 9.5C8.5858 9.5 8.25 9.8358 8.25 10.25C8.25 10.6642 8.5858 11 9 11Z" fill="currentColor" stroke="none"></path> <path d="M6.25 14C6.6642 14 7 13.6642 7 13.25C7 12.8358 6.6642 12.5 6.25 12.5C5.8358 12.5 5.5 12.8358 5.5 13.25C5.5 13.6642 5.8358 14 6.25 14Z" fill="currentColor" stroke="none"></path> <path d="M9 14C9.4142 14 9.75 13.6642 9.75 13.25C9.75 12.8358 9.4142 12.5 9 12.5C8.5858 12.5 8.25 12.8358 8.25 13.25C8.25 13.6642 8.5858 14 9 14Z" fill="currentColor" stroke="none"></path> <path d="M11.75 4.75H6.25V7.25H11.75V4.75Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M11.75 10.25V13.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  'ai-chat': `<path d="M16.25 9C16.25 4.996 13.004 1.75 9 1.75C4.996 1.75 1.75 4.996 1.75 9C1.75 10.319 2.108 11.552 2.723 12.617C3.153 13.423 2.67 15.329 1.75 16.25C3 16.318 4.647 15.753 5.383 15.277C5.872 15.559 6.647 15.933 7.662 16.125C8.095 16.207 8.543 16.25 9 16.25C9.0045 16.25 9.009 16.25 9.0135 16.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M17.4873 13.5381L15.5928 12.9072L14.9615 11.0127C14.8594 10.707 14.5728 10.5 14.2501 10.5C13.9274 10.5 13.6407 10.707 13.5387 11.0127L12.9074 12.9072L11.0129 13.5381C10.7067 13.6406 10.5002 13.9268 10.5002 14.25C10.5002 14.5732 10.7067 14.8594 11.0129 14.9619L12.9074 15.5928L13.5387 17.4873C13.6408 17.793 13.9274 18 14.2501 18C14.5728 18 14.8595 17.793 14.9615 17.4873L15.5928 15.5928L17.4873 14.9619C17.7935 14.8594 18 14.5732 18 14.25C18 13.9268 17.7935 13.6406 17.4873 13.5381Z" fill="currentColor" stroke="none"></path>`,
+  settings: `<path d="M9 11.2495C10.2426 11.2495 11.25 10.2422 11.25 8.99951C11.25 7.75687 10.2426 6.74951 9 6.74951C7.75736 6.74951 6.75 7.75687 6.75 8.99951C6.75 10.2422 7.75736 11.2495 9 11.2495Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M16.25 9.35449V8.6445C16.25 8.1345 15.867 7.70651 15.36 7.65051L14.266 7.5285L13.763 6.31451L14.451 5.45551C14.769 5.05751 14.738 4.4845 14.377 4.1235L13.875 3.62149C13.515 3.26149 12.941 3.22949 12.543 3.54749L11.684 4.2355L10.47 3.73251L10.348 2.63849C10.292 2.13249 9.86405 1.7485 9.35405 1.7485H8.64405C8.13405 1.7485 7.70605 2.13149 7.65005 2.63849L7.52805 3.73251L6.31404 4.2355L5.45505 3.54849C5.05705 3.23049 4.48405 3.2615 4.12305 3.6225L3.62104 4.12451C3.26104 4.48451 3.22905 5.05851 3.54705 5.45651L4.23505 6.31549L3.73204 7.52951L2.63805 7.65149C2.13205 7.70749 1.74805 8.13551 1.74805 8.64551V9.3555C1.74805 9.8655 2.13105 10.2935 2.63805 10.3495L3.73204 10.4715L4.23505 11.6855L3.54805 12.5445C3.23005 12.9425 3.26105 13.5165 3.62205 13.8765L4.12405 14.3785C4.48405 14.7385 5.05805 14.7705 5.45605 14.4525L6.31504 13.7645L7.52905 14.2675L7.65105 15.3615C7.70705 15.8675 8.13505 16.2515 8.64505 16.2515H9.35505C9.86505 16.2515 10.293 15.8685 10.349 15.3615L10.471 14.2675L11.685 13.7645L12.544 14.4525C12.942 14.7705 13.515 14.7395 13.876 14.3785L14.378 13.8765C14.738 13.5165 14.77 12.9425 14.452 12.5445L13.765 11.6855L14.268 10.4715L15.362 10.3495C15.868 10.2935 16.252 9.8655 16.252 9.3555L16.25 9.35449Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  keyboard: `<rect x=".75" y="4.75" width="16.5" height="8.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="11.75" y1="10.25" x2="6.25" y2="10.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><rect x="3" y="7" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="3" y="9.5" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="5.5" y="7" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="8.25" y="7" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="13.5" y="7" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="13.5" y="9.5" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="11" y="7" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect>`,
+  'dev-tools': `<path d="M11.75,16.25v-2.644c2.071-1.018,3.5-3.143,3.5-5.606,0-2.657-1.661-4.922-4-5.826V7.25c0,.552-.448,1-1,1h-2.5c-.552,0-1-.448-1-1V2.174c-2.339,.904-4,3.168-4,5.826,0,2.463,1.429,4.588,3.5,5.606v2.644" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  clipboard: `<path d="M6.25,2.75h-1c-1.105,0-2,.895-2,2V14.25c0,1.105,.895,2,2,2h7.5c1.105,0,2-.895,2-2V4.75c0-1.105-.895-2-2-2h-1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><rect x="6.25" y="1.25" width="5.5" height="3" rx="1" ry="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  snippets: `<path d="M6.25,15.25h-1c-1.105,0-2-.895-2-2v-2.625c0-.897-.728-1.625-1.625-1.625,.897,0,1.625-.728,1.625-1.625v-2.625c0-1.105,.895-2,2-2h1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M11.75,15.25h1c1.105,0,2-.895,2-2v-2.625c0-.897,.728-1.625,1.625-1.625-.897,0-1.625-.728-1.625-1.625v-2.625c0-1.105-.895-2-2-2h-1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  store: `<path d="M6.75,4.75v-1.75c0-1.243,1.007-2.25,2.25-2.25h0c1.243,0,2.25,1.007,2.25,2.25v1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.334,4.75h7.333c1.037,0,1.903,.793,1.992,1.827l.652,7.5c.102,1.169-.82,2.173-1.992,2.173H4.681c-1.173,0-2.094-1.005-1.992-2.173l.652-7.5c.09-1.034,.955-1.827,1.992-1.827Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  'calc-currency': `<path d="M9 16.25C13.0041 16.25 16.25 13.004 16.25 9C16.25 4.996 13.0041 1.75 9 1.75C4.9959 1.75 1.75 4.996 1.75 9C1.75 13.004 4.9959 16.25 9 16.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M10.75 6.25011H8.3748C7.6155 6.25011 7 6.86561 7 7.62491C7 8.38421 7.6155 9.00011 8.3748 9.00011H9.6251C10.3844 9.00011 10.9999 9.61561 10.9999 10.3749C10.9999 11.1342 10.3844 11.7498 9.6251 11.7498H7.2499M8.9999 5.24991V6.25011M8.9999 12.7499V11.7499" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  'calc-units': `<path d="M8.263 14.334L6.495 12.566" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M10.3766 12.2204L9.28992 11.1337" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M12.4902 10.1068L10.7222 8.33881" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M12 5.5C12.414 5.5 12.75 5.164 12.75 4.75C12.75 4.336 12.414 4 12 4C11.586 4 11.25 4.336 11.25 4.75C11.25 5.164 11.586 5.5 12 5.5Z" fill="currentColor" stroke="none"></path> <path d="M11.298 2.10599L2.10599 11.2979C1.71499 11.689 1.71499 12.322 2.10599 12.712L5.28799 15.894C5.67799 16.285 6.31099 16.285 6.70199 15.894L15.894 6.702C16.285 6.3109 16.285 5.678 15.894 5.288L12.712 2.10599C12.322 1.71499 11.689 1.71499 11.298 2.10599Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  'calc-date': `<line x1="5.75" y1="3.25" x2="5.75" y2="1.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="12.25" y1="3.25" x2="12.25" y2="1.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><rect x="2.25" y="3.25" width="13.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="2.25" y1="6.75" x2="15.75" y2="6.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="m9,8.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path><path d="m12.5,10.75c.551,0,1-.449,1-1s-.449-1-1-1-1,.449-1,1,.449,1,1,1Z" fill="currentColor" stroke="none"></path><path d="m9,11.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path><path d="m5.5,11.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path><path d="m12.5,11.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path>`,
+  'calc-base': `<line x1="3.75" y1="6.25" x2="15.25" y2="6.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.75" y1="11.75" x2="14.25" y2="11.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="7.633" y1="2.75" x2="5.289" y2="15.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="12.711" y1="2.75" x2="10.367" y2="15.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  'calc-time': `<circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><polyline points="9 4.75 9 9 12.25 11.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'calc-percent': `<circle cx="5" cy="5" r="2.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><circle cx="13" cy="13" r="2.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="4.75" y1="15.25" x2="13.25" y2="2.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  'calc-ratio': `<rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><polyline points="5.75 8.75 5.75 5.75 8.75 5.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline points="9.25 12.25 12.25 12.25 12.25 9.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  globe: `<ellipse cx="9" cy="9" rx="7.25" ry="3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></ellipse><ellipse cx="9" cy="9" rx="3" ry="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></ellipse><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle>`,
+  plus: `<line x1="9" y1="3.25" x2="9" y2="14.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="3.25" y1="9" x2="14.75" y2="9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  trash: `<path d="M13.6977 7.75L13.35 14.35C13.294 15.4201 12.416 16.25 11.353 16.25H6.64804C5.58404 16.25 4.70703 15.42 4.65103 14.35L4.30334 7.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M2.75 4.75H15.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M6.75 4.75V2.75C6.75 2.2 7.198 1.75 7.75 1.75H10.25C10.802 1.75 11.25 2.2 11.25 2.75V4.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  refresh: `<path d="M5.25 9.5L3 7.25L0.75 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M13.495 13.345C12.3587 14.5226 10.7641 15.25 9 15.25C5.548 15.25 2.75 12.45 2.75 9C2.75 8.4 2.834 7.83003 2.99 7.28003" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M12.75 8.5L15 10.75L17.25 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M4.50629 4.65564C5.64249 3.48544 7.23658 2.75 8.99998 2.75C12.452 2.75 15.25 5.55 15.25 9C15.25 9.58 15.171 10.14 15.024 10.67" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  star: `<polygon points="9 1.75 11.24 6.289 16.25 7.017 12.625 10.551 13.481 15.54 9 13.185 4.519 15.54 5.375 10.551 1.75 7.017 6.76 6.289 9 1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polygon>`,
+  pin: `<path d="M9 9.75C10.1046 9.75 11 8.854 11 7.75C11 6.646 10.1046 5.75 9 5.75C7.8954 5.75 7 6.646 7 7.75C7 8.854 7.8954 9.75 9 9.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 16.25C10.5833 15.75 15 12.25 15 7.75C15 4.438 12.3137 1.75 9 1.75C5.6863 1.75 3 4.438 3 7.75C3 12.25 7.4167 15.75 9 16.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  pencil: `<path d="M13.953 7.57799L15.062 6.46898C15.648 5.88298 15.648 4.93298 15.062 4.34798L13.653 2.93898C13.067 2.35298 12.117 2.35298 11.532 2.93898L10.423 4.04799L13.953 7.57799Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M8.6544 5.81461L4.147 10.322C3.897 10.572 3.718 10.884 3.627 11.226L2.5 15.499L6.773 14.372C7.115 14.282 7.427 14.102 7.677 13.852L12.1844 9.3446" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M10.4044 7.56461L6.26501 11.704" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  scissors: `<path d="M13.5135 7.75H16.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M4 7.75H9.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M4 7.75C5.243 7.75 6.25 6.743 6.25 5.5C6.25 4.257 5.243 3.25 4 3.25C2.757 3.25 1.75 4.257 1.75 5.5C1.75 6.743 2.757 7.75 4 7.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M5.409 11.659L14 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M7 15.5C8.243 15.5 9.25 14.493 9.25 13.25C9.25 12.007 8.243 11 7 11C5.757 11 4.75 12.007 4.75 13.25C4.75 14.493 5.757 15.5 7 15.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  filter: `<polygon points="10.5 14.75 7.5 16.25 7.5 9 2.75 2.75 15.25 2.75 10.5 9 10.5 14.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polygon>`,
+  copy: `<path d="M2.25 6.75V13.25C2.25 14.355 3.145 15.25 4.25 15.25H11.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M7.25 12.25H13.75C14.8546 12.25 15.75 11.355 15.75 10.25V4.75C15.75 3.645 14.8546 2.75 13.75 2.75H7.25C6.1454 2.75 5.25 3.645 5.25 4.75V10.25C5.25 11.355 6.1454 12.25 7.25 12.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  layers: `<path d="M2.58,6.149L8.385,1.949c.367-.266,.864-.266,1.231,0l5.805,4.2c.579,.419,.579,1.282,0,1.701l-5.805,4.2c-.367,.266-.864,.266-1.231,0L2.58,7.851c-.579-.419-.579-1.282,0-1.701Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.746,10.533c.217,.439,.109,1.003-.326,1.317l-5.805,4.2c-.184,.133-.4,.199-.615,.199-.216,0-.432-.066-.615-.199L2.58,11.851c-.434-.314-.543-.878-.326-1.317" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  type: `<line x1="9" y1="2.75" x2="9" y2="15.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="14.25" y1="2.75" x2="3.75" y2="2.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  image: `<path d="M3.762,14.989l6.074-6.075c.781-.781,2.047-.781,2.828,0l2.586,2.586" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><circle cx="6.25" cy="7.25" r="1.25" fill="currentColor" stroke="none"></circle>`,
+  'file-text': `<line x1="5.75" y1="6.75" x2="7.75" y2="6.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="5.75" y1="9.75" x2="12.25" y2="9.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="5.75" y1="12.75" x2="12.25" y2="12.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="M2.75,14.25V3.75c0-1.105,.895-2,2-2h5.586c.265,0,.52,.105,.707,.293l3.914,3.914c.188,.188,.293,.442,.293,.707v7.586c0,1.105-.895,2-2,2H4.75c-1.105,0-2-.895-2-2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.16,6.25h-3.41c-.552,0-1-.448-1-1V1.852" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  link: `<path d="M8.36909 6.8934C8.06649 7.0539 7.78239 7.2617 7.52799 7.517L7.51799 7.527C6.13699 8.908 6.13699 11.146 7.51799 12.527L9.69299 14.702C11.074 16.083 13.312 16.083 14.693 14.702L14.703 14.692C16.084 13.311 16.084 11.073 14.703 9.692L13.9406 8.9296" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9.63289 11.1066C9.93549 10.9461 10.2196 10.7383 10.474 10.483L10.484 10.473C11.865 9.09199 11.865 6.85399 10.484 5.47299L8.30899 3.29799C6.92799 1.91699 4.68999 1.91699 3.30899 3.29799L3.29899 3.30799C1.91799 4.68899 1.91799 6.92699 3.29899 8.30799L4.06139 9.07039" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  eye: `<path d="M9 11.75C10.5188 11.75 11.75 10.5188 11.75 9C11.75 7.48122 10.5188 6.25 9 6.25C7.48122 6.25 6.25 7.48122 6.25 9C6.25 10.5188 7.48122 11.75 9 11.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M15.9557 7.88669C16.3481 8.57939 16.3481 9.42049 15.9557 10.1132C15.0087 11.7849 12.7944 14.4999 9 14.4999C5.2056 14.4999 2.9912 11.7849 2.0443 10.1132C1.6519 9.42049 1.6519 8.57939 2.0443 7.88669C2.9913 6.21499 5.2056 3.5 9 3.5C12.7944 3.5 15.0088 6.21499 15.9557 7.88669Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  power: `<path d="M5.5,3.236c-1.946,1.184-3.25,3.319-3.25,5.764,0,3.728,3.022,6.75,6.75,6.75s6.75-3.022,6.75-6.75c0-2.445-1.304-4.579-3.25-5.764" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1="9" y1="1.75" x2="9" y2="8.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  palette: `<line x1="15.25" y1="6.75" x2="2.75" y2="6.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="15.25" y1="11.25" x2="2.75" y2="11.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  puzzle: `<path d="M14.75,8.25c.372,0,.716,.118,1,.317v-2.317c0-1.104-.895-2-2-2h-2.317c.198-.284,.317-.627,.317-1,0-.967-.784-1.75-1.75-1.75s-1.75,.783-1.75,1.75c0,.373,.118,.716,.317,1h-2.317c-1.105,0-2,.896-2,2v2.317c-.284-.198-.628-.317-1-.317-.966,0-1.75,.783-1.75,1.75s.784,1.75,1.75,1.75c.372,0,.716-.118,1-.317v2.317c0,1.104,.895,2,2,2h2.317c-.198-.284-.317-.627-.317-1,0-.967,.784-1.75,1.75-1.75s1.75,.783,1.75,1.75c0,.373-.118,.716-.317,1h2.317c1.105,0,2-.896,2-2v-2.317c-.284,.198-.628,.317-1,.317-.966,0-1.75-.783-1.75-1.75s.784-1.75,1.75-1.75Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  'cloud-upload': `<path d="M6.75 10.5L9 8.25L11.25 10.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 8.25V14.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M12 14.25H12.5C14.571 14.25 16.25 12.571 16.25 10.5C16.25 8.7639 15.065 7.31791 13.464 6.89111C13.278 4.57711 11.362 2.75 9 2.75C6.515 2.75 4.5 4.7651 4.5 7.25C4.5 7.6001 4.54899 7.93598 4.62399 8.26288C3.02699 8.32998 1.75 9.6369 1.75 11.25C1.75 12.907 3.093 14.25 4.75 14.25H6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  user: `<circle cx="9" cy="4.5" r="2.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><path d="M13.762,15.516c.86-.271,1.312-1.221,.947-2.045-.97-2.191-3.159-3.721-5.709-3.721s-4.739,1.53-5.709,3.721c-.365,.825,.087,1.774,.947,2.045,1.225,.386,2.846,.734,4.762,.734s3.537-.348,4.762-.734Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  info: `<path d="M9 16.25C13.004 16.25 16.25 13.004 16.25 9C16.25 4.996 13.004 1.75 9 1.75C4.996 1.75 1.75 4.996 1.75 9C1.75 13.004 4.996 16.25 9 16.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 12.75V9.25C9 8.9739 8.7761 8.75 8.5 8.75H7.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 6.75C8.448 6.75 8 6.301 8 5.75C8 5.199 8.448 4.75 9 4.75C9.552 4.75 10 5.199 10 5.75C10 6.301 9.552 6.75 9 6.75Z" fill="currentColor" stroke="none"></path>`,
+  tag: `<path d="M3.25,2.25h4.922c.53,0,1.039,.211,1.414,.586l5.75,5.75c.781,.781,.781,2.047,0,2.828l-3.922,3.922c-.781,.781-2.047,.781-2.828,0L2.836,9.586c-.375-.375-.586-.884-.586-1.414V3.25c0-.552,.448-1,1-1Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="6.25" cy="6.25" r="1.25" fill="currentColor" stroke="none"></circle>`,
+  sparkles: `<path d="M6.65802 4.02597L5.39502 3.60495L4.97402 2.34195C4.83702 1.93395 4.16202 1.93395 4.02502 2.34195L3.60402 3.60495L2.34102 4.02597C2.13702 4.09397 1.99902 4.28497 1.99902 4.49997C1.99902 4.71497 2.13702 4.90597 2.34102 4.97397L3.60402 5.39499L4.02502 6.65799C4.09302 6.86199 4.28502 6.99997 4.50002 6.99997C4.71502 6.99997 4.90602 6.86199 4.97502 6.65799L5.39602 5.39499L6.65902 4.97397C6.86302 4.90597 7.00102 4.71497 7.00102 4.49997C7.00102 4.28497 6.86202 4.09397 6.65802 4.02597Z" fill="currentColor" stroke="none"></path> <path d="M15.658 13.026L14.395 12.605L13.974 11.3419C13.837 10.9339 13.162 10.9339 13.025 11.3419L12.604 12.605L11.341 13.026C11.137 13.094 10.999 13.285 10.999 13.5C10.999 13.715 11.137 13.906 11.341 13.974L12.604 14.395L13.025 15.658C13.093 15.862 13.285 16 13.5 16C13.715 16 13.906 15.862 13.975 15.658L14.396 14.395L15.659 13.974C15.863 13.906 16.001 13.715 16.001 13.5C16.001 13.285 15.862 13.094 15.658 13.026Z" fill="currentColor" stroke="none"></path> <path d="M6 8.75L6.671 11.329L9.25 12L6.671 12.671L6 15.25L5.329 12.671L2.75 12L5.329 11.329L6 8.75Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M12 2.75L12.671 5.32898L15.25 6L12.671 6.67102L12 9.25L11.329 6.67102L8.75 6L11.329 5.32898L12 2.75Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  history: `<path d="M1.75281 9.20209C1.85991 13.1127 5.0636 16.25 9 16.25C13.004 16.25 16.25 13.004 16.25 9C16.25 4.996 13.004 1.75 9 1.75C5.9995 1.75 3.42531 3.57271 2.32321 6.17041" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M1.88 3.30499L2.28799 6.25L5.23199 5.84302" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 4.75V9L12.25 11.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  'chevron-left': `<polyline points="11.5 15.25 5.25 9 11.5 2.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'chevron-right': `<polyline points="6.5 2.75 12.75 9 6.5 15.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  x: `<line x1="14" y1="4" x2="4" y2="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="4" y1="4" x2="14" y2="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  'arrow-up-circle': `<polyline points="6.5 8.25 9 5.75 11.5 8.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><line x1="9" y1="5.75" x2="9" y2="12.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle>`,
+  download: `<path d="M12 6.25H12.335C13.3 6.25 14.127 6.939 14.302 7.888L15.315 13.388C15.541 14.617 14.598 15.75 13.348 15.75H4.65199C3.40199 15.75 2.45899 14.617 2.68499 13.388L3.69799 7.888C3.87299 6.939 4.69999 6.25 5.66499 6.25H5.99999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M12 9.5L9 12.5L6 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 12.5V1.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  activity: `<polyline points="2 14 5 10.75 6 13.25 10 6.75 12 12.25 16 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  lock: `<path d="M5.75,8.25v-3.25c0-1.795,1.455-3.25,3.25-3.25h0c1.795,0,3.25,1.455,3.25,3.25v3.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1="9" y1="11.75" x2="9" y2="12.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><rect x="3.25" y="8.25" width="11.5" height="8" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  server: `<circle cx="4.25" cy="5.25" r=".75" fill="currentColor" stroke="none"></circle><circle cx="6.75" cy="5.25" r=".75" fill="currentColor" stroke="none"></circle><circle cx="4.25" cy="12.75" r=".75" fill="currentColor" stroke="none"></circle><circle cx="6.75" cy="12.75" r=".75" fill="currentColor" stroke="none"></circle><rect x="1.75" y="2.75" width="14.5" height="5" rx="1.5" ry="1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><rect x="1.75" y="10.25" width="14.5" height="5" rx="1.5" ry="1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  terminal: `<polyline points="2.75 14.25 8 9 2.75 3.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><line x1="9.5" y1="14.25" x2="15.25" y2="14.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  folder: `<path d="M2.25,8.75V4.75c0-1.105,.895-2,2-2h1.951c.607,0,1.18,.275,1.56,.748l.603,.752h5.386c1.105,0,2,.895,2,2v2.844" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4.25,6.75H13.75c1.105,0,2,.895,2,2v4.5c0,1.105-.895,2-2,2H4.25c-1.105,0-2-.895-2-2v-4.5c0-1.105,.895-2,2-2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  'folder-search': `<path d="M2.25 8.75V4.75C2.25 3.645 3.145 2.75 4.25 2.75H6.201C6.808 2.75 7.381 3.02499 7.761 3.49799L8.364 4.25H13.75C14.855 4.25 15.75 5.145 15.75 6.25V8.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M15.75 8.75C15.75 7.646 14.855 6.75 13.75 6.75H4.25C3.145 6.75 2.25 7.646 2.25 8.75V13.25C2.25 14.354 3.145 15.25 4.25 15.25H8.9019" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M14 16.25C15.243 16.25 16.25 15.243 16.25 14C16.25 12.757 15.243 11.75 14 11.75C12.757 11.75 11.75 12.757 11.75 14C11.75 15.243 12.757 16.25 14 16.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M15.59 15.59L17.25 17.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  bookmark: `<path d="M14.25,16.25l-5.25-3.5-5.25,3.5V3.75c0-1.105,.895-2,2-2h6.5c1.105,0,2,.895,2,2v12.5Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  moon: `<path d="M13,11.75c-3.452,0-6.25-2.798-6.25-6.25,0-1.352,.433-2.599,1.162-3.622-3.364,.628-5.912,3.575-5.912,7.122,0,4.004,3.246,7.25,7.25,7.25,3.372,0,6.198-2.306,7.009-5.424-.95,.583-2.063,.924-3.259,.924Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  'log-out': `<line x1="2.75" y1="16.25" x2="15.25" y2="16.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="10.25" y1="9.25" x2="11.25" y2="9.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><polyline points="13.75 1.75 16.25 4.25 13.75 6.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><line x1="16" y1="4.25" x2="11.25" y2="4.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="m13.75,16.25v-6.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m9.6263,1.75h-3.8763c-.8284,0-1.5.6716-1.5,1.5v13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  search: `<path d="M15.75 15.75L11.6386 11.6386" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M7.75 13.25C10.7875 13.25 13.25 10.7875 13.25 7.75C13.25 4.7125 10.7875 2.25 7.75 2.25C4.7125 2.25 2.25 4.7125 2.25 7.75C2.25 10.7875 4.7125 13.25 7.75 13.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  sliders: `<line x1="13.25" y1="5.25" x2="16.25" y2="5.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="1.75" y1="5.25" x2="8.75" y2="5.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><circle cx="11" cy="5.25" r="2.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="4.75" y1="12.75" x2="1.75" y2="12.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="16.25" y1="12.75" x2="9.25" y2="12.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><circle cx="7" cy="12.75" r="2.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle>`,
+  window: `<rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2" ry="2" transform="translate(18 18) rotate(180)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><circle cx="4.25" cy="5.25" r=".75" fill="currentColor" stroke="none"></circle><circle cx="6.75" cy="5.25" r=".75" fill="currentColor" stroke="none"></circle>`,
+  camera: `<path d="m14.25,4.25h-2.25l-.507-1.351c-.146-.39-.519-.649-.936-.649h-3.114c-.417,0-.79.259-.936.649l-.507,1.351h-2.25c-1.105,0-2,.895-2,2v6.5c0,1.105.895,2,2,2h10.5c1.105,0,2-.895,2-2v-6.5c0-1.105-.895-2-2-2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="9" cy="9.5" r="2.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><circle cx="4.25" cy="6.75" r=".75" fill="currentColor" stroke="none"></circle>`,
+  'arrow-down': `<line x1="9" y1="15.25" x2="9" y2="2.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><polyline points="13.25 11 9 15.25 4.75 11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'arrow-up': `<line x1="9" y1="2.75" x2="9" y2="15.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><polyline points="4.75 7 9 2.75 13.25 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'arrow-left': `<line x1="2.75" y1="9" x2="15.25" y2="9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><polyline points="7 13.25 2.75 9 7 4.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'arrow-right': `<line x1="15.25" y1="9" x2="2.75" y2="9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><polyline points="11 4.75 15.25 9 11 13.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  minimize: `<path d="M15.146,7.75h-4.646c-.138,0-.25-.112-.25-.25V2.854c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M2.854,10.25H7.5c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177L2.677,10.677c-.157-.157-.046-.427,.177-.427Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  maximize: `<path d="M8.646,14.25H4c-.138,0-.25-.112-.25-.25v-4.646c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M9.354,3.75h4.646c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177l-4.646-4.646c-.157-.157-.046-.427,.177-.427Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  'eye-off': `<path d="M4.8077 13.1923C3.4687 12.267 2.56488 11.0325 2.04418 10.1133C1.65178 9.42061 1.65178 8.57951 2.04418 7.88681C2.99118 6.21511 5.2055 3.50009 8.9999 3.50009C10.708 3.50009 12.0959 4.0503 13.1921 4.8078" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M15.327 6.9151C15.578 7.2579 15.7869 7.58889 15.9556 7.88669C16.348 8.57939 16.348 9.42049 15.9556 10.1132C15.0086 11.7849 12.7943 14.4999 8.99994 14.4999C8.59234 14.4999 8.20304 14.4686 7.83154 14.4106" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M7.05551 10.9446C6.55781 10.4469 6.25 9.7594 6.25 9C6.25 7.4812 7.4812 6.25 9 6.25C9.7594 6.25 10.4469 6.55779 10.9445 7.05539" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M2 16L16 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  'external-link': `<path d="M4.25,9.25V3.75c0-1.105,.895-2,2-2h6c1.105,0,2,.895,2,2V13.25c0,1.105-.895,2-2,2H7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><polyline points="7.24 6.75 11.25 6.75 11.25 10.76" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><line x1="11.25" y1="6.75" x2="1.75" y2="16.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  check: `<polyline points="2.75 9.25 6.75 14.25 15.25 3.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'check-circle': `<circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><polyline points="5.75 9.25 8 11.75 12.25 6.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'x-circle': `<circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="6.25" y1="6.25" x2="11.75" y2="11.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.75" y1="6.25" x2="6.25" y2="11.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  'help-circle': `<circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><path d="M6.925,6.619c.388-1.057,1.294-1.492,2.18-1.492,.895,0,1.818,.638,1.818,1.808,0,1.784-1.816,1.468-2.096,3.065" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M8.791,13.567c-.552,0-1-.449-1-1s.448-1,1-1,1,.449,1,1-.448,1-1,1Z" fill="currentColor" stroke="none"></path>`,
+  minus: `<line x1="3.25" y1="9" x2="14.75" y2="9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  code: `<polyline points="6.5 13.75 1.75 9 6.5 4.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline points="11.5 13.75 16.25 9 11.5 4.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  bot: `<path d="M9 2.25V5.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M15.75 14.25C15.75 15.355 14.855 16.25 13.75 16.25H4.25C3.145 16.25 2.25 15.355 2.25 14.25V7.25C2.25 6.145 3.145 5.25 4.25 5.25H13.75C14.855 5.25 15.75 6.145 15.75 7.25V14.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M6 11C6.552 11 7 10.552 7 10C7 9.448 6.552 9 6 9C5.448 9 5 9.448 5 10C5 10.552 5.448 11 6 11Z" fill="currentColor" stroke="none"></path> <path d="M12 11C12.552 11 13 10.552 13 10C13 9.448 12.552 9 12 9C11.448 9 11 9.448 11 10C11 10.552 11.448 11 12 11Z" fill="currentColor" stroke="none"></path> <path d="M2.25 10.75H1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M15.75 10.75H17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 3.25C9.897 3.25 10.625 2.5224 10.625 1.625C10.625 0.7276 9.897 0 9 0C8.103 0 7.375 0.7276 7.375 1.625C7.375 2.5224 8.103 3.25 9 3.25Z" fill="currentColor" stroke="none"></path> <path d="M7.83327 11.5H10.1666C10.4886 11.5 10.7499 11.7613 10.7499 12.0833C10.7499 13.0493 9.96588 13.8333 8.99988 13.8333C8.03388 13.8333 7.24988 13.0493 7.24988 12.0833C7.24988 11.7613 7.51127 11.5 7.83327 11.5Z" fill="currentColor" stroke="none"></path>`,
+  layout: `<line x1="6.25" y1="7.75" x2="6.25" y2="15.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="1.75" y1="7.75" x2="16.25" y2="7.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2" ry="2" transform="translate(18 18) rotate(180)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><circle cx="4.25" cy="5.25" r=".75" fill="currentColor" stroke="none"></circle><circle cx="6.75" cy="5.25" r=".75" fill="currentColor" stroke="none"></circle>`,
+  zap: `<path d="M14.7505 7.25H9.49905L9.81065 1.9868C9.82325 1.7732 9.55085 1.6734 9.42255 1.8446L3.04965 10.3501C2.92615 10.5149 3.04376 10.75 3.24976 10.75H8.50115L8.18955 16.0132C8.17695 16.2268 8.44935 16.3266 8.57765 16.1554L14.9506 7.6499C15.0741 7.4851 14.9565 7.25 14.7505 7.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  clock: `<circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><polyline points="9 4.75 9 9 12.25 11.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  calendar: `<line x1="5.75" y1="3.25" x2="5.75" y2="1.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="12.25" y1="3.25" x2="12.25" y2="1.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><rect x="2.25" y="3.25" width="13.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="2.25" y1="6.75" x2="15.75" y2="6.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="m9,8.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path><path d="m12.5,10.75c.551,0,1-.449,1-1s-.449-1-1-1-1,.449-1,1,.449,1,1,1Z" fill="currentColor" stroke="none"></path><path d="m9,11.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path><path d="m5.5,11.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path><path d="m12.5,11.75c-.551,0-1,.449-1,1s.449,1,1,1,1-.449,1-1-.449-1-1-1Z" fill="currentColor" stroke="none"></path>`,
+  key: `<path d="M6.64636 12.3536C6.64636 12.9056 6.19866 13.3536 5.64636 13.3536C5.09406 13.3536 4.64636 12.9056 4.64636 12.3536C4.64636 11.8016 5.09406 11.3536 5.64636 11.3536C6.19866 11.3536 6.64636 11.8016 6.64636 12.3536Z" fill="currentColor" stroke="none"></path> <path d="M12.4216 2.75L7.27299 7.8984C6.9446 7.8112 6.6059 7.75 6.25 7.75C4.0408 7.75 2.25 9.5408 2.25 11.75C2.25 13.9592 4.0408 15.75 6.25 15.75C8.4592 15.75 10.25 13.959 10.25 11.75C10.25 11.394 10.1887 11.0554 10.1014 10.7271L12.25 8.5789V6.5074H14.321L15.25 5.5784V2.75H12.4216Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  'alert-triangle': `<path d="M7.63796 3.48996L2.21295 12.89C1.60795 13.9399 2.36395 15.25 3.57495 15.25H14.425C15.636 15.25 16.392 13.9399 15.787 12.89L10.362 3.48996C9.75696 2.44996 8.24296 2.44996 7.63796 3.48996Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 6.75V9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 13.5C8.448 13.5 8 13.05 8 12.5C8 11.95 8.448 11.5 9 11.5C9.552 11.5 10 11.9501 10 12.5C10 13.0499 9.552 13.5 9 13.5Z" fill="currentColor" stroke="none"></path>`,
+  shield: `<path d="M9.305,1.848l5.25,1.68c.414,.133,.695,.518,.695,.952v6.52c0,3.03-4.684,4.748-5.942,5.155-.203,.066-.413,.066-.616,0-1.258-.407-5.942-2.125-5.942-5.155V4.48c0-.435,.281-.82,.695-.952l5.25-1.68c.198-.063,.411-.063,.61,0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  play: `<path d="M5.245,2.878l9.492,5.256c.685,.379,.685,1.353,0,1.732L5.245,15.122c-.669,.371-1.495-.108-1.495-.866V3.744c0-.758,.825-1.237,1.495-.866Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  pause: `<rect x="2.75" y="2.75" width="3.5" height="12.5" rx="1" ry="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><rect x="11.75" y="2.75" width="3.5" height="12.5" rx="1" ry="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  square: `<rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  edit: `<path d="M2.75,15.25s3.599-.568,4.546-1.515c.947-.947,7.327-7.327,7.327-7.327,.837-.837,.837-2.194,0-3.03-.837-.837-2.194-.837-3.03,0,0,0-6.38,6.38-7.327,7.327s-1.515,4.546-1.515,4.546h0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  'volume-2': `<path d="M5,5.75H2.25c-.828,0-1.5,.672-1.5,1.5v3.5c0,.828,.672,1.5,1.5,1.5h2.75l5.48,3.508c.333,.213,.77-.026,.77-.421V2.664c0-.395-.437-.634-.77-.421l-5.48,3.508Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M13.914,7.586c.781,.781,.781,2.047,0,2.828" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.859,5.641c1.855,1.855,1.855,4.863,0,6.718" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  wifi: `<circle cx="9" cy="13.25" r="1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><path d="M5.111,9.361c2.148-2.148,5.63-2.148,7.778,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M2.282,6.532c3.71-3.71,9.725-3.71,13.435,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  bluetooth: `<polyline points="5 17 18 6 11 2 11 22 18 17 5 6" fill="none" stroke="currentColor" stroke-linecap="square" stroke-miterlimit="10"></polyline>`,
+  bell: `<path d="M15.75 12.75C14.645 12.75 13.75 11.855 13.75 10.75V6.5C13.75 3.877 11.623 1.75 9 1.75C6.377 1.75 4.25 3.877 4.25 6.5V10.75C4.25 11.855 3.355 12.75 2.25 12.75H15.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M10.5 15.3843C10.2005 15.9018 9.6409 16.25 9 16.25C8.3591 16.25 7.7995 15.9018 7.5 15.3843" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  battery: `<rect x="1.75" y="4.25" width="14" height="9.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><rect x="15.75" y="7.75" width="1.5" height="2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"></rect>`,
+  display: `<path d="M5.75 15.75C6.508 15.511 7.628 15.25 9 15.25C9.795 15.25 10.941 15.338 12.25 15.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 12.75V15.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M14.25 2.75H3.75C2.64543 2.75 1.75 3.64543 1.75 4.75V10.75C1.75 11.8546 2.64543 12.75 3.75 12.75H14.25C15.3546 12.75 16.25 11.8546 16.25 10.75V4.75C16.25 3.64543 15.3546 2.75 14.25 2.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  'hard-drive': `<path d="M14.25 8.75H3.75C2.6454 8.75 1.75 9.6454 1.75 10.75V12.75C1.75 13.8546 2.6454 14.75 3.75 14.75H14.25C15.3546 14.75 16.25 13.8546 16.25 12.75V10.75C16.25 9.6454 15.3546 8.75 14.25 8.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M1.84106 10.1538L4.02496 4.0739C4.31026 3.2797 5.06336 2.75 5.90726 2.75H12.093C12.9369 2.75 13.6901 3.2797 13.9754 4.0739L16.1593 10.1538" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M4.75 11.75H7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  fingerprint: `<path d="M5.078,3.462c1.052-.911,2.424-1.462,3.922-1.462,3.309,0,6,2.691,6,6,0,2.307-.363,4.373-.988,6.213" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M1.908,11.703c1.04-1.692,1.092-3.383,1.092-3.703,0-.912,.204-1.777,.57-2.552" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M11.87,10.142c-.278,2.234-.983,4.16-1.951,5.806" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3.872,14.14c1.224-1.479,2.128-3.474,2.128-6.14,0-1.657,1.343-3,3-3,1.524,0,2.783,1.137,2.975,2.608" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M6.551,15.618c1.424-1.874,2.449-4.356,2.449-7.618" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  mouse: `<path d="m8.25,10.75c0-2.209,1.791-4,4-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m5.25,8.5c.4142,0,.75-.3358.75-.75s-.3358-.75-.75-.75-.75.3358-.75.75.3358.75.75.75Z" fill="currentColor" stroke="none"></path><path d="m12.75,16.75h-1.5c-.8284,0-1.5-.6716-1.5-1.5h0c0-.8284.6716-1.5,1.5-1.5h4c.8284,0,1.5-.6716,1.5-1.5h0c0-.8284-.6716-1.5-1.5-1.5h-1.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m14.84,5.018c-1.811-2.171-5.16-2.272-7.965-1.046-.849-1.247-2.193-1.472-2.193-1.472l-.555,3.327c-1.182,1.15-1.988,2.489-2.436,3.551-.275.653.221,1.372.93,1.372h12.309c.483,0,.901-.341.985-.816.255-1.435.323-3.239-1.076-4.916h.001Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m7.437,5.266c-.117-.525-.327-.947-.562-1.294" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  cursor: `<path d="M2.07,3.463L6.451,15.293c.351,.948,1.694,.942,2.036-.009l1.626-4.517c.109-.304,.349-.543,.653-.653l4.517-1.626c.951-.342,.957-1.685,.009-2.036L3.463,2.07c-.869-.322-1.714,.524-1.393,1.393Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  printer: `<path d="M5.75,5.25V2.75c0-.552,.448-1,1-1h4.5c.552,0,1,.448,1,1v2.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.75,13.25h-1.5c-1.105,0-2-.895-2-2V7.25c0-1.105,.895-2,2-2H13.75c1.105,0,2,.895,2,2v4c0,1.105-.895,2-2,2h-1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12.25,9.75v5.5c0,.552-.448,1-1,1H6.75c-.552,0-1-.448-1-1v-5.5h6.5Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  share: `<path d="M14.25,10.75v2.5c0,1.105-.895,2-2,2H4.75c-1.105,0-2-.895-2-2V5.75c0-1.105,.895-2,2-2h3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><polyline points="13 1.75 16.25 5 13 8.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><path d="M16,5h-3.25c-2.209,0-4,1.791-4,4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  compass: `<path d="M12.286 5.71399L10.415 10.413L5.716 12.284L7.587 7.58499L12.286 5.71399Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 16.25C13.004 16.25 16.25 13.0041 16.25 9C16.25 4.9959 13.004 1.75 9 1.75C4.996 1.75 1.75 4.9959 1.75 9C1.75 13.0041 4.996 16.25 9 16.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  book: `<path d="M2.75 5.50002C2.75 3.76702 3.999 2.28701 5.707 1.99501L11.721 0.903015" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M15.25 4.75V15.25C15.25 15.802 14.802 16.25 14.25 16.25H4.75C3.645 16.25 2.75 15.355 2.75 14.25V5.75C2.75 4.645 3.645 3.75 4.75 3.75H14.25C14.802 3.75 15.25 4.198 15.25 4.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M5.75 3.75V16.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M12.25 7.25H8.75V9.25H12.25V7.25Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  heart: `<path d="M8.529,15.222c.297,.155,.644,.155,.941,0,1.57-.819,6.529-3.787,6.529-8.613,.008-2.12-1.704-3.846-3.826-3.859-1.277,.016-2.464,.66-3.173,1.72-.71-1.06-1.897-1.704-3.173-1.72-2.123,.013-3.834,1.739-3.826,3.859,0,4.826,4.959,7.794,6.529,8.613Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  circle: `<circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle>`,
+  flask: `<line x1="5.068" y1="11.25" x2="12.932" y2="11.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="M7.25,1.75V7l-3.628,7.065c-.513,.998,.212,2.185,1.334,2.185H13.044c1.122,0,1.847-1.187,1.334-2.185l-3.628-7.065V1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1="5.75" y1="1.75" x2="12.25" y2="1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  upload: `<path d="M12 7.75H12.413C13.342 7.75 14.149 8.39005 14.361 9.30005L15.178 12.8C15.471 14.05 14.518 15.25 13.23 15.25H4.76999C3.48199 15.25 2.52999 14.05 2.82199 12.8L3.63899 9.30005C3.84999 8.39005 4.65699 7.75 5.58699 7.75H5.99999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M6 4.75L9 1.75L12 4.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9 2V12.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  users: `<path d="M5.75 8.25049C6.8546 8.25049 7.75 7.35549 7.75 6.25049C7.75 5.14549 6.8546 4.25049 5.75 4.25049C4.6454 4.25049 3.75 5.14549 3.75 6.25049C3.75 7.35549 4.6454 8.25049 5.75 8.25049Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M9.60903 15.1225C10.132 14.9475 10.439 14.3785 10.245 13.8635C9.56003 12.0455 7.80903 10.7515 5.75103 10.7515C3.69303 10.7515 1.94203 12.0455 1.25703 13.8635C1.06303 14.3795 1.37003 14.9485 1.89303 15.1225C2.85503 15.4435 4.17403 15.7505 5.75203 15.7505C7.33003 15.7505 8.64803 15.4435 9.60903 15.1225Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M12 5.75049C13.1046 5.75049 14 4.85549 14 3.75049C14 2.64549 13.1046 1.75049 12 1.75049C10.8954 1.75049 10 2.64549 10 3.75049C10 4.85549 10.8954 5.75049 12 5.75049Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M13.154 13.1873C14.2224 13.0845 15.1437 12.8614 15.858 12.6226C16.381 12.4476 16.688 11.8785 16.494 11.3636C15.809 9.54549 14.058 8.2515 12 8.2515C11.1608 8.2515 10.379 8.4771 9.69287 8.8555" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  mail: `<path d="M1.75,5.75l6.767,3.733c.301,.166,.665,.166,.966,0l6.767-3.733" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><rect x="1.75" y="3.25" width="14.5" height="11.5" rx="2" ry="2" transform="translate(18 18) rotate(180)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  coffee: `<path d="M4.75,4.75H13.25v6.5c0,1.104-.896,2-2,2H6.75c-1.104,0-2-.896-2-2V4.75h0Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1="16" y1="16.25" x2="2" y2="16.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="M13.25,4.75h2c.552,0,1,.448,1,1v1.5c0,1.105-.895,2-2,2h-1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M7,2c.127-.04,.406-.146,.646-.417,.295-.333,.343-.706,.354-.833" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M10.25,2c.127-.04,.406-.146,.646-.417,.295-.333,.343-.706,.354-.833" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  music: `<line x1="5.75" y1="7.25" x2="5.75" y2="13.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="14.75" y1="5.75" x2="14.75" y2="12.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="M6.586,3.361l7-1.167c.61-.102,1.164,.368,1.164,.986v2.57l-9,1.5v-2.903c0-.489,.353-.906,.836-.986Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="3.75" cy="13.75" r="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><circle cx="12.75" cy="12.25" r="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle>`,
+  plug: `<line x1="6.25" y1="4.75" x2="6.25" y2="1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.75" y1="4.75" x2="11.75" y2="1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="M3.75,4.75H14.25c.552,0,1,.448,1,1v1.75c0,3.449-2.801,6.25-6.25,6.25h0c-3.449,0-6.25-2.801-6.25-6.25v-1.75c0-.552,.448-1,1-1Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1="9" y1="16.25" x2="9" y2="13.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  dots: `<circle cx="9" cy="9" r=".5" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><circle cx="3.25" cy="9" r=".5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"></circle><circle cx="14.75" cy="9" r=".5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"></circle>`,
+  cpu: `<rect x="3.75" y="3.75" width="10.5" height="10.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><rect x="6.75" y="6.75" width="4.5" height="4.5" transform="translate(0 18) rotate(-90)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="9" y1="1.75" x2="9" y2="3.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="5.75" y1="1.75" x2="5.75" y2="3.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="12.25" y1="1.75" x2="12.25" y2="3.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="16.25" y1="9" x2="14.25" y2="9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="16.25" y1="5.75" x2="14.25" y2="5.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="16.25" y1="12.25" x2="14.25" y2="12.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="9" y1="16.25" x2="9" y2="14.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="12.25" y1="16.25" x2="12.25" y2="14.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="5.75" y1="16.25" x2="5.75" y2="14.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="1.75" y1="9" x2="3.75" y2="9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="1.75" y1="12.25" x2="3.75" y2="12.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="1.75" y1="5.75" x2="3.75" y2="5.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  command: `<rect x="6.75" y="6.75" width="4.5" height="4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><path d="M4.75,2.75h0c1.104,0,2,.896,2,2v2h-2c-1.104,0-2-.896-2-2h0c0-1.104,.896-2,2-2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M13.25,2.75h0c1.104,0,2,.896,2,2v2h-2c-1.104,0-2-.896-2-2h0c0-1.104,.896-2,2-2Z" transform="translate(18 -8.5) rotate(90)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M13.25,11.25h0c1.104,0,2,.896,2,2v2h-2c-1.104,0-2-.896-2-2h0c0-1.104,.896-2,2-2Z" transform="translate(26.5 26.5) rotate(-180)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4.75,11.25h0c1.104,0,2,.896,2,2v2h-2c-1.104,0-2-.896-2-2h0c0-1.104,.896-2,2-2Z" transform="translate(-8.5 18) rotate(-90)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  'chart-bar': `<path d="m2.75,2.75v10c0,1.105.895,2,2,2h10.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m10.75,3.75h2c.5523,0,1,.4477,1,1v7h-4v-7c0-.5523.4477-1,1-1Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m6.75,7.25h3v4.5h-4v-3.5c0-.5523.4477-1,1-1Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  github: `<g class="nc-icon-wrapper" fill="currentColor"><path d="M16,2.345c7.735,0,14,6.265,14,14-.002,6.015-3.839,11.359-9.537,13.282-.7,.14-.963-.298-.963-.665,0-.473,.018-1.978,.018-3.85,0-1.312-.437-2.152-.945-2.59,3.115-.35,6.388-1.54,6.388-6.912,0-1.54-.543-2.783-1.435-3.762,.14-.35,.63-1.785-.14-3.71,0,0-1.173-.385-3.85,1.435-1.12-.315-2.31-.472-3.5-.472s-2.38,.157-3.5,.472c-2.677-1.802-3.85-1.435-3.85-1.435-.77,1.925-.28,3.36-.14,3.71-.892,.98-1.435,2.24-1.435,3.762,0,5.355,3.255,6.563,6.37,6.913-.403,.35-.77,.963-.893,1.872-.805,.368-2.818,.963-4.077-1.155-.263-.42-1.05-1.452-2.152-1.435-1.173,.018-.472,.665,.017,.927,.595,.332,1.277,1.575,1.435,1.978,.28,.787,1.19,2.293,4.707,1.645,0,1.173,.018,2.275,.018,2.607,0,.368-.263,.787-.963,.665-5.719-1.904-9.576-7.255-9.573-13.283,0-7.735,6.265-14,14-14Z"></path></g>`,
+  accessibility: `<circle cx="9" cy="2.25" r="1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="7.25" y1="16.5" x2="7.25" y2="6.24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="10.75" y1="6.24" x2="10.75" y2="16.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><path d="M2.75,5.75c1.751,.3,3.86,.531,6.25,.531,1.777,0,3.894-.128,6.25-.531" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1="7.25" y1="11.25" x2="10.75" y2="11.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  hourglass: `<path d="M4.75,2.25c0,3.86,.557,5.456,2.46,6.75-1.903,1.294-2.46,2.89-2.46,6.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M13.25,2.25c0,3.86-.557,5.456-2.46,6.75,1.903,1.294,2.46,2.89,2.46,6.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1="3.75" y1="2.25" x2="14.25" y2="2.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="3.75" y1="15.75" x2="14.25" y2="15.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  radio: `<circle cx="9" cy="9" r="1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle><path d="M5.641,12.359c-1.855-1.855-1.855-4.863,0-6.718" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3.52,14.48C.493,11.454,.493,6.546,3.52,3.52" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12.359,12.359c1.855-1.855,1.855-4.863,0-6.718" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.48,14.48c3.027-3.027,3.027-7.934,0-10.96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  laptop: `<path d="M4.25,14.75c-1.105,0-2-.895-2-2V4.75c0-1.105,.895-2,2-2H13.75c1.105,0,2,.895,2,2V12.75c0,1.105-.895,2-2,2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><line x1=".75" y1="14.75" x2="17.25" y2="14.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  note: `<rect x="1.75" y="2.75" width="14.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="5" y1="6.25" x2="13" y2="6.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="5" y1="11.75" x2="9.25" y2="11.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><line x1="5" y1="9" x2="13" y2="9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line>`,
+  dock: `<path d="m1.75,6.25h14.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m16.25,13.25V4.75c0-1.1046-.8954-2-2-2H3.75c-1.1046,0-2,.8954-2,2v8.5c0,1.1046.8954,2,2,2h10.5c1.1046,0,2-.8954,2-2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="m12.8874,10.5h-7.7748c-.3562,0-.6629.2514-.7328.6007l-.2011,1.0055c-.0925.4624.2612.8938.7328.8938h8.177c.4716,0,.8252-.4314.7328-.8938l-.2011-1.0055c-.0699-.3493-.3765-.6007-.7328-.6007Z" fill="currentColor" stroke="none"></path>`,
+  rocket: `<path d="M11.75 7.5C12.44 7.5 13 6.9404 13 6.25C13 5.5596 12.44 5 11.75 5C11.06 5 10.5 5.5596 10.5 6.25C10.5 6.9404 11.06 7.5 11.75 7.5Z" fill="currentColor" stroke="none"></path> <path d="M2.85699 12.4692C2.20309 12.7981 1.75 13.468 1.75 14.25V16.25H3.75C4.5317 16.25 5.2016 15.7971 5.5305 15.1433" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M13.1707 10.0588C16.6759 6.381 16.2472 2.0942 16.2108 1.7892C15.9049 1.7528 11.619 1.3241 7.94118 4.8293C5.71338 6.9526 4.96349 9.3233 4.74579 10.1164L7.88368 13.2543C8.67678 13.0366 11.0474 12.2865 13.1707 10.0588Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M8.26601 4.5279L6.892 4.2819C5.637 4.0569 4.737 3.959 4 5L1.75 8.2699C1.75 8.2699 3.3528 7.6568 5.5921 7.9669" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> <path d="M10.033 12.4078C10.3431 14.647 9.72998 16.2499 9.72998 16.2499L13 14C14.041 13.263 13.943 12.3629 13.718 11.1079L13.472 9.7339" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>`,
+  grid: `<rect x="2.75" y="2.75" width="4.5" height="4.5" rx="1" ry="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><rect x="10.75" y="2.75" width="4.5" height="4.5" rx="1" ry="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><rect x="2.75" y="10.75" width="4.5" height="4.5" rx="1" ry="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><rect x="10.75" y="10.75" width="4.5" height="4.5" rx="1" ry="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect>`,
+  'square-terminal': `<rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2" ry="2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="9.75" y1="12.25" x2="12.25" y2="12.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><polyline points="5.75 12.25 8.25 9.75 5.75 7.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  'arrow-up-right': `<line x1="14.25" y1="3.75" x2="3.75" y2="14.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></line><polyline points="8.24 3.75 14.25 3.75 14.25 9.76" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline>`,
+  stars: `<polyline points="14.8391 7.2124 16.25 5.837 12.363 5.272 10.625 1.75 9.7075 3.6088" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polyline><polygon points="7.375 5.495 9.113 9.017 13 9.582 10.187 12.323 10.851 16.194 7.375 14.366 3.899 16.194 4.563 12.323 1.75 9.582 5.637 9.017 7.375 5.495" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></polygon>`,
 };
 
 export const ICON_NAMES: readonly string[] = Object.keys(ICON_DATA);

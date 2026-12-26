@@ -109,7 +109,7 @@ mod tests {
         "name": "Bravo",
         "version": "1.0.0",
         "description": "b",
-        "icon": "⚡",
+        "icon": "icon:zap",
         "commands": [{"id": "main", "name": "Main", "mode": "view", "component": "MainView"}]
     }"#;
 
@@ -136,7 +136,7 @@ mod tests {
         assert_eq!(names, vec!["Alpha", "Bravo"]);
         assert_eq!(got[0].id, "com.a.alpha");
         assert_eq!(got[0].icon, None);
-        assert_eq!(got[1].icon, Some("⚡".to_string().into()));
+        assert_eq!(got[1].icon, Some("icon:zap".to_string().into()));
         assert_eq!(
             got[1].path,
             tmp.join("bravo").to_string_lossy().into_owned()

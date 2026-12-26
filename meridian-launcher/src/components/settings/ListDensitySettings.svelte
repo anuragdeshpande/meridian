@@ -35,7 +35,7 @@
       subtitle: t('settings.appearance.list_density_preview_builtin'),
     },
     {
-      icon: '☕',
+      icon: 'icon:coffee',
       title: t('settings.appearance.list_density_preview_snippet'),
       subtitle: t('settings.appearance.list_density_preview_snippet_sub'),
     },

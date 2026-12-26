@@ -23,15 +23,15 @@ import type { CalcResult } from '../../bindings';
 // All evaluation lives in Rust (src-tauri/src/calculator). This extension
 // only forwards the query and renders the results.
 const KIND_ICONS: Record<CalcResult['kind'], string> = {
-  math: '🧮',
-  unit: '📏',
-  currency: '💵',
-  date: '📅',
-  time: '🕒',
-  base: '🔢',
-  color: '🎨',
-  percent: '％',
-  ratio: '➗',
+  math: 'icon:calculator',
+  unit: 'icon:calc-units',
+  currency: 'icon:calc-currency',
+  date: 'icon:calc-date',
+  time: 'icon:calc-time',
+  base: 'icon:calc-base',
+  color: 'icon:palette',
+  percent: 'icon:calc-percent',
+  ratio: 'icon:calc-ratio',
 };
 
 type BaseFormat = 'DEC' | 'BIN' | 'OCT' | 'HEX';
@@ -124,7 +124,7 @@ class CalculatorExtension implements Extension {
       score: 1.0,
       title: r.value,
       subtitle: r.kind === 'color' ? splitColorQuery(trimmed).color : r.detail || trimmed,
-      icon: KIND_ICONS[r.kind] ?? '🧮',
+      icon: KIND_ICONS[r.kind] ?? 'icon:calculator',
       style: 'large',
       priority: 'top',
       primaryActionLabel: t('common.copy'),

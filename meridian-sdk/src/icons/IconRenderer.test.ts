@@ -1,15 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { renderIcon, listIcons, hasIcon, getIconData } from './IconRenderer';
+import { renderIcon, listIcons, hasIcon, getIconData, getIconViewBox } from './IconRenderer';
 import { ICON_DATA, ICON_NAMES } from './iconData';
 
 describe('IconRenderer', () => {
   describe('renderIcon', () => {
-    it('returns SVG string for valid icon name', () => {
+    it('returns SVG string for valid icon name using its native Nucleo viewBox', () => {
       const svg = renderIcon('calculator');
       expect(svg).toContain('<svg');
-      expect(svg).toContain('viewBox="0 0 24 24"');
+      expect(svg).toContain('viewBox="0 0 18 18"');
       expect(svg).toContain('stroke="currentColor"');
       expect(svg).toContain('</svg>');
+    });
+
+    it('uses non-default viewBox for core and social-media icons', () => {
+      expect(getIconViewBox('calculator')).toBe('0 0 18 18');
+      expect(getIconViewBox('bluetooth')).toBe('0 0 24 24');
+      expect(getIconViewBox('github')).toBe('0 0 32 32');
+      expect(renderIcon('bluetooth')).toContain('viewBox="0 0 24 24"');
+      expect(renderIcon('github')).toContain('viewBox="0 0 32 32"');
     });
 
     it('returns empty string for unknown icon name', () => {
@@ -76,7 +84,7 @@ describe('IconRenderer', () => {
     it('returns SVG content for existing icon', () => {
       const data = getIconData('calculator');
       expect(data).toBeDefined();
-      expect(data).toContain('<rect');
+      expect(data).toContain('<path');
     });
 
     it('returns undefined for nonexistent icon', () => {

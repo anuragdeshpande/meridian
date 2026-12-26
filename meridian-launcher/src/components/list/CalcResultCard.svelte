@@ -21,29 +21,53 @@
   } = $props();
 
   type CalcIconMeta = { color: string; label: string; name: string };
-  // Keys are the icons emitted by the calculator extension (one per CalcKind).
+  // Keys are Nucleo glyph names emitted by the calculator built-in (one per CalcKind).
   const CALC_ICONS = $derived<Record<string, CalcIconMeta>>({
-    '🧮': {
+    calculator: {
       color: 'var(--accent-primary)',
       label: t('components.calc_card.calculator'),
       name: 'calculator',
     },
-    '📏': { color: 'rgb(52,199,89)', label: t('components.calc_card.units'), name: 'calc-units' },
-    '💵': {
-      color: 'rgb(255,149,0)',
+    'calc-units': {
+      color: 'var(--accent-success)',
+      label: t('components.calc_card.units'),
+      name: 'calc-units',
+    },
+    'calc-currency': {
+      color: 'var(--accent-warning)',
       label: t('components.calc_card.currency'),
       name: 'calc-currency',
     },
-    '📅': { color: 'rgb(175,82,222)', label: t('components.calc_card.date'), name: 'calc-date' },
-    '🕒': { color: 'rgb(90,200,250)', label: t('components.calc_card.time'), name: 'calc-time' },
-    '🔢': { color: 'rgb(255,59,48)', label: t('components.calc_card.base'), name: 'calc-base' },
-    '🎨': { color: 'rgb(255,45,85)', label: t('components.calc_card.color'), name: 'palette' },
-    '％': {
-      color: 'rgb(88,86,214)',
+    'calc-date': {
+      color: 'var(--tile-purple)',
+      label: t('components.calc_card.date'),
+      name: 'calc-date',
+    },
+    'calc-time': {
+      color: 'var(--tile-teal)',
+      label: t('components.calc_card.time'),
+      name: 'calc-time',
+    },
+    'calc-base': {
+      color: 'var(--accent-danger)',
+      label: t('components.calc_card.base'),
+      name: 'calc-base',
+    },
+    palette: {
+      color: 'var(--tile-pink)',
+      label: t('components.calc_card.color'),
+      name: 'palette',
+    },
+    'calc-percent': {
+      color: 'var(--tile-blue)',
       label: t('components.calc_card.percent'),
       name: 'calc-percent',
     },
-    '➗': { color: 'rgb(0,199,190)', label: t('components.calc_card.ratio'), name: 'calc-ratio' },
+    'calc-ratio': {
+      color: 'var(--tile-teal)',
+      label: t('components.calc_card.ratio'),
+      name: 'calc-ratio',
+    },
   });
   const CALC_ICON_FALLBACK: CalcIconMeta = {
     color: 'var(--accent-primary)',
@@ -51,15 +75,15 @@
     name: 'calculator',
   };
 
-  // The calculator tags each result kind with an emoji icon.
+  // The calculator tags each result kind with a Nucleo glyph icon.
   const glyph = $derived.by(() => {
     const icon = toResolvedIcon(item.icon);
-    return icon?.kind === 'emoji' ? icon.value : '';
+    return icon?.kind === 'glyph' ? icon.name : '';
   });
   const calc = $derived(CALC_ICONS[glyph] || CALC_ICON_FALLBACK);
   // Color results are already valid CSS (#hex / rgb() / hsl()), so the
   // value itself paints the swatch.
-  const swatch = $derived(glyph === '🎨' ? item.title : null);
+  const swatch = $derived(glyph === 'palette' ? item.title : null);
   // The expression is the typed color, so its notation names the format.
   const inputFormat = $derived(colorFormatOf(item.subtitle ?? '') ?? '');
 
@@ -188,7 +212,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-4) var(--space-5-5) var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-3);
   }
   .calc-header-left {
     display: flex;
@@ -239,8 +263,8 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1-5);
-    padding: var(--space-5-5) var(--space-7) var(--space-7);
+    gap: var(--space-1);
+    padding: var(--space-5) var(--space-7) var(--space-7);
     min-width: 0;
   }
   .calc-divider {

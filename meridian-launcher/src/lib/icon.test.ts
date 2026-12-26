@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { iconUrlExtensionId, toResolvedIcon } from './icon';
 
 describe('toResolvedIcon', () => {
-  it('classifies host strings', () => {
+  it('classifies host strings and normalizes legacy emojis to Nucleo glyphs', () => {
     expect(toResolvedIcon('icon:timer')).toEqual({ kind: 'glyph', name: 'timer' });
-    expect(toResolvedIcon('🍅')).toEqual({ kind: 'emoji', value: '🍅' });
+    expect(toResolvedIcon('🍅')).toEqual({ kind: 'glyph', name: 'clock' });
+    expect(toResolvedIcon('🔗')).toEqual({ kind: 'glyph', name: 'link' });
+    expect(toResolvedIcon('🌐')).toEqual({ kind: 'glyph', name: 'globe' });
     expect(toResolvedIcon('meridian-thumb://localhost/a.png')).toEqual({
       kind: 'image',
       src: 'meridian-thumb://localhost/a.png',

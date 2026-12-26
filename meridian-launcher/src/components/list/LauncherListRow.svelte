@@ -7,7 +7,6 @@
     type ListDensity,
   } from '../../lib/launcher/listDensity';
   import { settingsService } from '../../services/settings/settingsService.svelte';
-  import { isBuiltInFeature } from '../../services/extension/extensionDiscovery';
   import { toDisplayKeys } from '../../built-in-features/shortcuts/shortcutFormatter';
   import AppIcon from '../base/AppIcon.svelte';
   import KeyboardHint from '../base/KeyboardHint.svelte';
@@ -88,12 +87,15 @@
   const d = $derived(density ?? resolveListDensity(settingsService.currentSettings.appearance));
   const resolvedIcon = $derived(toResolvedIcon(icon));
   const opticalSize = $derived(Math.round(d.iconSize * OPTICAL_ICON_RATIO));
-  // Built-in feature icons are full-bleed squircles, unlike padded macOS app icons.
+  // Built-in features, Tier-2 extension squircles, remote icons, and cached
+  // favicons are full-bleed square assets — shrink them to `opticalSize` so
+  // they align with the visible inner squircle of padded macOS app icons.
   const fullBleed = $derived(
     resolvedIcon?.kind === 'glyph' ||
       resolvedIcon?.kind === 'emoji' ||
+      resolvedIcon?.kind === 'remote' ||
       (resolvedIcon?.kind === 'image' &&
-        isBuiltInFeature(iconUrlExtensionId(resolvedIcon.src) ?? '')),
+        (iconUrlExtensionId(resolvedIcon.src) !== null || resolvedIcon.src.includes('/remote-'))),
   );
   const iconSize = $derived(fullBleed ? opticalSize : d.iconSize);
 </script>
@@ -206,11 +208,6 @@
     align-items: center;
     width: 100%;
     gap: var(--row-gap);
-  }
-
-  /* Emoji/text icons stay muted, as before AppIcon. */
-  .row-shell :global(.app-icon-emoji) {
-    color: var(--text-secondary);
   }
 
   .row-body {

@@ -227,6 +227,70 @@ pub fn resolve_icon(
     resolve_icon_for_platform(raw, extension_id, allow_remote, cfg!(target_os = "windows"))
 }
 
+/// Deterministic boundary adapter mapping legacy emoji or bare symbols to a
+/// semantic Nucleo glyph name so emojis never render as launcher icons.
+/// `ResolvedIcon::Emoji` remains on the wire enum for beta compatibility.
+pub fn emoji_or_bare_to_glyph(raw: &str) -> &'static str {
+    let trimmed = raw.trim();
+    match trimmed {
+        "🔗" => "link",
+        "🌐" | "🌍" | "🌎" | "🌏" => "globe",
+        "🐙" => "github",
+        "📖" | "📚" => "book",
+        "🔍" | "🔎" => "search",
+        "📁" | "📂" => "folder",
+        "📝" | "📄" | "📜" => "file-text",
+        "📋" => "clipboard",
+        "⚡" | "⚡️" | "🔥" => "zap",
+        "🛠" | "🛠️" | "🔧" | "🔨" => "dev-tools",
+        "⚙" | "⚙️" => "settings",
+        "🧮" => "calculator",
+        "📏" => "calc-units",
+        "💵" | "💰" => "calc-currency",
+        "📅" | "📆" => "calc-date",
+        "🕒" | "🕐" | "⏱" | "⏱️" | "🍅" => "clock",
+        "🔢" => "calc-base",
+        "🎨" => "palette",
+        "％" => "calc-percent",
+        "➗" => "calc-ratio",
+        "✨" | "✦" | "✳" | "▲" | "💡" => "sparkles",
+        "✏" | "✏️" => "pencil",
+        "🗑" | "🗑️" => "trash",
+        "💬" => "ai-chat",
+        "⛔" | "❌" => "x-circle",
+        "✅" => "check-circle",
+        "✓" => "check",
+        "✗" | "✕" => "x",
+        "🧪" => "flask",
+        "➕" => "plus",
+        "📥" => "download",
+        "📤" => "upload",
+        "🔄" => "refresh",
+        "🔑" => "key",
+        "🔒" => "lock",
+        "🛡" | "🛡️" => "shield",
+        "📱" => "window",
+        "🖥" | "🖥️" => "display",
+        "🤖" => "bot",
+        "🧩" => "puzzle",
+        "☕" => "coffee",
+        "⚠" | "⚠️" => "alert-triangle",
+        "👤" => "user",
+        "🔌" => "plug",
+        "🎵" | "🎧" => "music",
+        "🎬" => "play",
+        "✉" | "✉️" => "mail",
+        "⌨" | "⌨️" => "keyboard",
+        "⭐" => "star",
+        "📌" => "pin",
+        "🔖" => "bookmark",
+        "🚀" => "rocket",
+        "❤" | "❤️" => "heart",
+        "❯_" => "terminal",
+        _ => "command",
+    }
+}
+
 fn resolve_icon_for_platform(
     raw: &str,
     extension_id: Option<&str>,
@@ -259,7 +323,10 @@ fn resolve_icon_for_platform(
     if looks_like_path(raw) {
         return bundled_file(raw, extension_id?, is_windows);
     }
-    Some(ResolvedIcon::Emoji { value: raw.into() })
+    Some(ResolvedIcon::Glyph {
+        name: emoji_or_bare_to_glyph(raw).into(),
+        color: None,
+    })
 }
 
 fn looks_like_path(raw: &str) -> bool {
@@ -342,8 +409,16 @@ mod tests {
         );
         assert_eq!(
             resolve_icon("🍅", None, false),
-            Some(ResolvedIcon::Emoji {
-                value: "🍅".into()
+            Some(ResolvedIcon::Glyph {
+                name: "clock".into(),
+                color: None,
+            })
+        );
+        assert_eq!(
+            resolve_icon("🔗", None, false),
+            Some(ResolvedIcon::Glyph {
+                name: "link".into(),
+                color: None,
             })
         );
         assert_eq!(resolve_icon("  ", None, false), None);

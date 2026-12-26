@@ -159,7 +159,7 @@
     actionService.registerAction({
       id: 'mcp:import-submit',
       label,
-      icon: '📥',
+      icon: 'icon:download',
       shortcut: 'Mod+Enter',
       primary: true,
       category: t('categories.mcp'),
@@ -182,7 +182,7 @@
     actionService.registerAction({
       id: 'mcp:parse-json',
       label: t('features.mcp.ui.parse'),
-      icon: '🔍',
+      icon: 'icon:search',
       shortcut: 'Mod+Shift+P',
       category: t('categories.mcp'),
       extensionId: 'mcp',

@@ -579,24 +579,20 @@ If two components look like they both fit, pick the more specific one.
 
 ### Built-in Feature & Extension Icon Standards (Squircle Assets)
 
-Built-in features and extensions provide custom 512×512 icons (`assets/icon.svg` and `assets/icon.png`) rendered as squircle tiles across the launcher and Settings.
+Built-in features and extensions provide custom 512×512 icons (`assets/icon.svg` and `assets/icon.png`) rendered as squircle tiles across the launcher and Settings. Generate them via `node scripts/generate-feature-icons.mjs`.
 
-1. **Flat Solid Background Colors**:
-   - Use bold, vibrant solid colors (e.g., `#0D9488` Teal, `#F59E0B` Amber, `#4F46E5` Indigo, `#E11D48` Crimson, `#7C3AED` Purple, `#334155` Slate).
-   - **Never use multi-stop gradients with dark/muddy falloffs** or milky radial top-sheens (`opacity: 0.2–0.3`). Gradients destroy edge definition on dark launcher backgrounds and wash out small-scale contrast.
-   - Use a 2px subtle specular rim stroke (`linearGradient` from `#FFFFFF` 40% to `#000000` 15%) for crisp boundary definition across both dark and light modes.
-2. **~19% Optical Margin Sweet-Spot**:
-   - The primary glyph must cover **~62%–65% of the squircle width** (`~276px` inside a `448px` viewBox `32 32 448 448`, leaving `~86px` or `~19%` outer padding).
-   - Avoid cramped glyphs (>75% coverage hugging the rim) and floating tiny glyphs (<50% coverage).
+1. **5-Stop HSV/HSB Hue-Arc Gradient Backgrounds**:
+   - Every squircle uses a vibrant 5-stop shortest-arc HSV/HSB hue-arc linear gradient (`(0%,0%) → (100%,100%)`) so colors travel cleanly _around_ the color wheel without muddy gray midpoints (matching Archipelago's `StorePrototypeCatalog.hueArcColors` standard).
+   - Add a 2px subtle specular rim stroke (`linearGradient` from `#FFFFFF` 38% to `#000000` 14%) for crisp boundary definition across both dark and light modes.
+   - Master app icon uses Meridian's canonical Cobalt → Indigo → Violet (`#3B82F6` → `#8B5CF6`) hue arc; menu bar template (`MenuBarIconTemplate36x36.png`) remains pure monochrome black.
+2. **Uniform ~55% Optical Hero Bounds**:
+   - Centered white `#FFFFFF` **Nucleo `core` 32px glyph** scaled uniformly to `248px` inside the `448px` squircle (`viewBox="32 32 448 448"`, `rx="104"`), leaving generous even breathing room around every icon.
+   - Secondary `data-color="color-2"` shapes render at `opacity="0.82"` for subtle two-tone depth.
 3. **Single-Container Discipline**:
-   - The squircle tile is already the container. Never place an inner rounded container (such as a 3D keycap box or nested squircle) inside the tile. The primary glyph (e.g., the `⌘` Command symbol, calculator body, or gear) sits directly on the tile surface.
-4. **Micro-Scale Legibility (24px–32px Threshold)**:
-   - When drawing documents, clipboards, or cards with text lines, foreground content on pure white paper (`#FFFFFF`) MUST use dark slate tones (`#0F172A`, `#1E293B`, `#334155`, `#475569`).
-   - Never use pale pastel grays (`#CBD5E1` or lighter) for lines or clamps — subpixel antialiasing turns them into invisible smudges at launcher row scale.
-   - Use distinct silhouettes (e.g., dark obsidian clamps, multi-type category pills) to anchor the object's metaphor.
-5. **Full-Fidelity Headless Browser Rasterization**:
+   - The squircle tile is already the container. Never place an inner rounded container (such as a 3D keycap box or nested squircle) inside the tile.
+4. **Full-Fidelity Headless Browser Rasterization**:
    - macOS CLI `sips` (Apple ImageIO) **silently strips and discards all SVG `<filter>` tags** (`<feDropShadow>`, `<feGaussianBlur>`, glow merges).
-   - All `icon.png` rasterization MUST be performed using a headless browser engine (such as headless Google Chrome/Blink) to ensure drop shadows, physical depth, and radiant glow auras render accurately into the PNG.
+   - All `icon.png` rasterization MUST be performed using a headless browser engine (headless Google Chrome/Blink via `scripts/generate-feature-icons.mjs`) with an unclipped filter region (`x="-35%" y="-35%" width="170%" height="170%"`) so soft drop shadows render cleanly into the transparent PNG.
 
 ---
 

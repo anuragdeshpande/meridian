@@ -1,4 +1,5 @@
 import { createPersistence } from '../../lib/persistence/extensionStore';
+import { emojiOrBareToGlyph } from '../../lib/icon';
 
 export type PortalMode = 'quicklink' | 'portal';
 
@@ -19,6 +20,75 @@ export interface Portal {
 
 const QUERY_PLACEHOLDER_RE = /\{(?:query|argument)(?:\s|=|\||\}|$)/i;
 
+function isLocalPathUrl(url: string): boolean {
+  const trimmed = url.trim();
+  const lower = trimmed.toLowerCase();
+  return (
+    trimmed.startsWith('~/') ||
+    trimmed.startsWith('/') ||
+    lower.startsWith('file://') ||
+    /^[a-z]:[\\/]/i.test(trimmed) ||
+    trimmed.startsWith('\\\\')
+  );
+}
+
+/**
+ * Infers a clean Nucleo `icon:*` identifier for a portal/quicklink from its URL and mode.
+ */
+export function inferPortalIcon(url: string, mode?: PortalMode): string {
+  const trimmed = url.trim();
+  const lower = trimmed.toLowerCase();
+  if (isLocalPathUrl(trimmed)) return 'icon:folder';
+  if (lower.startsWith('mailto:')) return 'icon:mail';
+  try {
+    const host = new URL(trimmed).hostname.toLowerCase();
+    if (host === 'github.com' || host.endsWith('.github.com')) return 'icon:github';
+    if (host.includes('wikipedia.org')) return 'icon:book';
+    if (host.includes('youtube.com') || host === 'youtu.be') return 'icon:play';
+    if (host.includes('music.apple.com') || host.includes('spotify.com')) return 'icon:music';
+    if (host.includes('mail.google.com') || host.includes('outlook.')) return 'icon:mail';
+  } catch {
+    // Template URL with placeholders — fall through to mode-based default.
+  }
+  const resolvedMode = mode ?? (QUERY_PLACEHOLDER_RE.test(trimmed) ? 'portal' : 'quicklink');
+  return resolvedMode === 'portal' ? 'icon:globe' : 'icon:link';
+}
+
+function isAllowedPortalIconString(icon: string): boolean {
+  return (
+    icon.startsWith('icon:') ||
+    icon.startsWith('data:image/') ||
+    icon.startsWith('meridian-icon://') ||
+    icon.startsWith('http://meridian-icon.localhost/') ||
+    icon.startsWith('https://')
+  );
+}
+
+/**
+ * Normalizes a persisted or imported portal icon so legacy emoji icons
+ * automatically migrate to crisp Nucleo `icon:*` glyphs.
+ */
+export function normalizePortalIcon(
+  raw: string | undefined,
+  url: string,
+  mode?: PortalMode,
+): string {
+  const trimmed = raw?.trim() ?? '';
+  if (!trimmed) return inferPortalIcon(url, mode);
+  if (isAllowedPortalIconString(trimmed)) return trimmed;
+  // Generic legacy link/globe emojis defer to URL-aware inference.
+  if (
+    trimmed === '🔗' ||
+    trimmed === '🌐' ||
+    trimmed === '🌍' ||
+    trimmed === '🌎' ||
+    trimmed === '🌏'
+  ) {
+    return inferPortalIcon(url, mode);
+  }
+  return `icon:${emojiOrBareToGlyph(trimmed)}`;
+}
+
 /**
  * Resolves whether a saved link behaves as a direct Quicklink or an interactive
  * Live Search Portal. Imported/legacy items without an explicit `mode` behave
@@ -36,24 +106,37 @@ const DEFAULT_PORTALS: Omit<Portal, 'createdAt'>[] = [
     id: 'default-search-google',
     name: 'Search Google',
     url: 'https://google.com/search?q={query}',
-    icon: '🌐',
+    icon: 'icon:globe',
     mode: 'portal',
   },
   {
     id: 'default-search-github',
     name: 'Search GitHub',
     url: 'https://github.com/search?q={query}',
-    icon: '🐙',
+    icon: 'icon:github',
     mode: 'portal',
   },
   {
     id: 'default-search-wikipedia',
     name: 'Search Wikipedia',
     url: 'https://en.wikipedia.org/wiki/{query}',
-    icon: '📖',
+    icon: 'icon:book',
     mode: 'portal',
   },
 ];
+
+function migratePortalIcons(list: Portal[]): { portals: Portal[]; changed: boolean } {
+  let changed = false;
+  const migrated = list.map((portal) => {
+    const normalized = normalizePortalIcon(portal.icon, portal.url, portal.mode);
+    if (normalized !== portal.icon) {
+      changed = true;
+      return { ...portal, icon: normalized };
+    }
+    return portal;
+  });
+  return { portals: migrated, changed };
+}
 
 function seedDefaults(): Portal[] {
   return DEFAULT_PORTALS.map((p) => ({ ...p, createdAt: Date.now() }));
@@ -94,7 +177,7 @@ class PortalStoreClass {
 
   constructor() {
     const syncData = persistence.loadSync([]);
-    this.portals = syncData.length > 0 ? syncData : seedDefaults();
+    this.portals = syncData.length > 0 ? migratePortalIcons(syncData).portals : seedDefaults();
   }
 
   async init() {
@@ -106,10 +189,12 @@ class PortalStoreClass {
       await persistence.save(data);
     } else {
       // Deduplicate by id — heals snapshots that accumulated duplicate defaults
+      const originalLength = data.length;
       const seen = new Set<string>();
       const deduped = data.filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
-      if (deduped.length !== data.length) {
-        data = deduped;
+      const { portals: migrated, changed } = migratePortalIcons(deduped);
+      data = migrated;
+      if (deduped.length !== originalLength || changed) {
         await persistence.save(data);
       }
     }
@@ -215,7 +300,7 @@ class PortalStoreClass {
         id: crypto.randomUUID(),
         name,
         url,
-        icon: item.icon?.trim() || '🔗',
+        icon: normalizePortalIcon(item.icon, url, item.mode),
         mode: item.mode ?? 'quicklink',
         openWith: item.openWith?.trim() || undefined,
         tags: item.tags?.map((t) => t.trim()).filter(Boolean),

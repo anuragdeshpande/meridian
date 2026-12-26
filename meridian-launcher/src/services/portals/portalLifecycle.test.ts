@@ -35,6 +35,7 @@ vi.mock('./portalStore.svelte', () => ({
     if (portal.mode === 'quicklink' || portal.mode === 'portal') return portal.mode;
     return /\{(?:query|argument)(?:\s|=|\||\}|$)/i.test(portal.url) ? 'portal' : 'quicklink';
   },
+  normalizePortalIcon: (raw: string | undefined) => (raw?.startsWith('icon:') ? raw : 'icon:globe'),
   portalStore: {
     portals: [],
     getAll: vi.fn(() => []),

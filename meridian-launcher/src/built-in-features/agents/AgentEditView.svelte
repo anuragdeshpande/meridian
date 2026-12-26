@@ -8,6 +8,7 @@
     FormView,
     SearchableSelect,
     Button,
+    Icon,
     Input,
   } from '../../components';
   import { agentsManager } from './agentsManager.svelte';
@@ -564,12 +565,14 @@
                       <button
                         class="icon-button"
                         onclick={() => promoteItem(item[0])}
-                        title={t('features.agents.edit.promote')}>✨</button
+                        title={t('features.agents.edit.promote')}
+                        ><Icon name="sparkles" size={14} /></button
                       >
                       <button
                         class="icon-button"
                         onclick={() => deleteItem(item[0])}
-                        title={t('features.agents.edit.delete_cache')}>🗑️</button
+                        title={t('features.agents.edit.delete_cache')}
+                        ><Icon name="trash" size={14} /></button
                       >
                     </div>
                   </div>

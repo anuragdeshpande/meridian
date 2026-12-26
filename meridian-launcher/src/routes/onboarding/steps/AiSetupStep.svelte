@@ -7,7 +7,7 @@
   import { onboardingNav } from '../onboardingNav.svelte';
   import { aiCheckCliStatus } from '../../../lib/ipc/commands';
   import type { CliStatus } from '../../../bindings';
-  import { Button, Card, Badge } from '../../../components';
+  import { Button, Card, Badge, Icon } from '../../../components';
   import { t } from '../../../services/i18n';
   import { connectCliProvider } from './aiSetup';
 
@@ -33,7 +33,7 @@
       binary: 'codex',
       defaultModel: 'gpt-5-codex',
       fallbackModel: 'gpt-5-codex',
-      icon: '✦',
+      icon: 'icon:sparkles',
     },
     {
       id: 'google',
@@ -41,7 +41,7 @@
       binary: 'agy',
       defaultModel: 'gemini-2.5-pro',
       fallbackModel: 'gemini-2.5-pro',
-      icon: '▲',
+      icon: 'icon:zap',
     },
     {
       id: 'anthropic',
@@ -49,7 +49,7 @@
       binary: 'claude',
       defaultModel: 'sonnet',
       fallbackModel: 'sonnet',
-      icon: '✳',
+      icon: 'icon:bot',
     },
   ] as const;
 
@@ -156,21 +156,21 @@
   <div class="superpowers-grid">
     <div class="superpower-card">
       <div class="superpower-card__header">
-        <span class="superpower-icon" aria-hidden="true">⚡️</span>
+        <span class="superpower-icon" aria-hidden="true"><Icon name="zap" size={16} /></span>
         <span class="superpower-title">{t('onboarding.ai_step_feature_zero_key')}</span>
       </div>
       <p class="superpower-desc">{t('onboarding.ai_step_cli_detected_sub')}</p>
     </div>
     <div class="superpower-card">
       <div class="superpower-card__header">
-        <span class="superpower-icon" aria-hidden="true">🌐</span>
+        <span class="superpower-icon" aria-hidden="true"><Icon name="globe" size={16} /></span>
         <span class="superpower-title">{t('onboarding.ai_step_feature_web_search')}</span>
       </div>
       <p class="superpower-desc">{t('onboarding.ai_step_feature_web_search_desc')}</p>
     </div>
     <div class="superpower-card">
       <div class="superpower-card__header">
-        <span class="superpower-icon" aria-hidden="true">🔌</span>
+        <span class="superpower-icon" aria-hidden="true"><Icon name="plug" size={16} /></span>
         <span class="superpower-title">{t('onboarding.ai_step_feature_mcp')}</span>
       </div>
       <p class="superpower-desc">{t('onboarding.ai_step_feature_mcp_desc')}</p>

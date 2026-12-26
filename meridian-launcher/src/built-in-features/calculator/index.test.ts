@@ -42,7 +42,7 @@ describe('calculator extension (thin presenter)', () => {
     expect(results[0].subtitle).toBe('2+2');
     expect(results[0].priority).toBe('top');
     expect(results[0].style).toBe('large');
-    expect(results[0].icon).toBe('🧮');
+    expect(results[0].icon).toBe('icon:calculator');
   });
 
   it('picks kind-specific icons', async () => {
@@ -53,8 +53,8 @@ describe('calculator extension (thin presenter)', () => {
     vi.mocked(invokeSafe).mockResolvedValueOnce(rust);
 
     const results = await calculator.searchRows('whatever');
-    expect(results[0].icon).toBe('🕒');
-    expect(results[1].icon).toBe('🎨');
+    expect(results[0].icon).toBe('icon:calc-time');
+    expect(results[1].icon).toBe('icon:palette');
   });
 
   it('color rows show the query as expression and carry HEX/RGB/HSL in their payload', async () => {

@@ -28,7 +28,7 @@
     actionService.registerAction({
       id: 'mcp:empty-install',
       label: t('features.mcp.act.install'),
-      icon: '➕',
+      icon: 'icon:plus',
       shortcut: 'Enter',
       primary: true,
       category: t('categories.mcp'),

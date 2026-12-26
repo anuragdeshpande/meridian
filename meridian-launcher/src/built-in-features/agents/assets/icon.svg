@@ -1,51 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="32 32 448 448">
   <defs>
-    <linearGradient id="specularRim" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.4"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.15"/>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C3AED" />
+      <stop offset="25%" stop-color="#8D35E7" />
+      <stop offset="50%" stop-color="#9F30E0" />
+      <stop offset="75%" stop-color="#B02BDA" />
+      <stop offset="100%" stop-color="#C026D3" />
     </linearGradient>
-
-    <!-- Punchy Element Drop Shadow -->
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#2E1065" flood-opacity="0.8"/>
-    </filter>
-
-    <!-- Radiant AI Core Glow -->
-    <filter id="coreGlow" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="16" result="blur1"/>
-      <feGaussianBlur stdDeviation="8" result="blur2"/>
-      <feMerge>
-        <feMergeNode in="blur1"/>
-        <feMergeNode in="blur2"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <linearGradient id="specularRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+    </linearGradient>
+    <filter id="glyphShadow" filterUnits="userSpaceOnUse" x="32" y="32" width="448" height="448">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.28" />
     </filter>
   </defs>
-
-  <!-- Solid Flat Purple Squircle -->
-  <rect x="32" y="32" width="448" height="448" rx="104" fill="#7C3AED"/>
-  <rect x="33" y="33" width="446" height="446" rx="103" fill="none" stroke="url(#specularRim)" stroke-width="2"/>
-
-  <g transform="translate(-38.4 -38.4) scale(1.15)">
-    <!-- Orbital Synapse Rings -->
-    <g filter="url(#shadow)">
-      <ellipse cx="256" cy="256" rx="140" ry="50" fill="none" stroke="#F472B6" stroke-width="5" stroke-opacity="0.55" transform="rotate(-30 256 256)"/>
-      <ellipse cx="256" cy="256" rx="140" ry="50" fill="none" stroke="#A78BFA" stroke-width="5" stroke-opacity="0.55" transform="rotate(30 256 256)"/>
-    </g>
-
-    <!-- Radiant AI Glow Aura Behind Spark -->
-    <path d="M 256, 170 Q 256, 256 342, 256 Q 256, 256 256, 342 Q 256, 256 170, 256 Q 256, 256 256, 170 Z"
-          fill="#F472B6" opacity="0.9" filter="url(#coreGlow)"/>
-
-    <!-- Central AI Master Spark (✦) -->
-    <path d="M 256, 170 Q 256, 256 342, 256 Q 256, 256 256, 342 Q 256, 256 170, 256 Q 256, 256 256, 170 Z"
-          fill="#FFFFFF" filter="url(#shadow)"/>
-
-    <!-- Orbiting Subagent Nodes -->
-    <g filter="url(#shadow)">
-      <circle cx="360" cy="195" r="14" fill="#38BDF8"/>
-      <circle cx="152" cy="317" r="14" fill="#F472B6"/>
-      <circle cx="256" cy="256" r="10" fill="#FDE047"/>
+  <rect x="32" y="32" width="448" height="448" rx="104" fill="url(#bg)" />
+  <rect x="33" y="33" width="446" height="446" rx="103" fill="none" stroke="url(#specularRim)" stroke-width="2" />
+  <g filter="url(#glyphShadow)">
+    <g transform="translate(132.0 132.0) scale(7.7500)">
+      <path d="M22 13L19.3 19.3L13 22L19.3 24.7L22 31L24.7 24.7L31 22L24.7 19.3L22 13Z" fill="#FFFFFF"></path> <path d="M10 1L7.3 7.3L1 10L7.3 12.7L10 19L12.7 12.7L19 10L12.7 7.3L10 1Z" fill="#FFFFFF"></path> <path d="M27.15 4.85L25.5 1L23.85 4.85L20 6.5L23.85 8.15L25.5 12L27.15 8.15L31 6.5L27.15 4.85Z" fill="#FFFFFF" fill-opacity="0.82"></path> <path d="M8.15 23.85L6.5 20L4.85 23.85L1 25.5L4.85 27.15L6.5 31L8.15 27.15L12 25.5L8.15 23.85Z" fill="#FFFFFF" fill-opacity="0.82"></path>
     </g>
   </g>
 </svg>

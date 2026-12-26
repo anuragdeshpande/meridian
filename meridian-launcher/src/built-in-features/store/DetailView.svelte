@@ -9,6 +9,7 @@
     StatusDot,
     Badge,
     WarningBanner,
+    Icon,
   } from '../../components';
   import { actionService } from '../../services/action/actionService.svelte';
   import { ActionContext } from 'meridian-sdk/contracts';
@@ -475,7 +476,9 @@
       <div class="p-6">
         <EmptyState message={t('common.error')} description={error}>
           {#snippet icon()}
-            <span style="color: var(--accent-danger);">⚠️</span>
+            <span style="color: var(--accent-danger);"
+              ><Icon name="alert-triangle" size={32} /></span
+            >
           {/snippet}
         </EmptyState>
       </div>
@@ -497,7 +500,7 @@
               <span class="flex items-center gap-1.5 text-[var(--text-primary)]">
                 <span
                   class="w-5 h-5 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center"
-                  style="font-size: var(--font-size-2xs);">👤</span
+                  ><Icon name="user" size={12} /></span
                 >
                 {extensionDetail?.author?.name || 'Unknown'}
               </span>

@@ -2,6 +2,7 @@
   import { onDestroy, tick, type Snippet } from 'svelte';
   import Input from '../base/Input.svelte';
   import AppIcon from '../base/AppIcon.svelte';
+  import Icon from '../base/Icon.svelte';
   import EmptyState from '../feedback/EmptyState.svelte';
   import { viewManager } from '../../services/extension/viewManager.svelte';
   import type { IconSource } from '../../lib/icon';
@@ -347,7 +348,7 @@
                 {/if}
               </span>
               {#if opt.value === value}
-                <span class="option-check" aria-hidden="true">✓</span>
+                <span class="option-check" aria-hidden="true"><Icon name="check" size={13} /></span>
               {/if}
             </button>
           </li>

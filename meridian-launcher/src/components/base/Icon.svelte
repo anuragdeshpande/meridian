@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { icons } from '../../lib/icons';
+  import { getIconViewBox, icons } from '../../lib/icons';
   import { archipelagoIconService } from '../../services/icon/archipelagoIconService.svelte';
 
   let {
@@ -14,27 +14,24 @@
     strokeWidth?: number;
   } = $props();
 
-  const customSvg = $derived(archipelagoIconService.getSvg(name));
+  const builtInPath = $derived(icons[name]);
+  const builtInViewBox = $derived(getIconViewBox(name));
+  // Render bundled Nucleo UI icons synchronously to avoid flash-of-fallback;
+  // only query Archipelago's local Icon API for unknown third-party icon names.
+  const customSvg = $derived(builtInPath ? null : archipelagoIconService.getSvg(name));
 
   $effect(() => {
-    if (import.meta.env.DEV && !icons[name] && !customSvg) {
+    if (import.meta.env.DEV && !builtInPath && !customSvg) {
       console.warn(`Icon: unrecognized icon name "${name}" — rendering a blank placeholder.`);
     }
   });
 </script>
 
-{#if customSvg}
-  <span
-    class="archipelago-icon {className}"
-    style="width: {size}px; height: {size}px; --nucleo-stroke-width: {strokeWidth};"
-  >
-    {@html customSvg}
-  </span>
-{:else if icons[name]}
+{#if builtInPath}
   <svg
     width={size}
     height={size}
-    viewBox="0 0 24 24"
+    viewBox={builtInViewBox}
     fill="none"
     stroke="currentColor"
     stroke-width={strokeWidth}
@@ -42,8 +39,15 @@
     stroke-linejoin="round"
     class={className}
   >
-    {@html icons[name]}
+    {@html builtInPath}
   </svg>
+{:else if customSvg}
+  <span
+    class="archipelago-icon {className}"
+    style="width: {size}px; height: {size}px; --nucleo-stroke-width: {strokeWidth};"
+  >
+    {@html customSvg}
+  </span>
 {:else}
   <span class="inline-block" style="width: {size}px; height: {size}px;"></span>
 {/if}

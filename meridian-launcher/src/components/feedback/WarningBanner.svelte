@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Icon from '../base/Icon.svelte';
 
   let {
     children,
@@ -11,7 +12,7 @@
 </script>
 
 <div class="warning-banner">
-  <div class="banner-icon">⚠️</div>
+  <div class="banner-icon"><Icon name="alert-triangle" size={16} /></div>
   <div class="banner-content">
     {@render children()}
     {#if actions}
@@ -34,7 +35,9 @@
   }
 
   .banner-icon {
-    font-size: var(--font-size-lg);
+    display: inline-flex;
+    align-items: center;
+    color: var(--accent-warning);
     margin-top: var(--space-0-5);
     flex-shrink: 0;
   }

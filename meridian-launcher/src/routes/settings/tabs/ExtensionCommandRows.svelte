@@ -164,7 +164,7 @@
             void removeAlias(cmd);
           }}
         >
-          ✕
+          <Icon name="x" size={12} />
         </button>
       {:else}
         <button
@@ -201,7 +201,7 @@
             void removeShortcut(cmd);
           }}
         >
-          ✕
+          <Icon name="x" size={12} />
         </button>
       {:else}
         <button

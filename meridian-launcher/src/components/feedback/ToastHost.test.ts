@@ -25,6 +25,7 @@ vi.mock('../../services/notification/notificationService', () => ({
   notificationService: {},
 }));
 vi.mock('../index', async () => ({
+  Icon: (await import('../base/Icon.svelte')).default,
   IconButton: (await import('../base/IconButton.svelte')).default,
 }));
 

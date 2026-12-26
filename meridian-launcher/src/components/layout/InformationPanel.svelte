@@ -9,7 +9,7 @@
     activeViewManifest?: ExtendedManifest | null;
   } = $props();
 
-  let icon = $derived(activeViewManifest?.resolvedIcon ?? '🧩');
+  let icon = $derived(activeViewManifest?.resolvedIcon ?? 'icon:puzzle');
   let name = $derived(activeViewManifest?.name ?? '');
 </script>
 

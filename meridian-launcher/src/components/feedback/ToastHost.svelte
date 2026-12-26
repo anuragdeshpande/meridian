@@ -2,12 +2,12 @@
   import { t } from '../../services/i18n';
   import { feedbackService } from '../../services/feedback/feedbackService.svelte';
   import { fadeIn } from '$lib/transitions';
-  import { IconButton } from '../index';
+  import { Icon, IconButton } from '../index';
 </script>
 
 {#snippet announcementBody(announcement: NonNullable<typeof feedbackService.activeAnnouncement>)}
   <span class="toast-icon" aria-hidden="true">
-    <span class="symbol">✦</span>
+    <Icon name="sparkles" size={15} />
   </span>
   <div class="toast-text">
     <span class="toast-title">{announcement.title}</span>
@@ -40,7 +40,7 @@
       size="sm"
       onclick={() => feedbackService.onAnnouncementDismissed()}
     >
-      ×
+      <Icon name="x" size={13} />
     </IconButton>
   </div>
 {/if}
@@ -55,7 +55,7 @@
     align-items: center;
     gap: var(--space-4);
     max-width: min(560px, calc(100vw - 32px));
-    padding: var(--space-3) var(--space-5-5);
+    padding: var(--space-3) var(--space-5);
     background: color-mix(in srgb, var(--bg-popup) 92%, transparent);
     backdrop-filter: blur(20px);
     border: 1px solid var(--border-color);

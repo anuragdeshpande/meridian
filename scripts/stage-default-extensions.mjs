@@ -51,9 +51,12 @@ const args = new Set(process.argv.slice(2));
 const shouldBuild = args.has('--build');
 const requireRepo = args.has('--require');
 
+const meridianExtensionsRepo = resolve(root, '..', 'meridian-extensions');
 const extensionsRepo = process.env.ASYAR_EXTENSIONS_DIR
   ? resolve(process.env.ASYAR_EXTENSIONS_DIR)
-  : resolve(root, '..', 'asyar-extensions');
+  : existsSync(meridianExtensionsRepo)
+    ? meridianExtensionsRepo
+    : resolve(root, '..', 'asyar-extensions');
 
 if (!existsSync(extensionsRepo)) {
   const msg = `asyar-extensions repo not found at ${extensionsRepo}; skipping default-extensions staging.`;

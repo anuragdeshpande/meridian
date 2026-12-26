@@ -1,5 +1,10 @@
 import type { DynamicCommandRegistration } from 'meridian-sdk/contracts';
-import { effectivePortalMode, portalStore, type Portal } from './portalStore.svelte';
+import {
+  effectivePortalMode,
+  normalizePortalIcon,
+  portalStore,
+  type Portal,
+} from './portalStore.svelte';
 import { extractPortalArguments } from './portalPlaceholders';
 import { searchService } from '../search/SearchService';
 import { shortcutService } from '../../built-in-features/shortcuts/shortcutService';
@@ -33,7 +38,7 @@ export function syncAllPortalsToIndex(): Promise<void> {
         return {
           id: portal.id,
           name: portal.name,
-          icon: portal.icon || '🔗',
+          icon: normalizePortalIcon(portal.icon, portal.url, mode),
           typeLabel:
             mode === 'quicklink'
               ? t('features.portals.ui.quicklinkTypeLabel')

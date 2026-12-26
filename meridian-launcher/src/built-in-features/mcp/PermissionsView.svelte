@@ -76,7 +76,7 @@
     actionService.registerAction({
       id: 'mcp:revoke-permission',
       label: t('features.mcp.ui.revoke'),
-      icon: '🗑️',
+      icon: 'icon:trash',
       shortcut: 'Control+X',
       confirm: true,
       destructive: true,

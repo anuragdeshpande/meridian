@@ -2647,7 +2647,7 @@ mod service_tests {
             description: Some("6 * 7".to_string()),
             result_type: "command".to_string(),
             score: 1.0,
-            icon: Some("🧮".to_string()),
+            icon: Some("icon:calculator".to_string()),
             extension_id: Some("calculator".to_string()),
             category: Some("extension".to_string()),
             style: Some("large".to_string()),

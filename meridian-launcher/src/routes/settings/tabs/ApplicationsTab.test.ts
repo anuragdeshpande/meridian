@@ -300,6 +300,8 @@ describe('Settings → Applications enable toggle', () => {
     const imgs = container.querySelectorAll('img.app-icon');
     expect(imgs).toHaveLength(1);
     expect(imgs[0]?.getAttribute('src')).toBe('meridian-icon://localhost/app.png');
-    expect(container.querySelector('.app-icon-fallback')?.textContent).toBe('🖥️');
+    const fallback = container.querySelector('.app-icon-fallback');
+    expect(fallback).not.toBeNull();
+    expect(fallback?.querySelector('svg')).not.toBeNull();
   });
 });

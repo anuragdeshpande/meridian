@@ -38,10 +38,10 @@ export function resolveItemMeta(
   const type = result.type || 'unknown';
 
   // --- Icon resolution ---
-  let icon: IconSource = result.icon ?? '🧩';
+  let icon: IconSource = result.icon ?? 'icon:puzzle';
   if (!result.icon) {
-    if (type === 'application') icon = '🖥️';
-    else if (type === 'command') icon = '❯_';
+    if (type === 'application') icon = 'icon:display';
+    else if (type === 'command') icon = 'icon:terminal';
     else if (type === 'file') icon = 'icon:file-text';
   }
 

@@ -162,7 +162,7 @@
     title="Widget actions (⌘K)"
     onclick={handleOpenActions}
   >
-    •••
+    <Icon name="dots" size={13} />
   </button>
 
   {#if menuOpen}

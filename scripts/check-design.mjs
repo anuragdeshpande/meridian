@@ -421,6 +421,50 @@ for (const file of files) {
   }
 }
 
+// Enforce the strict zero-emoji icon policy across all launcher .ts and .svelte
+// source files (excluding tests, locales, emojiPrewarm.ts, and the boundary
+// legacy-emoji normalization table in lib/icon.ts / services/portals/portalStore.svelte.ts).
+function walkCode(dir, out = []) {
+  for (const entry of readdirSync(dir)) {
+    if (SKIP_DIRS.has(entry) || entry === 'locales') continue;
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walkCode(full, out);
+    else if (/\.(svelte|ts)$/.test(entry) && !/\.test\.ts$/.test(entry)) out.push(full);
+  }
+  return out;
+}
+
+const EMOJI_ICON_EXEMPT = new Set([
+  'lib/icon.ts',
+  'lib/emojiPrewarm.ts',
+  'services/portals/portalStore.svelte.ts',
+]);
+const EMOJI_PROP_RE =
+  /(?:\b(?:submitIcon|icon)\s*[:=]\s*["'`]([^"'`]*\p{Extended_Pictographic}[^"'`]*)["'`]|class=["'][^"']*(?:app-icon-emoji|rc-icon-emoji)[^"']*["'])/u;
+
+for (const file of walkCode(SRC)) {
+  const relFromSrc = relative(SRC, file).split(/[\\/]/).join('/');
+  if (EMOJI_ICON_EXEMPT.has(relFromSrc)) continue;
+  const lines = readFileSync(file, 'utf8').split('\n');
+  lines.forEach((line, i) => {
+    if (suppressed(lines, i)) return;
+    if (/^\s*\/\//.test(line)) return;
+    const hit = EMOJI_PROP_RE.exec(line);
+    if (hit) {
+      record(
+        file,
+        i + 1,
+        {
+          id: 'emoji-icon',
+          message: 'Emoji used as an icon — Meridian uses Nucleo vector icons exclusively',
+          fix: 'Replace with an `icon:<name>` Nucleo glyph from meridian-sdk/src/icons/iconData.ts or <Icon name="..." />.',
+        },
+        line.trim().slice(0, 100),
+      );
+    }
+  });
+}
+
 /* ── Report ─────────────────────────────────────────────────────────────── */
 
 if (findings.length === 0) {

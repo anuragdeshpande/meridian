@@ -8,6 +8,7 @@
     Button,
     StatusDot,
     MetadataList,
+    Icon,
   } from '../../components';
   import { runService } from '../../services/run/runService.svelte';
   import { formatRunSubtitle } from './runViewLogic';
@@ -160,7 +161,7 @@
         {#if selectedRun.kind === 'agent' || selectedRun.kind === 'ai-chat'}
           <div class="run-status-panel">
             <div class="run-status-header">
-              <span>💬</span>
+              <Icon name="ai-chat" size={16} />
               <span class="text-title">{t('features.runs.ui.ai_thread')}</span>
             </div>
             <div class="run-status-content">
@@ -178,7 +179,7 @@
         {:else if selectedRun.status === 'failed'}
           <div class="run-status-panel run-status-failed">
             <div class="run-status-header">
-              <span>❌</span>
+              <Icon name="x-circle" size={16} />
               <span class="text-title" style="color: var(--accent-danger);"
                 >{t('features.runs.ui.failed')}</span
               >
@@ -193,7 +194,7 @@
         {:else if selectedRun.status === 'succeeded'}
           <div class="run-status-panel run-status-success">
             <div class="run-status-header">
-              <span>✅</span>
+              <Icon name="check-circle" size={16} />
               <span class="text-title" style="color: var(--accent-success);"
                 >{t('features.runs.ui.succeeded')}</span
               >

@@ -1,9 +1,14 @@
-import { ICON_DATA, ICON_NAMES } from './iconData';
+import { DEFAULT_ICON_VIEWBOX, ICON_DATA, ICON_NAMES, ICON_VIEWBOXES } from './iconData';
 
 export interface IconOptions {
   size?: number; // default 20
   strokeWidth?: number; // default 1.5
   class?: string; // CSS class to add to the <svg>
+}
+
+/** Returns the native SVG viewBox for the given icon name (default `0 0 18 18` for Nucleo UI). */
+export function getIconViewBox(name: string): string {
+  return ICON_VIEWBOXES[name] ?? DEFAULT_ICON_VIEWBOX;
 }
 
 /** Returns a complete SVG markup string for the given icon name, or empty string if not found. */
@@ -22,8 +27,9 @@ export function renderIcon(name: string, options?: IconOptions): string {
   const rawClass =
     typeof options?.class === 'string' ? options.class.replace(/[^a-zA-Z0-9_\-\s]/g, '') : '';
   const className = rawClass ? ` class="${rawClass}"` : '';
+  const viewBox = getIconViewBox(name);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"${className}>${iconData.trim()}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"${className}>${iconData.trim()}</svg>`;
 }
 
 /** Returns a list of all available icon names. */
