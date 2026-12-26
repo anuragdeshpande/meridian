@@ -128,7 +128,7 @@ export interface WidgetSnapshot {
 
 export interface WidgetDefinition {
   id: string;
-  source: 'builtin' | 'raycast';
+  source: 'builtin' | 'raycast' | 'archipelago';
   title: string;
   description: string;
   icon: string;

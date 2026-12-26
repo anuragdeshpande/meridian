@@ -8,6 +8,13 @@ import { logService } from '../../services/log/logService';
 import { feedbackService } from '../../services/feedback/feedbackService.svelte';
 import { settingsService } from '../../services/settings/settingsService.svelte';
 import type { WidgetSize, WidgetSlotConfig } from '../../services/settings/types/AppSettingsType';
+import {
+  adaptIntentWidgetPayload,
+  archipelagoBridgeManager,
+  makeArchipelagoWidgetId,
+  parseArchipelagoWidgetId,
+} from '../archipelago-bridge/manager.svelte';
+import { invokeArchipelagoIntent } from '../archipelago-bridge/ipc';
 import { BUILTIN_WIDGET_DEFINITIONS } from './builtinProviders';
 import { adaptRaycastWidgetTree } from './raycastWidgetAdapter';
 import {
@@ -95,7 +102,32 @@ class WidgetService {
         },
       };
     });
-    return [...BUILTIN_WIDGET_DEFINITIONS, ...raycastDefs];
+    const archipelagoDefs: WidgetDefinition[] = archipelagoBridgeManager.widgetEntries.map(
+      (dto) => {
+        const widgetId = makeArchipelagoWidgetId(dto.extensionId, dto.intent.id);
+        const size = dto.intent.defaultWidgetSize ?? dto.intent.default_widget_size ?? 'medium';
+        const metricKey = `${dto.extensionId}:${dto.intent.id}`;
+        return {
+          id: widgetId,
+          source: 'archipelago',
+          title: dto.intent.title,
+          description: dto.intent.subtitle ?? dto.extensionName,
+          icon: dto.intent.icon ?? 'sparkles',
+          defaultSize: size,
+          supportedSizes: ['small', 'medium', 'large'],
+          defaultRefreshSec: dto.intent.refreshHintSecs ?? dto.intent.refresh_hint_secs ?? 5,
+          fetchSnapshot: async () => {
+            const metric = archipelagoBridgeManager.liveMetrics[metricKey] ?? dto.latestMetric;
+            const payload = metric?.widgetTemplate ?? metric?.widget_template;
+            const fallbackVal = metric?.valueText ?? metric?.value_text ?? '';
+            return adaptIntentWidgetPayload(payload, dto.intent.title, fallbackVal, () =>
+              invokeArchipelagoIntent(dto.extensionId, dto.intent.id).then(() => {}),
+            );
+          },
+        };
+      },
+    );
+    return [...BUILTIN_WIDGET_DEFINITIONS, ...raycastDefs, ...archipelagoDefs];
   }
 
   getDefinition(widgetId: string): WidgetDefinition | undefined {
@@ -119,6 +151,23 @@ class WidgetService {
   private async ensureListeners(): Promise<void> {
     if (this.listenerInitStarted) return;
     this.listenerInitStarted = true;
+    archipelagoBridgeManager.setMetricListener((key, metric) => {
+      const sep = key.indexOf(':');
+      if (sep <= 0) return;
+      const extId = key.slice(0, sep);
+      const intentId = key.slice(sep + 1);
+      const widgetId = makeArchipelagoWidgetId(extId, intentId);
+      const def = this.getDefinition(widgetId);
+      const payload = metric.widgetTemplate ?? metric.widget_template;
+      const fallbackVal = metric.valueText ?? metric.value_text ?? '';
+      this.snapshots[widgetId] = {
+        template: adaptIntentWidgetPayload(payload, def?.title ?? metric.title, fallbackVal, () =>
+          invokeArchipelagoIntent(extId, intentId).then(() => {}),
+        ),
+        updatedAt: Date.now(),
+        isLoading: false,
+      };
+    });
     try {
       this.listenerUnlisten = await appListen<{
         sessionId: string;
@@ -218,6 +267,13 @@ class WidgetService {
   }
 
   private startTickLoop(): void {
+    const pinnedArchipelagoKeys = this.slots
+      .map((s) => parseArchipelagoWidgetId(s.widgetId))
+      .filter((p): p is { extensionId: string; intentId: string } => p !== null)
+      .map((p) => `${p.extensionId}:${p.intentId}`);
+    if (pinnedArchipelagoKeys.length > 0) {
+      void archipelagoBridgeManager.startStreamForKeys(pinnedArchipelagoKeys);
+    }
     if (this.tickHandle !== null) return;
     this.tickHandle = setInterval(() => {
       if (!this.isVisible || !this.enabled) return;
@@ -226,6 +282,7 @@ class WidgetService {
   }
 
   private stopTickLoop(): void {
+    void archipelagoBridgeManager.stopStream();
     if (this.tickHandle !== null) {
       clearInterval(this.tickHandle);
       this.tickHandle = null;

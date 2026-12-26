@@ -1,0 +1,13 @@
+{
+  "id": "archipelago-bridge",
+  "name": "Archipelago",
+  "icon": "assets/icon.png",
+  "version": "1.0.0",
+  "lifecycle": {
+    "disableable": true
+  },
+  "description": "Search commands and display live widgets exported by Archipelago extensions",
+  "type": "extension",
+  "searchable": false,
+  "commands": []
+}

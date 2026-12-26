@@ -8,6 +8,7 @@ import type { ExtensionManifest } from 'meridian-sdk/contracts';
 export const BUILT_IN_FEATURE_IDS = new Set<string>([
   'agents',
   'aliases',
+  'archipelago-bridge',
   'calculator',
   'feedback',
   'file-search',
